@@ -1,0 +1,695 @@
+@model IEnumerable<Eproject.Models.EffectiveParticipation>
+
+@{
+    ViewData["Title"] = "Effective Participations";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+    .ep-root {
+        font-family: 'DM Sans', sans-serif;
+        min-height: 100vh;
+        background: #030D1A;
+        color: #E6F1FF;
+        position: relative;
+        overflow-x: hidden;
+        padding: 4.5rem 1.5rem 6rem;
+    }
+
+    /* ── BACKGROUND ── */
+    .ep-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+    }
+    .ep-bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(0,229,255,0.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,229,255,0.02) 1px, transparent 1px);
+        background-size: 72px 72px;
+    }
+    .ep-blob {
+        position: absolute;
+        border-radius: 50%;
+    }
+    .ep-blob-1 {
+        width: 800px; height: 800px;
+        top: -240px; left: -220px;
+        background: radial-gradient(circle, rgba(0,229,255,0.065) 0%, transparent 65%);
+        animation: epBlob1 22s ease-in-out infinite alternate;
+    }
+    .ep-blob-2 {
+        width: 660px; height: 660px;
+        bottom: -200px; right: -160px;
+        background: radial-gradient(circle, rgba(0,255,156,0.055) 0%, transparent 65%);
+        animation: epBlob2 27s ease-in-out infinite alternate;
+    }
+    .ep-blob-3 {
+        width: 440px; height: 440px;
+        top: 40%; left: 60%;
+        background: radial-gradient(circle, rgba(0,100,220,0.04) 0%, transparent 70%);
+        animation: epBlob3 20s ease-in-out infinite alternate;
+    }
+    @@keyframes epBlob1 { from { transform: translate(0,0) scale(1); }  to { transform: translate(65px,50px) scale(1.12); } }
+    @@keyframes epBlob2 { from { transform: translate(0,0) scale(1); }  to { transform: translate(-52px,62px) scale(1.1); } }
+    @@keyframes epBlob3 { from { transform: translate(0,0); }           to { transform: translate(-40px,30px) scale(1.16); } }
+
+    .ep-particle {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0;
+        animation: epParticle linear infinite;
+    }
+    @@keyframes epParticle {
+        0%   { opacity: 0;    transform: translateY(0) scale(0.5); }
+        20%  { opacity: 0.5; }
+        80%  { opacity: 0.18; }
+        100% { opacity: 0;    transform: translateY(-110px) scale(1); }
+    }
+
+    /* ── LAYOUT ── */
+    .ep-inner {
+        position: relative;
+        z-index: 1;
+        max-width: 980px;
+        margin: 0 auto;
+    }
+
+    /* ── PAGE HEADER ── */
+    .ep-page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 2.25rem;
+        animation: epFadeUp 0.85s cubic-bezier(.16,1,.3,1) both;
+    }
+    @@keyframes epFadeUp {
+        from { opacity: 0; transform: translateY(28px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .ep-page-title-group {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .ep-page-icon {
+        width: 52px; height: 52px;
+        border-radius: 15px;
+        background: rgba(0,229,255,0.08);
+        border: 1px solid rgba(0,229,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #00E5FF;
+        flex-shrink: 0;
+        animation: epIconPulse 3.5s ease-in-out infinite;
+    }
+    @@keyframes epIconPulse {
+        0%,100% { box-shadow: 0 0 0 0 rgba(0,229,255,0.22), 0 0 14px rgba(0,229,255,0.1); }
+        50%      { box-shadow: 0 0 0 9px rgba(0,229,255,0), 0 0 26px rgba(0,229,255,0.2); }
+    }
+    .ep-page-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 1.65rem;
+        font-weight: 800;
+        letter-spacing: -0.022em;
+        background: linear-gradient(135deg, #E6F1FF 35%, #00E5FF 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 0 18px rgba(0,229,255,0.18));
+        line-height: 1.2;
+    }
+    .ep-page-sub {
+        font-size: 13px;
+        font-weight: 300;
+        color: #8892B0;
+        margin-top: 2px;
+    }
+
+    .ep-header-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    /* ── BUTTONS ── */
+    .ep-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 22px;
+        border: none;
+        border-radius: 11px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: #030D1A;
+        background: linear-gradient(135deg, #00E5FF 0%, #00C8E0 100%);
+        box-shadow: 0 0 20px rgba(0,229,255,0.3), 0 3px 12px rgba(0,0,0,0.22);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(.16,1,.3,1);
+        position: relative;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+    .ep-btn-primary::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .ep-btn-primary:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 0 38px rgba(0,229,255,0.52), 0 7px 24px rgba(0,0,0,0.32);
+        color: #030D1A;
+        text-decoration: none;
+    }
+    .ep-btn-primary:hover::before { opacity: 1; }
+
+    .ep-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 20px;
+        border-radius: 11px;
+        border: 1px solid rgba(255,255,255,0.1);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        color: #8892B0;
+        background: rgba(255,255,255,0.03);
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(.16,1,.3,1);
+        white-space: nowrap;
+    }
+    .ep-btn-ghost:hover {
+        border-color: rgba(0,229,255,0.3);
+        color: #E6F1FF;
+        background: rgba(0,229,255,0.06);
+        transform: translateY(-2px);
+        box-shadow: 0 0 16px rgba(0,229,255,0.1);
+        text-decoration: none;
+    }
+
+    /* ── SUCCESS ALERT ── */
+    .ep-alert-success {
+        background: rgba(0,255,156,0.07);
+        border: 1px solid rgba(0,255,156,0.2);
+        border-radius: 13px;
+        padding: 0.9rem 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 1.6rem;
+        color: #00FF9C;
+        font-size: 14px;
+        font-weight: 400;
+        animation: epFadeUp 0.5s cubic-bezier(.16,1,.3,1) both;
+    }
+    .ep-alert-icon-wrap {
+        flex-shrink: 0;
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        background: rgba(0,255,156,0.1);
+        border: 1px solid rgba(0,255,156,0.22);
+        display: flex; align-items: center; justify-content: center;
+        color: #00FF9C;
+        box-shadow: 0 0 12px rgba(0,255,156,0.14);
+    }
+    .ep-alert-close {
+        margin-left: auto;
+        background: none; border: none;
+        color: rgba(0,255,156,0.45);
+        cursor: pointer; font-size: 17px; line-height: 1;
+        padding: 0 4px;
+        transition: color 0.2s;
+        flex-shrink: 0;
+    }
+    .ep-alert-close:hover { color: #00FF9C; }
+
+    /* ── STATS ROW ── */
+    .ep-stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+        animation: epFadeUp 0.85s cubic-bezier(.16,1,.3,1) 0.1s both;
+    }
+    .ep-stat-mini {
+        background: rgba(255,255,255,0.025);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 16px;
+        padding: 1.1rem 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .ep-stat-mini:hover {
+        border-color: rgba(0,229,255,0.18);
+        box-shadow: 0 0 22px rgba(0,229,255,0.06);
+    }
+    .ep-stat-mini-icon {
+        width: 38px; height: 38px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+    .ep-stat-mini-icon-cyan  { background: rgba(0,229,255,0.1);  color: #00E5FF; }
+    .ep-stat-mini-icon-green { background: rgba(0,255,156,0.1);  color: #00FF9C; }
+    .ep-stat-mini-icon-gold  { background: rgba(212,175,55,0.1); color: #D4AF37; }
+    .ep-stat-mini-val {
+        font-family: 'Syne', sans-serif;
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #E6F1FF;
+        line-height: 1;
+    }
+    .ep-stat-mini-lbl {
+        font-size: 12px;
+        font-weight: 300;
+        color: #8892B0;
+        margin-top: 2px;
+    }
+
+    /* ── MAIN TABLE CARD ── */
+    .ep-table-card {
+        background: rgba(255,255,255,0.025);
+        backdrop-filter: blur(26px);
+        -webkit-backdrop-filter: blur(26px);
+        border: 1px solid rgba(0,229,255,0.12);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow:
+            0 0 50px rgba(0,229,255,0.05),
+            0 24px 80px rgba(0,0,0,0.4),
+            inset 0 1px 0 rgba(255,255,255,0.05);
+        animation: epFadeUp 0.85s cubic-bezier(.16,1,.3,1) 0.2s both;
+        position: relative;
+    }
+    .ep-table-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 8%; right: 8%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(0,229,255,0.45), rgba(0,255,156,0.25), transparent);
+    }
+
+    /* ── TABLE ── */
+    .ep-table-wrap {
+        overflow-x: auto;
+    }
+    .ep-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+    .ep-table thead tr {
+        background: rgba(0,229,255,0.04);
+        border-bottom: 1px solid rgba(0,229,255,0.1);
+    }
+    .ep-table thead th {
+        padding: 1rem 1.3rem;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8892B0;
+        white-space: nowrap;
+        text-align: left;
+    }
+    .ep-table thead th:last-child { text-align: center; }
+
+    .ep-table tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        transition: background 0.25s;
+    }
+    .ep-table tbody tr:last-child { border-bottom: none; }
+    .ep-table tbody tr:hover {
+        background: rgba(0,229,255,0.03);
+    }
+    .ep-table tbody td {
+        padding: 1rem 1.3rem;
+        color: #CCD6F6;
+        vertical-align: middle;
+        font-weight: 300;
+        line-height: 1.5;
+    }
+    .ep-table tbody td:last-child { text-align: center; }
+
+    /* Date cell */
+    .ep-date-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+    .ep-date-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: #00E5FF;
+        box-shadow: 0 0 8px rgba(0,229,255,0.5);
+        flex-shrink: 0;
+    }
+
+    /* Details cell — clamp long text */
+    .ep-details-cell {
+        max-width: 280px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        color: #8892B0;
+        font-size: 13px;
+    }
+
+    /* Location chip */
+    .ep-location-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 13px;
+        color: #CCD6F6;
+        white-space: nowrap;
+    }
+    .ep-location-chip svg { color: #8892B0; }
+
+    /* Participants badge */
+    .ep-count-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: rgba(0,229,255,0.09);
+        border: 1px solid rgba(0,229,255,0.18);
+        border-radius: 10px;
+        padding: 4px 14px;
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: #00E5FF;
+        min-width: 54px;
+    }
+
+    /* ── EMPTY STATE ── */
+    .ep-empty {
+        padding: 4rem 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1rem;
+    }
+    .ep-empty-icon-wrap {
+        width: 72px; height: 72px;
+        border-radius: 20px;
+        background: rgba(0,229,255,0.06);
+        border: 1px solid rgba(0,229,255,0.12);
+        display: flex; align-items: center; justify-content: center;
+        color: rgba(0,229,255,0.35);
+    }
+    .ep-empty-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #CCD6F6;
+    }
+    .ep-empty-sub {
+        font-size: 13.5px;
+        font-weight: 300;
+        color: #4a5270;
+        max-width: 320px;
+        line-height: 1.65;
+    }
+
+    /* ── TABLE FOOTER ── */
+    .ep-table-footer {
+        padding: 0.85rem 1.3rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(255,255,255,0.04);
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .ep-table-footer-label {
+        font-size: 12px;
+        color: #4a5270;
+        font-weight: 300;
+    }
+    .ep-table-footer-dot {
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: rgba(0,255,156,0.5);
+        box-shadow: 0 0 6px rgba(0,255,156,0.35);
+        display: inline-block;
+        margin-right: 6px;
+    }
+
+    @@media (max-width: 640px) {
+        .ep-page-header { flex-direction: column; gap: 1rem; }
+        .ep-header-actions { width: 100%; }
+        .ep-details-cell { max-width: 180px; }
+    }
+</style>
+
+<div class="ep-root">
+
+    <!-- Background -->
+    <div class="ep-bg">
+        <div class="ep-bg-grid"></div>
+        <div class="ep-blob ep-blob-1"></div>
+        <div class="ep-blob ep-blob-2"></div>
+        <div class="ep-blob ep-blob-3"></div>
+    </div>
+
+    <div class="ep-inner">
+
+        <!-- Page Header -->
+        <div class="ep-page-header">
+            <div class="ep-page-title-group">
+                <div class="ep-page-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/>
+                        <line x1="12" y1="17" x2="12" y2="21"/>
+                        <line x1="7" y1="8" x2="17" y2="8"/>
+                        <line x1="7" y1="12" x2="13" y2="12"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="ep-page-title">Effective Participations</div>
+                    <div class="ep-page-sub">My seminar &amp; event attendance records</div>
+                </div>
+            </div>
+            <div class="ep-header-actions">
+                <a asp-action="Create" class="ep-btn-primary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="16"/>
+                        <line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    Log New Seminar
+                </a>
+                <a asp-action="Index" asp-controller="Staff" class="ep-btn-ghost">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"/>
+                        <polyline points="12 19 5 12 12 5"/>
+                    </svg>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Success Alert -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="ep-alert-success" id="ep-alert">
+                <div class="ep-alert-icon-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                </div>
+                <span>@TempData["Success"]</span>
+                <button class="ep-alert-close" onclick="document.getElementById('ep-alert').style.display='none'" aria-label="Dismiss">✕</button>
+            </div>
+        }
+
+        <!-- Stats Row -->
+        @{
+            var totalRecords = Model.Count();
+            var totalParticipants = Model.Sum(x => x.ParticipantsCount);
+            var latestDate = Model.Any() ? Model.Max(x => x.Date).ToString("MMM dd, yyyy") : "—";
+        }
+        <div class="ep-stats-row">
+            <div class="ep-stat-mini">
+                <div class="ep-stat-mini-icon ep-stat-mini-icon-cyan">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/>
+                        <line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="ep-stat-mini-val">@totalRecords</div>
+                    <div class="ep-stat-mini-lbl">Total Seminars</div>
+                </div>
+            </div>
+            <div class="ep-stat-mini">
+                <div class="ep-stat-mini-icon ep-stat-mini-icon-green">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="ep-stat-mini-val">@totalParticipants</div>
+                    <div class="ep-stat-mini-lbl">Total Participants</div>
+                </div>
+            </div>
+            <div class="ep-stat-mini">
+                <div class="ep-stat-mini-icon ep-stat-mini-icon-gold">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="ep-stat-mini-val" style="font-size:1.05rem;">@latestDate</div>
+                    <div class="ep-stat-mini-lbl">Latest Entry</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="ep-table-card">
+            @if (Model.Any())
+            {
+                <div class="ep-table-wrap">
+                    <table class="ep-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <span style="display:flex;align-items:center;gap:6px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                        Date
+                                    </span>
+                                </th>
+                                <th>
+                                    <span style="display:flex;align-items:center;gap:6px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                        Seminar Details
+                                    </span>
+                                </th>
+                                <th>
+                                    <span style="display:flex;align-items:center;gap:6px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                        Location
+                                    </span>
+                                </th>
+                                <th>
+                                    <span style="display:flex;align-items:center;justify-content:center;gap:6px;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                                        Participants
+                                    </span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderByDescending(x => x.Date))
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="ep-date-cell">
+                                            <span class="ep-date-dot"></span>
+                                            @item.Date.ToShortDateString()
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="ep-details-cell" title="@item.SeminarDetails">@item.SeminarDetails</div>
+                                    </td>
+                                    <td>
+                                        <span class="ep-location-chip">
+                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                            @item.Location
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="ep-count-badge">@item.ParticipantsCount</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ep-table-footer">
+                    <span class="ep-table-footer-label">
+                        <span class="ep-table-footer-dot"></span>
+                        Showing @totalRecords record@(totalRecords == 1 ? "" : "s") · @totalParticipants total participant@(totalParticipants == 1 ? "" : "s")
+                    </span>
+                    <span class="ep-table-footer-label">Sorted by most recent</span>
+                </div>
+            }
+            else
+            {
+                <div class="ep-empty">
+                    <div class="ep-empty-icon-wrap">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                            <line x1="7" y1="8" x2="17" y2="8"/>
+                            <line x1="7" y1="12" x2="13" y2="12"/>
+                        </svg>
+                    </div>
+                    <div class="ep-empty-title">No participations logged yet</div>
+                    <div class="ep-empty-sub">You have not recorded any effective seminar participations. Start by logging your first entry.</div>
+                    <a asp-action="Create" class="ep-btn-primary" style="margin-top:0.5rem;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        Log Your First Seminar
+                    </a>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    var bg = document.querySelector('.ep-bg');
+    var cols = ['rgba(0,229,255,0.55)', 'rgba(0,255,156,0.45)', 'rgba(0,160,255,0.38)'];
+    for (var i = 0; i < 16; i++) {
+        var p = document.createElement('div');
+        p.className = 'ep-particle';
+        var s = Math.random() * 2.4 + 1.1;
+        p.style.cssText =
+            'width:' + s + 'px;height:' + s + 'px;' +
+            'left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;' +
+            'background:' + cols[Math.floor(Math.random() * cols.length)] + ';' +
+            'animation-duration:' + (Math.random() * 11 + 8) + 's;' +
+            'animation-delay:' + (Math.random() * 14) + 's;';
+        bg.appendChild(p);
+    }
+})();
+</script>

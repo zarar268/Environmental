@@ -1,0 +1,849 @@
+@{
+    ViewData["Title"] = "Admin Command Center";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var role = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value;
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+    :root {
+        --bg-space: #020617;
+        --surface-glass: rgba(8, 18, 38, 0.55);
+        --border-glass: rgba(0, 229, 255, 0.12);
+        --neon-cyan: #00e5ff;
+        --neon-emerald: #10b981;
+        --neon-indigo: #6366f1;
+        --neon-rose: #f43f5e;
+        --text-bright: #f3f4f6;
+        --text-muted: #64748b;
+        --radius-premium: 20px;
+        --font-console: 'Space Grotesk', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+        --font-title: 'Syne', sans-serif;
+    }
+
+    /* Prevent layout clash with global body styling */
+    .admin-viewport {
+        font-family: var(--font-console);
+        background: var(--bg-space);
+        color: var(--text-bright);
+        position: relative;
+        min-height: 100vh;
+        padding: 60px 24px 100px;
+        overflow: hidden;
+    }
+
+    /* ── CINEMATIC BG EFFECTS ── */
+    .console-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+    }
+    .console-bg::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: 
+            radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.09) 0%, transparent 45%),
+            radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
+            radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.04) 0%, transparent 55%);
+        filter: blur(50px);
+    }
+    .console-bg::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: 
+            linear-gradient(rgba(0, 229, 255, 0.007) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 229, 255, 0.007) 1px, transparent 1px);
+        background-size: 40px 40px;
+        opacity: 0.9;
+    }
+
+    /* ── SCROLL-DECK WRAP ── */
+    .console-wrap {
+        position: relative;
+        z-index: 2;
+        max-width: 1260px;
+        margin: 0 auto;
+        animation: consoleFadeIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @@keyframes consoleFadeIn {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HUD HEADER deck ── */
+    .hud-header {
+        background: var(--surface-glass);
+        border: 1px solid var(--border-glass);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border-radius: var(--radius-premium);
+        padding: 44px 52px;
+        margin-bottom: 48px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        position: relative;
+        overflow: hidden;
+    }
+    .hud-header::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-indigo), transparent);
+    }
+
+    /* Radar scan effect in header background */
+    .radar-sweep {
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 229, 255, 0.08);
+        background: conic-gradient(from 0deg, rgba(0, 229, 255, 0.06), transparent 50%);
+        animation: radarSweep 6s linear infinite;
+        pointer-events: none;
+        z-index: 0;
+    }
+    @@keyframes radarSweep {
+        to { transform: rotate(360deg); }
+    }
+
+    .hud-grid {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 2;
+    }
+
+    .hud-title-area {
+        flex: 1;
+        min-width: 300px;
+    }
+    .hud-subtitle {
+        font-family: var(--font-console);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--neon-cyan);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .hud-subtitle span {
+        width: 8px;
+        height: 8px;
+        background: var(--neon-cyan);
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 12px var(--neon-cyan);
+        animation: pulseGlow 1.8s infinite alternate;
+    }
+
+    @@keyframes pulseGlow {
+        from { opacity: 0.2; transform: scale(0.7); }
+        to { opacity: 1; transform: scale(1.3); }
+    }
+
+    .hud-main-title {
+        font-family: var(--font-title);
+        font-size: clamp(30px, 4.5vw, 44px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        background: linear-gradient(135deg, #ffffff, #859bb8 65%, var(--neon-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 12px;
+    }
+    .hud-desc {
+        color: var(--text-muted);
+        font-size: 14.5px;
+        line-height: 1.6;
+        max-width: 660px;
+    }
+
+    .hud-system-status {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        padding: 22px 30px;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        backdrop-filter: blur(10px);
+    }
+    .status-line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 12px;
+        font-family: var(--font-mono);
+    }
+    .status-badge {
+        font-family: var(--font-console);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        background: rgba(16, 185, 129, 0.08);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--neon-emerald);
+        padding: 3px 10px;
+        border-radius: 99px;
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.06);
+    }
+
+    /* ── SECTION DIVIDER ── */
+    .section-label {
+        font-family: var(--font-console);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin: 52px 0 28px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(0, 229, 255, 0.15), transparent);
+    }
+
+    /* ── METRIC CORE GRID ── */
+    .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px;
+    }
+
+    /* ── QUANTUM CORE CARD ── */
+    .core-card {
+        background: var(--surface-glass);
+        border: 1px solid var(--border-glass);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border-radius: var(--radius-premium);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 16px 45px rgba(0, 0, 0, 0.4);
+        transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Top neon line indicator */
+    .core-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 3px;
+        background: linear-gradient(90deg, transparent, var(--card-accent), transparent);
+        opacity: 0.8;
+        z-index: 3;
+    }
+    /* Holographic Gradient Glow overlay */
+    .card-radial-glow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 0%, var(--card-glow), transparent 70%);
+        opacity: 0.35;
+        transition: opacity 0.4s ease;
+        z-index: 1;
+        pointer-events: none;
+    }
+    
+    /* Holographic reflection beam */
+    .core-card::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -150%;
+        width: 60%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+        transform: skewX(-25deg);
+        z-index: 4;
+        pointer-events: none;
+    }
+    
+    .core-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--card-border-hover);
+        box-shadow: 
+            0 28px 70px rgba(0, 0, 0, 0.55), 
+            0 0 25px rgba(var(--glow-rgb), 0.15),
+            inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .core-card:hover .card-radial-glow {
+        opacity: 0.7;
+    }
+    .core-card:hover::after {
+        left: 150%;
+        transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Sci-Fi HUD Bracket Corners */
+    .hud-bracket {
+        position: absolute;
+        width: 8px; height: 8px;
+        border: 1px solid rgba(var(--glow-rgb), 0.3);
+        pointer-events: none;
+        z-index: 2;
+        transition: border-color 0.4s ease, width 0.4s ease, height 0.4s ease;
+    }
+    .hud-bracket-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+    .hud-bracket-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+    .hud-bracket-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+    .hud-bracket-br { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+    .core-card:hover .hud-bracket {
+        border-color: rgba(var(--glow-rgb), 0.85);
+        width: 12px;
+        height: 12px;
+    }
+
+    .card-core-body {
+        padding: 24px 24px 10px;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .card-icon-wrap {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 12px;
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s, border-color 0.4s;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+    .core-card:hover .card-icon-wrap {
+        transform: scale(1.08) rotate(5deg);
+        background: rgba(var(--glow-rgb), 0.08);
+        border-color: rgba(var(--glow-rgb), 0.25);
+    }
+
+    .card-value {
+        font-family: var(--font-title);
+        font-size: 46px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        margin-bottom: 4px;
+        background: linear-gradient(135deg, #ffffff 10%, rgba(255,255,255,0.7) 65%, var(--card-accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .card-label {
+        font-family: var(--font-console);
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+    }
+
+    .card-telemetry {
+        font-family: var(--font-mono);
+        font-size: 8.5px;
+        letter-spacing: 0.05em;
+        color: rgba(var(--glow-rgb), 0.5);
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+    /* ── METRIC DATA WIDGETS ── */
+    .metric-widget {
+        width: 100%;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+
+    /* Circular Ring Widget */
+    .widget-ring {
+        position: relative;
+        width: 32px;
+        height: 32px;
+    }
+    .widget-ring svg {
+        transform: rotate(-90deg);
+        width: 100%;
+        height: 100%;
+    }
+    .widget-ring circle {
+        fill: none;
+        stroke-width: 4.5;
+    }
+    .widget-ring .bg-ring {
+        stroke: rgba(255,255,255,0.03);
+    }
+    .widget-ring .active-ring {
+        stroke: var(--neon-cyan);
+        stroke-dasharray: 100;
+        stroke-dashoffset: 35;
+        stroke-linecap: round;
+        animation: rotateRing 1.8s ease-in-out infinite alternate;
+    }
+    @@keyframes rotateRing {
+        from { stroke-dashoffset: 80; }
+        to { stroke-dashoffset: 20; }
+    }
+
+    /* Sparkline Wave Widget */
+    .widget-wave {
+        width: 100%;
+        height: 100%;
+    }
+    .widget-wave svg {
+        width: 100%;
+        height: 100%;
+    }
+    .widget-wave path.spark-line {
+        fill: none;
+        stroke: var(--neon-emerald);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-dasharray: 120;
+        stroke-dashoffset: 120;
+        animation: drawWave 2s cubic-bezier(0.4, 0, 0.2, 1) forwards infinite;
+    }
+    @@keyframes drawWave {
+        to { stroke-dashoffset: 0; }
+    }
+
+    /* Orbital Events Ring Widget */
+    .widget-orbit {
+        position: relative;
+        width: 30px;
+        height: 30px;
+    }
+    .widget-orbit .orbit-core {
+        position: absolute;
+        inset: 4px;
+        border-radius: 50%;
+        border: 2px dashed rgba(99, 102, 241, 0.25);
+        animation: spinOrbit 8s linear infinite;
+    }
+    .widget-orbit .orbit-sat {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--neon-indigo);
+        border-radius: 50%;
+        top: 0;
+        left: 16px;
+        box-shadow: 0 0 8px var(--neon-indigo);
+        animation: bounceOrbit 1.2s ease-in-out infinite alternate;
+    }
+    @@keyframes spinOrbit {
+        to { transform: rotate(360deg); }
+    }
+    @@keyframes bounceOrbit {
+        from { transform: translateY(0); }
+        to { transform: translateY(3px); }
+    }
+
+    /* Heartbeat Alert Widget */
+    .widget-heartbeat {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .widget-heartbeat span {
+        width: 5px;
+        height: 15px;
+        background: var(--neon-rose);
+        border-radius: 99px;
+        animation: pulseBar 1.2s infinite ease-in-out alternate;
+    }
+    .widget-heartbeat span:nth-child(2) { animation-delay: 0.2s; height: 25px; }
+    .widget-heartbeat span:nth-child(3) { animation-delay: 0.4s; height: 18px; }
+    .widget-heartbeat span:nth-child(4) { animation-delay: 0.6s; height: 12px; }
+    @@keyframes pulseBar {
+        from { transform: scaleY(0.4); opacity: 0.4; }
+        to { transform: scaleY(1.2); opacity: 1; }
+    }
+
+    /* ── CARD FOOTER DECK ── */
+    .card-core-foot {
+        padding: 0 24px 24px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .btn-premium-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 14px 20px;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        color: var(--text-bright);
+        font-family: var(--font-console);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-premium-cta svg {
+        transition: transform 0.35s ease;
+    }
+    .core-card:hover .btn-premium-cta {
+        background: rgba(var(--glow-rgb), 0.07);
+        border-color: rgba(var(--glow-rgb), 0.25);
+        color: #fff;
+        box-shadow: 0 0 15px rgba(var(--glow-rgb), 0.08);
+    }
+    .btn-premium-cta:hover {
+        background: var(--card-accent) !important;
+        border-color: var(--card-accent) !important;
+        color: #020617 !important;
+        box-shadow: 0 10px 25px rgba(var(--glow-rgb), 0.32) !important;
+    }
+    .btn-premium-cta:hover svg {
+        transform: translateX(4px);
+    }
+
+    /* ── CONTROL DECK (Wide Cards) ── */
+    .control-deck {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 28px;
+    }
+
+    .btn-wide-action {
+        background: var(--surface-glass);
+        border: 1px solid var(--border-glass);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border-radius: 20px;
+        padding: 30px 38px;
+        text-decoration: none;
+        color: var(--text-bright);
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    
+    /* Sliding light for wide button */
+    .btn-wide-action::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -150%;
+        width: 50%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+        transform: skewX(-25deg);
+        pointer-events: none;
+    }
+    
+    .btn-wide-action:hover {
+        transform: translateY(-5px) scale(1.005);
+        border-color: var(--neon-cyan);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 229, 255, 0.08);
+    }
+    .btn-wide-action:hover::after {
+        left: 150%;
+        transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .wide-action-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.04);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        transition: all 0.4s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn-wide-action:hover .wide-action-icon {
+        background: rgba(0, 229, 255, 0.08);
+        border-color: rgba(0, 229, 255, 0.3);
+        transform: scale(1.1) rotate(6deg);
+    }
+
+    .wide-action-details {
+        flex: 1;
+    }
+    .wide-action-title {
+        font-family: var(--font-console);
+        font-weight: 700;
+        font-size: 16.5px;
+        margin-bottom: 4px;
+        letter-spacing: 0.01em;
+    }
+    .wide-action-desc {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+
+    @@media (max-width: 1100px) {
+        .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @@media (max-width: 768px) {
+        .admin-viewport { padding: 40px 16px 80px; }
+        .hud-header { padding: 36px; margin-bottom: 36px; }
+        .metric-grid { grid-template-columns: 1fr; }
+        .control-deck { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="admin-viewport">
+    <!-- Ambient Sci-Fi Glow backgrounds -->
+    <div class="console-bg"></div>
+
+    <div class="console-wrap">
+        
+        <!-- HUD Header deck -->
+        <header class="hud-header">
+            <!-- Radar sweeping line -->
+            <div class="radar-sweep"></div>
+            
+            <div class="hud-grid">
+                <div class="hud-title-area">
+                    <div class="hud-subtitle">
+                        <span></span> SYSTEM LEVEL PRIVILEGE: SECURE ADMIN CORE
+                    </div>
+                    <h1 class="hud-main-title">Ecosystem Command</h1>
+                    <p class="hud-desc">Central management terminal for institutional analytics, surveys, active events, FAQs, and support booking workflows.</p>
+                </div>
+                
+                <div class="hud-system-status">
+                    <div class="status-line">
+                        <span class="status-badge">DATABASE</span>
+                        <span style="font-weight:600; color: #fff;">Online</span>
+                    </div>
+                    <div class="status-line">
+                        <span class="status-badge" style="background:rgba(99,102,241,0.08); border-color:rgba(99,102,241,0.2); color:var(--neon-indigo);">ENGINE</span>
+                        <span style="font-weight:600; color:var(--text-muted);">Active Core [v2.4]</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="section-label">System Analytics</div>
+
+        <!-- Metric Grid -->
+        <div class="metric-grid">
+            
+            <!-- Card 1: Users -->
+            <div class="core-card" style="--card-glow: rgba(0, 229, 255, 0.08); --card-border-hover: var(--neon-cyan); --card-accent: var(--neon-cyan); --glow-rgb: 0, 229, 255;">
+                <div class="card-radial-glow"></div>
+                <!-- HUD Brackets -->
+                <div class="hud-bracket hud-bracket-tl"></div>
+                <div class="hud-bracket hud-bracket-tr"></div>
+                <div class="hud-bracket hud-bracket-bl"></div>
+                <div class="hud-bracket hud-bracket-br"></div>
+
+                <div class="card-core-body">
+                    <div class="card-icon-wrap">👥</div>
+                    <div class="card-value" data-target="@ViewBag.PendingUsers">0</div>
+                    <div class="card-label">Pending Approvals</div>
+                    <div class="card-telemetry">SYS.LOG // ACCESS_DIR</div>
+                    
+                    <div class="metric-widget">
+                        <div class="widget-ring">
+                            <svg viewBox="0 0 36 36">
+                                <circle class="bg-ring" cx="18" cy="18" r="15.915"></circle>
+                                <circle class="active-ring" cx="18" cy="18" r="15.915"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-core-foot">
+                    <a asp-action="Users" class="btn-premium-cta">
+                        Manage Directory
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 2: Surveys -->
+            <div class="core-card" style="--card-glow: rgba(16, 185, 129, 0.08); --card-border-hover: var(--neon-emerald); --card-accent: var(--neon-emerald); --glow-rgb: 16, 185, 129;">
+                <div class="card-radial-glow"></div>
+                <!-- HUD Brackets -->
+                <div class="hud-bracket hud-bracket-tl"></div>
+                <div class="hud-bracket hud-bracket-tr"></div>
+                <div class="hud-bracket hud-bracket-bl"></div>
+                <div class="hud-bracket hud-bracket-br"></div>
+
+                <div class="card-core-body">
+                    <div class="card-icon-wrap">📊</div>
+                    <div class="card-value" data-target="@ViewBag.TotalSurveys">0</div>
+                    <div class="card-label">Active Surveys</div>
+                    <div class="card-telemetry">METRICS.DB // RESP_RATE</div>
+                    
+                    <div class="metric-widget">
+                        <div class="widget-wave">
+                            <svg viewBox="0 0 100 24">
+                                <path class="spark-line" d="M0 16 Q 15 2, 30 18 T 60 4 T 90 12 L 100 8"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-core-foot">
+                    <a asp-action="Surveys" class="btn-premium-cta">
+                        Research Terminal
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 3: Competitions -->
+            <div class="core-card" style="--card-glow: rgba(99, 102, 241, 0.08); --card-border-hover: var(--neon-indigo); --card-accent: var(--neon-indigo); --glow-rgb: 99, 102, 241;">
+                <div class="card-radial-glow"></div>
+                <!-- HUD Brackets -->
+                <div class="hud-bracket hud-bracket-tl"></div>
+                <div class="hud-bracket hud-bracket-tr"></div>
+                <div class="hud-bracket hud-bracket-bl"></div>
+                <div class="hud-bracket hud-bracket-br"></div>
+
+                <div class="card-core-body">
+                    <div class="card-icon-wrap">🏆</div>
+                    <div class="card-value" data-target="@ViewBag.TotalCompetitions">0</div>
+                    <div class="card-label">Active Events</div>
+                    <div class="card-telemetry">EVENTS.SHIELD // STATUS</div>
+                    
+                    <div class="metric-widget">
+                        <div class="widget-orbit">
+                            <div class="orbit-core"></div>
+                            <div class="orbit-sat"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-core-foot">
+                    <a asp-action="Competitions" class="btn-premium-cta">
+                        Event Center
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 4: Tickets -->
+            <div class="core-card" style="--card-glow: rgba(244, 63, 94, 0.08); --card-border-hover: var(--neon-rose); --card-accent: var(--neon-rose); --glow-rgb: 244, 63, 94;">
+                <div class="card-radial-glow"></div>
+                <!-- HUD Brackets -->
+                <div class="hud-bracket hud-bracket-tl"></div>
+                <div class="hud-bracket hud-bracket-tr"></div>
+                <div class="hud-bracket hud-bracket-bl"></div>
+                <div class="hud-bracket hud-bracket-br"></div>
+
+                <div class="card-core-body">
+                    <div class="card-icon-wrap">🎫</div>
+                    <div class="card-value" data-target="@ViewBag.OpenTickets">0</div>
+                    <div class="card-label">Open Tickets</div>
+                    <div class="card-telemetry">ALERT.LOG // ACTIVE_TKTS</div>
+                    
+                    <div class="metric-widget">
+                        <div class="widget-heartbeat">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-core-foot">
+                    <a asp-action="SupportTickets" class="btn-premium-cta">
+                        Resolve Tickets
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="section-label">Institutional Management</div>
+        
+        <!-- Wide Action Deck -->
+        <div class="control-deck">
+            
+            <a asp-action="ManageSupportInfo" class="btn-wide-action">
+                <div class="wide-action-icon">📞</div>
+                <div class="wide-action-details">
+                    <div class="wide-action-title">Support Info Hub</div>
+                    <div class="wide-action-desc">Update primary institutional details, contact numbers, email endpoints, and address registries.</div>
+                </div>
+            </a>
+
+            <a asp-action="FAQs" class="btn-wide-action">
+                <div class="wide-action-icon">📖</div>
+                <div class="wide-action-details">
+                    <div class="wide-action-title">Knowledge Base</div>
+                    <div class="wide-action-desc">Manage FAQs, system tutorials, and help articles distributed across the student and faculty portals.</div>
+                </div>
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // CountUp Animation for Neon Values
+        const countValues = document.querySelectorAll('.card-value');
+        countValues.forEach(el => {
+            const target = parseInt(el.getAttribute('data-target'), 10) || 0;
+            if (target === 0) {
+                el.textContent = "0";
+                return;
+            }
+            
+            let current = 0;
+            const duration = 1200; // ms
+            const steps = 40;
+            const stepDuration = duration / steps;
+            const increment = Math.ceil(target / steps);
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    el.textContent = target;
+                    clearInterval(timer);
+                    // Add subtle glow pop animation on end
+                    el.style.transform = "scale(1.05)";
+                    setTimeout(() => el.style.transform = "scale(1)", 150);
+                } else {
+                    el.textContent = current;
+                }
+            }, stepDuration);
+        });
+    });
+</script>

@@ -1,0 +1,137 @@
+@model Eproject.Models.Student
+
+@{
+    ViewData["Title"] = "Student Profile Details";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+    :root {
+        --bg: #0A192F;
+        --cyan: #00E5FF;
+        --green: #00FF9C;
+        --text-p: #E6F1FF;
+        --text-s: #8892B0;
+    }
+
+    .sd-scope {
+        font-family: 'DM Mono', monospace;
+        background: #0A192F;
+        min-height: 100vh;
+        padding: 60px 40px;
+        color: var(--text-p);
+    }
+
+    .sd-card {
+        max-width: 800px;
+        margin: 0 auto;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(0,229,255,0.15);
+        border-radius: 24px;
+        padding: 48px;
+        backdrop-filter: blur(20px);
+    }
+
+    .sd-header {
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding-bottom: 32px;
+        margin-bottom: 32px;
+    }
+
+    .sd-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .sd-title span { color: var(--cyan); }
+
+    .sd-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 32px;
+    }
+
+    .sd-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .sd-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--text-s);
+    }
+
+    .sd-value {
+        font-size: 18px;
+        color: var(--text-p);
+    }
+
+    .sd-back {
+        margin-top: 40px;
+        display: inline-block;
+        color: var(--cyan);
+        text-decoration: none;
+        font-size: 13px;
+        border: 1px solid rgba(0,229,255,0.3);
+        padding: 10px 24px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+
+    .sd-back:hover {
+        background: rgba(0,229,255,0.1);
+        border-color: var(--cyan);
+    }
+</style>
+
+<div class="sd-scope">
+    <div class="sd-card">
+        <div class="sd-header">
+            <h1 class="sd-title">Student <span>Profile</span></h1>
+            <p style="color: var(--text-s)">Detailed identification and academic metadata</p>
+        </div>
+
+        <div class="sd-grid">
+            <div class="sd-item">
+                <span class="sd-label">Full Name</span>
+                <span class="sd-value">@Model.FirstName @Model.LastName</span>
+            </div>
+            <div class="sd-item">
+                <span class="sd-label">Username</span>
+                <span class="sd-value">@Model.User.Username</span>
+            </div>
+            <div class="sd-item">
+                <span class="sd-label">Email</span>
+                <span class="sd-value">@Model.User.Email</span>
+            </div>
+            <div class="sd-item">
+                <span class="sd-label">Roll Number</span>
+                <span class="sd-value" style="color: var(--cyan)">@(Model.RollNumber ?? "N/A")</span>
+            </div>
+            <div class="sd-item">
+                <span class="sd-label">Class</span>
+                <span class="sd-value">@(Model.Class ?? "N/A")</span>
+            </div>
+            <div class="sd-item">
+                <span class="sd-label">Section</span>
+                <span class="sd-value">@(Model.Section ?? "N/A")</span>
+            </div>
+            <div class="sd-item">
+                <span class="sd-label">Specialization</span>
+                <span class="sd-value">@(Model.Specialization ?? "N/A")</span>
+            </div>
+            <div class="sd-item">
+                <span class="sd-label">Admission Date</span>
+                <span class="sd-value">@(Model.AdmissionDate?.ToShortDateString() ?? "N/A")</span>
+            </div>
+        </div>
+
+        <a asp-action="Users" class="sd-back">← Back to Registry</a>
+    </div>
+</div>

@@ -1,0 +1,149 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Access Denied — Restricted Protocol";
+}
+
+<style>
+    .deny-container {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 40px 0;
+    }
+
+    .deny-card {
+        width: 100%;
+        max-width: 500px;
+        background: rgba(255, 77, 77, 0.03);
+        border: 1px solid rgba(255, 77, 77, 0.15);
+        border-radius: 24px;
+        padding: 60px 40px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+    }
+
+    .deny-card::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #FF4D4D, transparent);
+    }
+
+    .deny-icon-wrap {
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(circle, rgba(255,77,77,0.15) 0%, transparent 70%);
+        border: 1px solid rgba(255,77,77,0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 30px;
+        box-shadow: 0 0 30px rgba(255,77,77,0.1);
+    }
+
+    .deny-icon-wrap i {
+        font-size: 40px;
+        color: #FF4D4D;
+        filter: drop-shadow(0 0 10px rgba(255,77,77,0.5));
+    }
+
+    .deny-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 32px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 15px;
+    }
+
+    .deny-text {
+        color: #8892B0;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 35px;
+    }
+
+    .deny-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        background: rgba(255,77,77,0.1);
+        border: 1px solid rgba(255,77,77,0.2);
+        border-radius: 99px;
+        color: #FF7A7A;
+        font-family: monospace;
+        font-size: 12px;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .deny-btn-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .deny-btn {
+        padding: 12px 25px;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-home {
+        background: rgba(0, 229, 255, 0.1);
+        border: 1px solid rgba(0, 229, 255, 0.3);
+        color: #00E5FF;
+    }
+    .btn-home:hover {
+        background: rgba(0, 229, 255, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .btn-logout {
+        background: transparent;
+        border: 1px solid rgba(136, 146, 176, 0.3);
+        color: #8892B0;
+    }
+    .btn-logout:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+    }
+</style>
+
+<div class="deny-container">
+    <div class="deny-card">
+        <div class="deny-badge">Protocol Error: 403</div>
+        
+        <div class="deny-icon-wrap">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
+
+        <h1 class="deny-title">Access Denied</h1>
+        <p class="deny-text">
+            Your current security clearance level is insufficient to access this node. 
+            Please synchronize with an authorized gateway or contact system admin.
+        </p>
+
+        <div class="deny-btn-group">
+            <a asp-controller="Home" asp-action="Index" class="deny-btn btn-home">
+                <i class="bi bi-house-door-fill"></i> Return Home
+            </a>
+            
+            <form asp-controller="Account" asp-action="Logout" method="post" style="display:contents;">
+                <button type="submit" class="deny-btn btn-logout">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

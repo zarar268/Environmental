@@ -1,0 +1,1349 @@
+@{
+    ViewData["Title"] = "Accessibility Statement";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accessibility Statement — EcoAnalytics</title>
+    <meta name="description" content="EcoAnalytics is committed to ensuring digital accessibility for people with disabilities. Learn about our accessibility features and compliance standards." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+    <style>
+            /* ─── DESIGN TOKENS ─────────────────────────────────────────── */
+            :root {
+                --bg-base: #080c10;
+                --bg-layer: #0d1219;
+                --bg-card: #101720;
+                --bg-card-hover: #131d27;
+                --border: rgba(255,255,255,0.06);
+                --border-accent: rgba(94,234,212,0.18);
+                --cyan: #5eead4;
+                --cyan-dim: rgba(94,234,212,0.12);
+                --cyan-mid: rgba(94,234,212,0.22);
+                --green: #4ade80;
+                --green-dim: rgba(74,222,128,0.10);
+                --text-primary: #f0f4f8;
+                --text-secondary: #8a9bb0;
+                --text-muted: #4a5a6a;
+                --radius-sm: 8px;
+                --radius-md: 14px;
+                --radius-lg: 20px;
+                --shadow-card: 0 2px 20px rgba(0,0,0,0.35);
+                --shadow-hover: 0 8px 32px rgba(0,0,0,0.45);
+                --transition: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            /* ─── RESET & BASE ──────────────────────────────────────────── */
+            *, *::before, *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                font-family: 'Space Grotesk', sans-serif;
+                background: var(--bg-base);
+                color: var(--text-primary);
+                line-height: 1.6;
+                -webkit-font-smoothing: antialiased;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+
+            /* ─── SKIP LINK ─────────────────────────────────────────────── */
+            .skip-link {
+                position: fixed;
+                top: -100%;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--cyan);
+                color: #080c10;
+                font-family: 'DM Mono', monospace;
+                font-size: 0.8rem;
+                font-weight: 500;
+                padding: 10px 20px;
+                border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+                z-index: 9999;
+                text-decoration: none;
+                transition: top var(--transition);
+            }
+
+                .skip-link:focus {
+                    top: 0;
+                }
+
+            /* ─── NAVBAR ────────────────────────────────────────────────── */
+            .navbar {
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                background: rgba(8,12,16,0.82);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border-bottom: 1px solid var(--border);
+                padding: 0 clamp(20px, 5vw, 64px);
+                height: 60px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .nav-brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                text-decoration: none;
+            }
+
+            .nav-logo-mark {
+                width: 30px;
+                height: 30px;
+                background: linear-gradient(135deg, var(--cyan), var(--green));
+                border-radius: 7px;
+                display: grid;
+                place-items: center;
+            }
+
+                .nav-logo-mark svg {
+                    width: 16px;
+                    height: 16px;
+                }
+
+            .nav-brand-name {
+                font-family: 'Syne', sans-serif;
+                font-weight: 700;
+                font-size: 0.95rem;
+                color: var(--text-primary);
+                letter-spacing: 0.01em;
+            }
+
+            .nav-badge {
+                font-family: 'DM Mono', monospace;
+                font-size: 0.65rem;
+                font-weight: 500;
+                color: var(--cyan);
+                background: var(--cyan-dim);
+                border: 1px solid var(--border-accent);
+                padding: 2px 8px;
+                border-radius: 20px;
+                margin-left: 4px;
+            }
+
+            .nav-links {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                list-style: none;
+            }
+
+                .nav-links a {
+                    font-size: 0.82rem;
+                    color: var(--text-secondary);
+                    text-decoration: none;
+                    padding: 6px 12px;
+                    border-radius: var(--radius-sm);
+                    transition: color var(--transition), background var(--transition);
+                    font-weight: 500;
+                }
+
+                    .nav-links a:hover,
+                    .nav-links a:focus-visible {
+                        color: var(--text-primary);
+                        background: rgba(255,255,255,0.05);
+                        outline: none;
+                    }
+
+                    .nav-links a[aria-current="page"] {
+                        color: var(--cyan);
+                        background: var(--cyan-dim);
+                    }
+
+            .nav-cta {
+                font-family: 'DM Mono', monospace;
+                font-size: 0.78rem !important;
+                color: var(--cyan) !important;
+                border: 1px solid var(--border-accent) !important;
+                padding: 6px 14px !important;
+            }
+
+                .nav-cta:hover, .nav-cta:focus-visible {
+                    background: var(--cyan-dim) !important;
+                    color: var(--cyan) !important;
+                }
+
+            /* ─── PAGE WRAPPER ──────────────────────────────────────────── */
+            .page-wrapper {
+                max-width: 1160px;
+                margin: 0 auto;
+                padding: 0 clamp(20px, 5vw, 64px);
+            }
+
+            /* ─── HERO ──────────────────────────────────────────────────── */
+            .hero {
+                padding: 80px 0 64px;
+                position: relative;
+            }
+
+                .hero::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    width: 600px;
+                    height: 300px;
+                    background: radial-gradient(ellipse at center, rgba(94,234,212,0.04) 0%, transparent 70%);
+                    pointer-events: none;
+                }
+
+            .hero-eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-family: 'DM Mono', monospace;
+                font-size: 0.72rem;
+                font-weight: 500;
+                color: var(--cyan);
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                margin-bottom: 24px;
+                padding: 6px 14px 6px 10px;
+                background: var(--cyan-dim);
+                border: 1px solid var(--border-accent);
+                border-radius: 20px;
+            }
+
+                .hero-eyebrow svg {
+                    width: 12px;
+                    height: 12px;
+                    flex-shrink: 0;
+                }
+
+            .hero h1 {
+                font-family: 'Syne', sans-serif;
+                font-size: clamp(2rem, 4vw, 3.2rem);
+                font-weight: 800;
+                line-height: 1.1;
+                letter-spacing: -0.02em;
+                color: var(--text-primary);
+                margin-bottom: 20px;
+                max-width: 640px;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+                color: var(--text-secondary);
+                max-width: 520px;
+                line-height: 1.7;
+                font-weight: 400;
+            }
+
+            .hero-meta {
+                margin-top: 36px;
+                display: flex;
+                align-items: center;
+                gap: 24px;
+                flex-wrap: wrap;
+            }
+
+            .hero-meta-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-family: 'DM Mono', monospace;
+                font-size: 0.72rem;
+                color: var(--text-muted);
+            }
+
+                .hero-meta-item .dot {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 50%;
+                    background: var(--green);
+                    box-shadow: 0 0 6px rgba(74,222,128,0.4);
+                    animation: pulse-dot 2.5s ease-in-out infinite;
+                }
+
+            @@keyframes pulse-dot {
+                0%, 100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+
+                50% {
+                    opacity: 0.6;
+                    transform: scale(0.85);
+                }
+            }
+
+            .hero-divider {
+                height: 1px;
+                background: linear-gradient(90deg, transparent, var(--border), transparent);
+                margin-top: 64px;
+            }
+
+            /* ─── SECTION LABEL ─────────────────────────────────────────── */
+            .section-label {
+                font-family: 'DM Mono', monospace;
+                font-size: 0.68rem;
+                font-weight: 500;
+                color: var(--text-muted);
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                margin-bottom: 12px;
+            }
+
+            .section-heading {
+                font-family: 'Syne', sans-serif;
+                font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                color: var(--text-primary);
+                margin-bottom: 12px;
+            }
+
+            .section-desc {
+                font-size: 0.92rem;
+                color: var(--text-secondary);
+                max-width: 480px;
+                line-height: 1.7;
+            }
+
+            /* ─── COMMITMENT CARDS ──────────────────────────────────────── */
+            .commitments {
+                padding: 72px 0;
+            }
+
+            .commitments-header {
+                margin-bottom: 48px;
+            }
+
+            .cards-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                gap: 16px;
+            }
+
+            .card {
+                background: var(--bg-card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                padding: 32px;
+                transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
+                box-shadow: var(--shadow-card);
+                position: relative;
+                overflow: hidden;
+            }
+
+                .card::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    height: 1px;
+                    background: linear-gradient(90deg, transparent, rgba(94,234,212,0.15), transparent);
+                    opacity: 0;
+                    transition: opacity var(--transition);
+                }
+
+                .card:hover {
+                    transform: translateY(-3px);
+                    box-shadow: var(--shadow-hover);
+                    border-color: var(--border-accent);
+                    background: var(--bg-card-hover);
+                }
+
+                    .card:hover::before {
+                        opacity: 1;
+                    }
+
+            .card-icon {
+                width: 44px;
+                height: 44px;
+                border-radius: var(--radius-sm);
+                background: var(--cyan-dim);
+                border: 1px solid var(--border-accent);
+                display: grid;
+                place-items: center;
+                margin-bottom: 20px;
+                flex-shrink: 0;
+            }
+
+                .card-icon svg {
+                    width: 20px;
+                    height: 20px;
+                    color: var(--cyan);
+                }
+
+                .card-icon.green-icon {
+                    background: var(--green-dim);
+                    border-color: rgba(74,222,128,0.2);
+                }
+
+                    .card-icon.green-icon svg {
+                        color: var(--green);
+                    }
+
+            .card h3 {
+                font-family: 'Syne', sans-serif;
+                font-size: 1rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin-bottom: 10px;
+                letter-spacing: -0.01em;
+            }
+
+            .card p {
+                font-size: 0.875rem;
+                color: var(--text-secondary);
+                line-height: 1.7;
+            }
+
+            .card-tag {
+                display: inline-block;
+                margin-top: 16px;
+                font-family: 'DM Mono', monospace;
+                font-size: 0.65rem;
+                color: var(--cyan);
+                background: var(--cyan-dim);
+                border: 1px solid var(--border-accent);
+                padding: 3px 10px;
+                border-radius: 20px;
+                letter-spacing: 0.05em;
+            }
+
+                .card-tag.green {
+                    color: var(--green);
+                    background: var(--green-dim);
+                    border-color: rgba(74,222,128,0.2);
+                }
+
+            /* ─── FEATURES STRIP ────────────────────────────────────────── */
+            .features-strip {
+                padding: 72px 0;
+                border-top: 1px solid var(--border);
+            }
+
+            .features-layout {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 64px;
+                align-items: center;
+            }
+
+            .features-list {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                margin-top: 32px;
+            }
+
+            .feature-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 18px 20px;
+                border-radius: var(--radius-md);
+                border: 1px solid transparent;
+                transition: background var(--transition), border-color var(--transition);
+                cursor: default;
+            }
+
+                .feature-item:hover {
+                    background: rgba(94,234,212,0.04);
+                    border-color: var(--border-accent);
+                }
+
+            .feature-check {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: var(--green-dim);
+                border: 1px solid rgba(74,222,128,0.25);
+                display: grid;
+                place-items: center;
+                flex-shrink: 0;
+                margin-top: 1px;
+            }
+
+                .feature-check svg {
+                    width: 11px;
+                    height: 11px;
+                    color: var(--green);
+                }
+
+            .feature-text strong {
+                display: block;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.9rem;
+                font-weight: 600;
+                color: var(--text-primary);
+                margin-bottom: 2px;
+            }
+
+            .feature-text span {
+                font-size: 0.82rem;
+                color: var(--text-muted);
+                line-height: 1.5;
+            }
+
+            /* Compliance panel */
+            .compliance-panel {
+                background: var(--bg-card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                padding: 32px;
+                box-shadow: var(--shadow-card);
+            }
+
+            .compliance-panel-title {
+                font-family: 'Syne', sans-serif;
+                font-size: 0.95rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin-bottom: 6px;
+            }
+
+            .compliance-panel-sub {
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                margin-bottom: 28px;
+            }
+
+            .compliance-items {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .compliance-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+
+            .compliance-label {
+                font-family: 'DM Mono', monospace;
+                font-size: 0.75rem;
+                color: var(--text-secondary);
+                flex-shrink: 0;
+            }
+
+            .compliance-bar-wrap {
+                flex: 1;
+                height: 4px;
+                background: rgba(255,255,255,0.06);
+                border-radius: 2px;
+                overflow: hidden;
+            }
+
+            .compliance-bar {
+                height: 100%;
+                border-radius: 2px;
+                background: linear-gradient(90deg, var(--cyan), var(--green));
+            }
+
+            .compliance-pct {
+                font-family: 'DM Mono', monospace;
+                font-size: 0.72rem;
+                color: var(--cyan);
+                flex-shrink: 0;
+                width: 36px;
+                text-align: right;
+            }
+
+            .compliance-divider {
+                height: 1px;
+                background: var(--border);
+                margin: 24px 0;
+            }
+
+            .compliance-footer-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .compliance-status {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+                .compliance-status .dot {
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 50%;
+                    background: var(--green);
+                }
+
+            .compliance-status-text {
+                font-family: 'DM Mono', monospace;
+                font-size: 0.7rem;
+                color: var(--text-muted);
+            }
+
+            .compliance-date {
+                font-family: 'DM Mono', monospace;
+                font-size: 0.68rem;
+                color: var(--text-muted);
+            }
+
+            /* ─── FEEDBACK FORM ─────────────────────────────────────────── */
+            .feedback {
+                padding: 72px 0;
+                border-top: 1px solid var(--border);
+            }
+
+            .feedback-layout {
+                display: grid;
+                grid-template-columns: 1fr 1.4fr;
+                gap: 64px;
+                align-items: start;
+            }
+
+            .feedback-info-list {
+                margin-top: 32px;
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .feedback-info-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .feedback-info-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: var(--radius-sm);
+                background: var(--bg-card);
+                border: 1px solid var(--border);
+                display: grid;
+                place-items: center;
+                flex-shrink: 0;
+            }
+
+                .feedback-info-icon svg {
+                    width: 16px;
+                    height: 16px;
+                    color: var(--cyan);
+                }
+
+            .feedback-info-text strong {
+                display: block;
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--text-primary);
+                margin-bottom: 2px;
+            }
+
+            .feedback-info-text span {
+                font-size: 0.78rem;
+                color: var(--text-muted);
+                line-height: 1.5;
+            }
+
+            /* Form card */
+            .form-card {
+                background: var(--bg-card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                padding: 36px;
+                box-shadow: var(--shadow-card);
+            }
+
+            .form-card-title {
+                font-family: 'Syne', sans-serif;
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin-bottom: 6px;
+            }
+
+            .form-card-sub {
+                font-size: 0.82rem;
+                color: var(--text-muted);
+                margin-bottom: 28px;
+            }
+
+            .form-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+                .form-group.full {
+                    grid-column: 1 / -1;
+                }
+
+            label.form-label {
+                display: block;
+                font-family: 'DM Mono', monospace;
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                letter-spacing: 0.05em;
+                margin-bottom: 8px;
+            }
+
+                label.form-label .required {
+                    color: var(--cyan);
+                    margin-left: 2px;
+                }
+
+            input[type="text"],
+            input[type="email"],
+            select,
+            textarea {
+                width: 100%;
+                background: rgba(255,255,255,0.03);
+                border: 1px solid rgba(255,255,255,0.08);
+                border-radius: var(--radius-sm);
+                padding: 11px 14px;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: 0.875rem;
+                color: var(--text-primary);
+                outline: none;
+                transition: border-color var(--transition), box-shadow var(--transition);
+                -webkit-appearance: none;
+            }
+
+                input::placeholder, textarea::placeholder {
+                    color: var(--text-muted);
+                }
+
+                input:focus, select:focus, textarea:focus {
+                    border-color: var(--border-accent);
+                    box-shadow: 0 0 0 3px rgba(94,234,212,0.08);
+                }
+
+            textarea {
+                resize: vertical;
+                min-height: 110px;
+                line-height: 1.6;
+            }
+
+            select {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234a5a6a' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 14px center;
+                cursor: pointer;
+            }
+
+                select option {
+                    background: #131d27;
+                }
+
+            .form-submit {
+                width: 100%;
+                background: transparent;
+                border: 1px solid var(--border-accent);
+                color: var(--cyan);
+                font-family: 'DM Mono', monospace;
+                font-size: 0.82rem;
+                font-weight: 500;
+                letter-spacing: 0.05em;
+                padding: 13px 24px;
+                border-radius: var(--radius-sm);
+                cursor: pointer;
+                transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                margin-top: 4px;
+            }
+
+                .form-submit svg {
+                    width: 14px;
+                    height: 14px;
+                }
+
+                .form-submit:hover {
+                    background: var(--cyan-dim);
+                    box-shadow: 0 0 16px rgba(94,234,212,0.10);
+                }
+
+                .form-submit:focus-visible {
+                    outline: 2px solid var(--cyan);
+                    outline-offset: 2px;
+                }
+
+                .form-submit:active {
+                    transform: scale(0.99);
+                }
+
+            /* ─── FOOTER ─────────────────────────────────────────────────── */
+            footer {
+                border-top: 1px solid var(--border);
+                padding: 32px clamp(20px, 5vw, 64px);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            .footer-brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                text-decoration: none;
+            }
+
+            .footer-copyright {
+                font-family: 'DM Mono', monospace;
+                font-size: 0.7rem;
+                color: var(--text-muted);
+            }
+
+            .footer-links {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                list-style: none;
+            }
+
+                .footer-links a {
+                    font-size: 0.78rem;
+                    color: var(--text-muted);
+                    text-decoration: none;
+                    padding: 4px 10px;
+                    border-radius: var(--radius-sm);
+                    transition: color var(--transition);
+                }
+
+                    .footer-links a:hover, .footer-links a:focus-visible {
+                        color: var(--text-secondary);
+                        outline: none;
+                    }
+
+                    .footer-links a[aria-current="page"] {
+                        color: var(--cyan);
+                    }
+
+            /* ─── FOCUS STYLES ──────────────────────────────────────────── */
+            :focus-visible {
+                outline: 2px solid var(--cyan);
+                outline-offset: 3px;
+                border-radius: 4px;
+            }
+
+            /* ─── SCROLL FADE-IN ────────────────────────────────────────── */
+            @@media (prefers-reduced-motion: no-preference) {
+                .fade-in {
+                    opacity: 0;
+                    transform: translateY(16px);
+                    transition: opacity 500ms ease, transform 500ms ease;
+                }
+
+                    .fade-in.visible {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+
+                .fade-in-delay-1 {
+                    transition-delay: 80ms;
+                }
+
+                .fade-in-delay-2 {
+                    transition-delay: 160ms;
+                }
+
+                .fade-in-delay-3 {
+                    transition-delay: 240ms;
+                }
+
+                .fade-in-delay-4 {
+                    transition-delay: 320ms;
+                }
+
+                .fade-in-delay-5 {
+                    transition-delay: 400ms;
+                }
+            }
+
+            /* ─── RESPONSIVE ────────────────────────────────────────────── */
+            @@media (max-width: 900px) {
+                .features-layout {
+                    grid-template-columns: 1fr;
+                    gap: 40px;
+                }
+
+                .feedback-layout {
+                    grid-template-columns: 1fr;
+                    gap: 40px;
+                }
+            }
+
+            @@media (max-width: 640px) {
+                .cards-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .form-row {
+                    grid-template-columns: 1fr;
+                }
+
+                .nav-links {
+                    display: none;
+                }
+
+                .hero {
+                    padding: 56px 0 48px;
+                }
+            }
+
+            @@media (max-width: 480px) {
+                .hero-meta {
+                    gap: 16px;
+                }
+
+                footer {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <!-- Skip Navigation -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- ─── NAVBAR ─────────────────────────────────────────────── -->
+    <nav class="navbar" role="navigation" aria-label="Primary navigation">
+        <a href="/" class="nav-brand" aria-label="EcoAnalytics — Home">
+            <div class="nav-logo-mark" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 2C5 2 3 4 3 7c0 2 1 3.5 2.5 4.5L8 14l2.5-2.5C12 10.5 13 9 13 7c0-3-2-5-5-5z" fill="#080c10" />
+                    <circle cx="8" cy="7" r="1.5" fill="#5eead4" />
+                </svg>
+            </div>
+            <span class="nav-brand-name">EcoAnalytics</span>
+            <span class="nav-badge" aria-label="Platform version">v2.4</span>
+        </a>
+
+        <ul class="nav-links" role="list">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/reports">Reports</a></li>
+            <li><a href="/monitoring">Monitoring</a></li>
+            <li><a href="/settings">Settings</a></li>
+            <li><a href="/accessibility" aria-current="page" class="nav-cta">Accessibility</a></li>
+        </ul>
+    </nav>
+
+    <!-- ─── MAIN ───────────────────────────────────────────────── -->
+    <main id="main-content">
+
+        <!-- HERO -->
+        <section class="hero" aria-labelledby="hero-heading">
+            <div class="page-wrapper">
+                <div class="fade-in">
+                    <div class="hero-eyebrow" aria-hidden="true">
+                        <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2" />
+                            <path d="M6 4v3.5M6 9v.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                        </svg>
+                        WCAG 2.1 AA Compliant
+                    </div>
+                </div>
+
+                <h1 id="hero-heading" class="fade-in fade-in-delay-1">
+                    Accessibility<br />Statement
+                </h1>
+
+                <p class="hero-subtitle fade-in fade-in-delay-2">
+                    EcoAnalytics is committed to ensuring equitable digital access for every user — regardless of ability, technology, or environment. This page outlines our standards, features, and ongoing efforts.
+                </p>
+
+                <div class="hero-meta fade-in fade-in-delay-3" aria-label="Compliance status">
+                    <div class="hero-meta-item">
+                        <span class="dot" aria-hidden="true"></span>
+                        Actively maintained
+                    </div>
+                    <div class="hero-meta-item">
+                        <span aria-hidden="true">—</span>
+                        Last reviewed: May 2026
+                    </div>
+                    <div class="hero-meta-item">
+                        <span aria-hidden="true">—</span>
+                        WCAG 2.1 Level AA
+                    </div>
+                </div>
+
+                <div class="hero-divider" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <!-- ─── COMMITMENT CARDS ─────────────────────────────────── -->
+        <section class="commitments" aria-labelledby="commitments-heading">
+            <div class="page-wrapper">
+                <div class="commitments-header">
+                    <p class="section-label" aria-hidden="true">Our Standards</p>
+                    <h2 class="section-heading" id="commitments-heading">Accessibility at Every Layer</h2>
+                    <p class="section-desc">
+                        From interface design to technical implementation, accessibility informs every decision we make across the EcoAnalytics platform.
+                    </p>
+                </div>
+
+                <div class="cards-grid" role="list">
+
+                    <!-- Card 1 -->
+                    <article class="card fade-in" role="listitem">
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.4" />
+                                <path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <h3>Our Commitment to Accessibility</h3>
+                        <p>We design and develop EcoAnalytics to conform to WCAG 2.1 Level AA guidelines. Accessibility is not an afterthought — it is a foundational requirement throughout our product lifecycle, from design review to QA testing.</p>
+                        <span class="card-tag">WCAG 2.1 AA</span>
+                    </article>
+
+                    <!-- Card 2 -->
+                    <article class="card fade-in fade-in-delay-1" role="listitem">
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="3" y="3" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.4" />
+                                <path d="M7 8h6M7 12h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <h3>Keyboard Navigation Support</h3>
+                        <p>Every interactive element in the platform is fully operable via keyboard alone. We maintain logical tab order, visible focus indicators compliant with WCAG 2.4.7, and keyboard shortcuts for frequently used dashboard actions.</p>
+                        <span class="card-tag">WCAG 2.1.1</span>
+                    </article>
+
+                    <!-- Card 3 -->
+                    <article class="card fade-in fade-in-delay-2" role="listitem">
+                        <div class="card-icon green-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.4" />
+                                <path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.05 5.05l1.41 1.41M13.54 13.54l1.41 1.41M5.05 14.95l1.41-1.41M13.54 6.46l1.41-1.41" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <h3>Screen Reader Compatibility</h3>
+                        <p>Our platform is tested with JAWS, NVDA, and VoiceOver. All dynamic content updates include appropriate ARIA live regions, and complex data visualizations provide text-based alternatives and structured table equivalents.</p>
+                        <span class="card-tag green">ARIA 1.2</span>
+                    </article>
+
+                    <!-- Card 4 -->
+                    <article class="card fade-in fade-in-delay-3" role="listitem">
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3 10a7 7 0 1014 0A7 7 0 003 10z" stroke="currentColor" stroke-width="1.4" />
+                                <path d="M10 6v4l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <h3>Color Contrast & Readability</h3>
+                        <p>All text and interactive UI elements meet a minimum 4.5:1 contrast ratio against backgrounds. Charts and data indicators are never conveyed by color alone — patterns, labels, and icons supplement all color-coded information.</p>
+                        <span class="card-tag">WCAG 1.4.3</span>
+                    </article>
+
+                    <!-- Card 5 -->
+                    <article class="card fade-in fade-in-delay-4" role="listitem">
+                        <div class="card-icon green-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 14l4-4 3 3 5-6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <h3>Continuous Improvement & Compliance</h3>
+                        <p>We conduct accessibility audits on each major release cycle. Identified issues are triaged and resolved according to impact severity. We work with assistive technology users and third-party auditors to continuously raise our standards.</p>
+                        <span class="card-tag green">Quarterly Audits</span>
+                    </article>
+
+                    <!-- Card 6 -->
+                    <article class="card fade-in fade-in-delay-5" role="listitem">
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M10 3C6.13 3 3 6.13 3 10s3.13 7 7 7 7-3.13 7-7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+                                <path d="M13 3l2 2-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <h3>Responsive & Mobile Accessibility</h3>
+                        <p>The platform is fully responsive and touch-friendly, with minimum touch targets of 44×44px. We support OS-level accessibility features including dynamic text resizing, reduced motion, and high contrast mode on all devices.</p>
+                        <span class="card-tag">WCAG 1.4.10</span>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── FEATURES STRIP ────────────────────────────────────── -->
+        <section class="features-strip" aria-labelledby="features-heading">
+            <div class="page-wrapper">
+                <div class="features-layout">
+
+                    <div>
+                        <p class="section-label fade-in" aria-hidden="true">Platform Capabilities</p>
+                        <h2 class="section-heading fade-in fade-in-delay-1" id="features-heading">Supported Accessibility Features</h2>
+                        <p class="section-desc fade-in fade-in-delay-2">
+                            EcoAnalytics implements accessibility at the infrastructure level — not as an overlay or addon.
+                        </p>
+
+                        <ul class="features-list fade-in fade-in-delay-3" aria-label="Accessibility features list">
+                            <li class="feature-item">
+                                <div class="feature-check" aria-hidden="true">
+                                    <svg viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M2 5.5l2.5 2.5 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <div class="feature-text">
+                                    <strong>Keyboard-Friendly Navigation</strong>
+                                    <span>Full tab flow, visible focus rings, keyboard shortcut documentation in-app</span>
+                                </div>
+                            </li>
+                            <li class="feature-item">
+                                <div class="feature-check" aria-hidden="true">
+                                    <svg viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M2 5.5l2.5 2.5 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <div class="feature-text">
+                                    <strong>Screen Reader Optimized Layout</strong>
+                                    <span>Semantic HTML, meaningful ARIA landmarks, live region announcements</span>
+                                </div>
+                            </li>
+                            <li class="feature-item">
+                                <div class="feature-check" aria-hidden="true">
+                                    <svg viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M2 5.5l2.5 2.5 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <div class="feature-text">
+                                    <strong>High Contrast Design System</strong>
+                                    <span>4.5:1 minimum contrast, supports OS high-contrast mode, color-blind safe palettes</span>
+                                </div>
+                            </li>
+                            <li class="feature-item">
+                                <div class="feature-check" aria-hidden="true">
+                                    <svg viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M2 5.5l2.5 2.5 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <div class="feature-text">
+                                    <strong>Responsive Mobile Accessibility</strong>
+                                    <span>Touch-optimized targets, dynamic text scaling, landscape/portrait support</span>
+                                </div>
+                            </li>
+                            <li class="feature-item">
+                                <div class="feature-check" aria-hidden="true">
+                                    <svg viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M2 5.5l2.5 2.5 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <div class="feature-text">
+                                    <strong>Reduced Motion Support</strong>
+                                    <span>Respects <code>prefers-reduced-motion</code> OS preference, no auto-playing content</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Compliance Panel -->
+                    <div class="compliance-panel fade-in fade-in-delay-2" aria-labelledby="compliance-panel-title" role="region">
+                        <p class="compliance-panel-title" id="compliance-panel-title">Compliance Overview</p>
+                        <p class="compliance-panel-sub">Last audit: April 2026 — External review</p>
+
+                        <div class="compliance-items" role="list">
+                            <div class="compliance-row" role="listitem">
+                                <span class="compliance-label">Perceivable</span>
+                                <div class="compliance-bar-wrap" role="progressbar" aria-valuenow="97" aria-valuemin="0" aria-valuemax="100" aria-label="Perceivable compliance 97%">
+                                    <div class="compliance-bar" style="width:97%"></div>
+                                </div>
+                                <span class="compliance-pct" aria-hidden="true">97%</span>
+                            </div>
+                            <div class="compliance-row" role="listitem">
+                                <span class="compliance-label">Operable</span>
+                                <div class="compliance-bar-wrap" role="progressbar" aria-valuenow="94" aria-valuemin="0" aria-valuemax="100" aria-label="Operable compliance 94%">
+                                    <div class="compliance-bar" style="width:94%"></div>
+                                </div>
+                                <span class="compliance-pct" aria-hidden="true">94%</span>
+                            </div>
+                            <div class="compliance-row" role="listitem">
+                                <span class="compliance-label">Understandable</span>
+                                <div class="compliance-bar-wrap" role="progressbar" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100" aria-label="Understandable compliance 96%">
+                                    <div class="compliance-bar" style="width:96%"></div>
+                                </div>
+                                <span class="compliance-pct" aria-hidden="true">96%</span>
+                            </div>
+                            <div class="compliance-row" role="listitem">
+                                <span class="compliance-label">Robust</span>
+                                <div class="compliance-bar-wrap" role="progressbar" aria-valuenow="99" aria-valuemin="0" aria-valuemax="100" aria-label="Robust compliance 99%">
+                                    <div class="compliance-bar" style="width:99%"></div>
+                                </div>
+                                <span class="compliance-pct" aria-hidden="true">99%</span>
+                            </div>
+                        </div>
+
+                        <div class="compliance-divider" aria-hidden="true"></div>
+
+                        <div class="compliance-footer-row">
+                            <div class="compliance-status">
+                                <div class="dot" aria-hidden="true"></div>
+                                <span class="compliance-status-text">WCAG 2.1 AA — Compliant</span>
+                            </div>
+                            <span class="compliance-date">Next audit: Q3 2026</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── FEEDBACK FORM ─────────────────────────────────────── -->
+        <section class="feedback" aria-labelledby="feedback-heading">
+            <div class="page-wrapper">
+                <div class="feedback-layout">
+
+                    <div>
+                        <p class="section-label fade-in" aria-hidden="true">Get in Touch</p>
+                        <h2 class="section-heading fade-in fade-in-delay-1" id="feedback-heading">Report an Accessibility Issue</h2>
+                        <p class="section-desc fade-in fade-in-delay-2">
+                            Encountered a barrier? We want to hear about it. Your feedback directly informs our accessibility roadmap.
+                        </p>
+
+                        <div class="feedback-info-list fade-in fade-in-delay-3">
+                            <div class="feedback-info-item">
+                                <div class="feedback-info-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M2 4a2 2 0 012-2h8a2 2 0 012 2v6a2 2 0 01-2 2H5l-3 2V4z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <div class="feedback-info-text">
+                                    <strong>We respond within 2 business days</strong>
+                                    <span>All reports are reviewed by our accessibility engineering team</span>
+                                </div>
+                            </div>
+                            <div class="feedback-info-item">
+                                <div class="feedback-info-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3" />
+                                        <path d="M8 5v3.5L10 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                                    </svg>
+                                </div>
+                                <div class="feedback-info-text">
+                                    <strong>Critical issues are addressed in &lt;48 hours</strong>
+                                    <span>Severity is assessed upon submission with workarounds provided if needed</span>
+                                </div>
+                            </div>
+                            <div class="feedback-info-item">
+                                <div class="feedback-info-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M8 2l1.5 3 3.5.5-2.5 2.5.5 3.5L8 10l-3 1.5.5-3.5L3 5.5l3.5-.5L8 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                                    </svg>
+                                </div>
+                                <div class="feedback-info-text">
+                                    <strong>Suggestions always welcome</strong>
+                                    <span>Request new accessibility features or propose improvements at any time</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form -->
+                    <div class="form-card fade-in fade-in-delay-2">
+                        <p class="form-card-title">Submit Feedback</p>
+                        <p class="form-card-sub">All fields marked <span style="color:var(--cyan)">*</span> are required</p>
+
+                        <form action="/Accessibility/SubmitFeedback" method="post" novalidate aria-label="Accessibility feedback form">
+                            @Html.AntiForgeryToken()
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="name">Name <span class="required" aria-label="required">*</span></label>
+                                    <input type="text" id="name" name="Name" placeholder="Your name" required autocomplete="name" aria-required="true" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="email">Email <span class="required" aria-label="required">*</span></label>
+                                    <input type="email" id="email" name="Email" placeholder="you@organization.com" required autocomplete="email" aria-required="true" />
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="issue-type">Issue Type <span class="required" aria-label="required">*</span></label>
+                                <select id="issue-type" name="IssueType" required aria-required="true">
+                                    <option value="" disabled selected>Select a category</option>
+                                    <option value="keyboard">Keyboard Navigation</option>
+                                    <option value="screenreader">Screen Reader</option>
+                                    <option value="contrast">Color Contrast</option>
+                                    <option value="focus">Focus Indicator</option>
+                                    <option value="motion">Motion / Animation</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="description">Issue Description <span class="required" aria-label="required">*</span></label>
+                                <textarea id="description" name="Description" placeholder="Describe the accessibility barrier you encountered, including the page or feature affected and assistive technology used (if any)..." required aria-required="true" rows="5"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="at-used">Assistive Technology Used <span style="color:var(--text-muted);font-style:normal">(optional)</span></label>
+                                <input type="text" id="at-used" name="AssistiveTechnology" placeholder="e.g. NVDA 2024, VoiceOver macOS, Dragon NaturallySpeaking" autocomplete="off" />
+                            </div>
+
+                            <button type="submit" class="form-submit" aria-label="Submit accessibility feedback">
+                                <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M1 7h12M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                Submit Feedback
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+
+    <script>
+            // Scroll-triggered fade-in (respects prefers-reduced-motion)
+            (function () {
+                var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+                if (mq && mq.matches) return;
+
+                var els = document.querySelectorAll('.fade-in');
+                if (!('IntersectionObserver' in window)) {
+                    els.forEach(function (el) { el.classList.add('visible'); });
+                    return;
+                }
+
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            io.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                els.forEach(function (el) { io.observe(el); });
+            })();
+    </script>
+
+</body>
+</html>

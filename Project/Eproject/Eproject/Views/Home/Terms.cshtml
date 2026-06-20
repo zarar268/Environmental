@@ -1,0 +1,1203 @@
+@{
+    ViewData["Title"] = "Terms of Use — EcoSentinel";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — EcoSentinel Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ─── ROOT DESIGN TOKENS ─────────────────────────────────────────── */
+        :root {
+            --bg-deep:       #0A0E27;
+            --bg-mid:        #0D1230;
+            --bg-surface:    rgba(16, 22, 58, 0.72);
+            --bg-glass:      rgba(0, 217, 255, 0.04);
+            --cyan:          #00D9FF;
+            --cyan-dim:      rgba(0, 217, 255, 0.18);
+            --cyan-glow:     rgba(0, 217, 255, 0.45);
+            --green:         #00FF88;
+            --green-dim:     rgba(0, 255, 136, 0.15);
+            --green-glow:    rgba(0, 255, 136, 0.40);
+            --purple:        #7B2FFF;
+            --purple-dim:    rgba(123, 47, 255, 0.20);
+            --text-primary:  #E8F4FF;
+            --text-secondary:#8BA7C7;
+            --text-muted:    #4A6080;
+            --border-glass:  rgba(0, 217, 255, 0.12);
+            --border-hover:  rgba(0, 217, 255, 0.50);
+            --radius-lg:     20px;
+            --radius-xl:     28px;
+            --ease-bounce:   cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-smooth:   cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ─── RESET & BASE ────────────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--cyan), var(--green));
+            border-radius: 3px;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            line-height: 1.7;
+            overflow-x: hidden;
+            min-height: 100vh;
+            cursor: default;
+        }
+
+        /* ─── ANIMATED GRID OVERLAY ───────────────────────────────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 217, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 217, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridPulse 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @@keyframes gridPulse {
+            0%, 100% { opacity: 0.5; }
+            50%       { opacity: 1; }
+        }
+
+        /* ─── FLOATING GRADIENT BLOBS ─────────────────────────────────────── */
+        .blob-field {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.22;
+            animation: floatBlob linear infinite;
+        }
+
+        .blob-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, var(--cyan), transparent 70%);
+            top: -200px; left: -200px;
+            animation-duration: 22s;
+        }
+        .blob-2 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--green), transparent 70%);
+            top: 40%; right: -150px;
+            animation-duration: 18s;
+            animation-direction: reverse;
+        }
+        .blob-3 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, var(--purple), transparent 70%);
+            bottom: 10%; left: 20%;
+            animation-duration: 26s;
+        }
+        .blob-4 {
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, var(--cyan), transparent 70%);
+            bottom: -100px; right: 30%;
+            animation-duration: 20s;
+            animation-direction: reverse;
+        }
+
+        @@keyframes floatBlob {
+            0%   { transform: translate(0px,   0px)   scale(1); }
+            25%  { transform: translate(40px, -30px)  scale(1.08); }
+            50%  { transform: translate(-20px, 50px)  scale(0.95); }
+            75%  { transform: translate(30px,  20px)  scale(1.05); }
+            100% { transform: translate(0px,   0px)   scale(1); }
+        }
+
+        /* ─── MAIN CONTENT WRAPPER ────────────────────────────────────────── */
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 28px 120px;
+        }
+
+        /* ─── HEADER NAV BAR ──────────────────────────────────────────────── */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 0 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-brand-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--cyan), var(--green));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        .nav-brand-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-chip {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--cyan);
+            border: 1px solid var(--cyan-dim);
+            padding: 6px 14px;
+            border-radius: 100px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            letter-spacing: 0.05em;
+        }
+
+        /* ─── HERO SECTION ────────────────────────────────────────────────── */
+        .hero {
+            position: relative;
+            padding: 100px 0 80px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* Sweeping scan-line behind hero */
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 300%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+            animation: scanLine 4s ease-in-out infinite;
+        }
+
+        @@keyframes scanLine {
+            0%   { transform: translateX(-33%); opacity: 0; }
+            20%  { opacity: 1; }
+            80%  { opacity: 1; }
+            100% { transform: translateX(33%); opacity: 0; }
+        }
+
+        /* Radial hero glow */
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 60% at 50% 30%, rgba(0,217,255,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,217,255,0.08);
+            border: 1px solid rgba(0,217,255,0.25);
+            backdrop-filter: blur(12px);
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.73rem;
+            color: var(--cyan);
+            letter-spacing: 0.04em;
+            margin-bottom: 36px;
+            animation: badgePulse 3s ease-in-out infinite;
+        }
+
+        @@keyframes badgePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0,217,255,0.20); }
+            50%       { box-shadow: 0 0 0 8px rgba(0,217,255,0); }
+        }
+
+        .hero-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(2.8rem, 7vw, 5.5rem);
+            line-height: 1.0;
+            letter-spacing: -0.03em;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .hero-title .line1 {
+            display: block;
+            color: var(--text-primary);
+        }
+
+        .hero-title .line2 {
+            display: block;
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--green) 60%, var(--cyan) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmerText 4s linear infinite;
+        }
+
+        @@keyframes shimmerText {
+            0%   { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .hero-subtitle {
+            font-size: clamp(0.95rem, 2vw, 1.12rem);
+            color: var(--text-secondary);
+            max-width: 680px;
+            margin: 0 auto 44px;
+            line-height: 1.75;
+            font-weight: 300;
+        }
+
+        .hero-meta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .hero-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .hero-meta-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green-glow);
+            animation: dotBlink 2s ease-in-out infinite;
+        }
+
+        @@keyframes dotBlink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.3; }
+        }
+
+        /* ─── QUICK INFO GRID ─────────────────────────────────────────────── */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 80px;
+        }
+
+        .info-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg);
+            padding: 28px 22px 26px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.35s var(--ease-bounce),
+                        border-color 0.35s var(--ease-smooth),
+                        box-shadow 0.35s var(--ease-smooth);
+            cursor: default;
+            animation: revealUp 0.6s var(--ease-smooth) both;
+        }
+
+        .info-card:nth-child(1) { animation-delay: 0.05s; }
+        .info-card:nth-child(2) { animation-delay: 0.12s; }
+        .info-card:nth-child(3) { animation-delay: 0.19s; }
+        .info-card:nth-child(4) { animation-delay: 0.26s; }
+
+        @@keyframes revealUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Neon top border */
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--card-accent, linear-gradient(90deg, var(--cyan), var(--green)));
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            transition: box-shadow 0.35s var(--ease-smooth);
+        }
+
+        /* Glass reflection sheen */
+        .info-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -60%;
+            width: 40%; height: 100%;
+            background: linear-gradient(105deg, transparent, rgba(255,255,255,0.04), transparent);
+            transition: left 0.55s var(--ease-smooth);
+        }
+
+        .info-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--border-hover);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4),
+                        0 0 30px var(--cyan-dim),
+                        inset 0 0 30px rgba(0,217,255,0.03);
+        }
+
+        .info-card:hover::before {
+            box-shadow: 0 0 12px var(--cyan-glow);
+        }
+
+        .info-card:hover::after {
+            left: 120%;
+        }
+
+        .info-card--green { --card-accent: linear-gradient(90deg, var(--green), var(--cyan)); }
+        .info-card--purple { --card-accent: linear-gradient(90deg, var(--purple), var(--cyan)); }
+        .info-card--mixed { --card-accent: linear-gradient(90deg, var(--cyan), var(--purple), var(--green)); }
+
+        .info-icon {
+            font-size: 1.9rem;
+            margin-bottom: 14px;
+            display: block;
+            filter: drop-shadow(0 0 8px var(--cyan-glow));
+        }
+
+        .info-label {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--cyan);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .info-card--green .info-label { color: var(--green); }
+        .info-card--purple .info-label { color: #B07EFF; }
+        .info-card--mixed .info-label { color: var(--cyan); }
+
+        .info-desc {
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        /* ─── SECTION DIVIDER ─────────────────────────────────────────────── */
+        .glow-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+            margin: 60px 0;
+            position: relative;
+        }
+
+        .glow-divider::after {
+            content: '';
+            position: absolute;
+            inset: -1px 20%;
+            background: linear-gradient(90deg, transparent, var(--cyan-glow), transparent);
+            filter: blur(6px);
+        }
+
+        /* ─── SECTION LABEL ───────────────────────────────────────────────── */
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .section-label-bar {
+            width: 40px; height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+            border-radius: 2px;
+            box-shadow: 0 0 10px var(--cyan-glow);
+        }
+
+        .section-label-text {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.70rem;
+            letter-spacing: 0.14em;
+            color: var(--cyan);
+            text-transform: uppercase;
+        }
+
+        /* ─── POLICY CARDS ────────────────────────────────────────────────── */
+        .policy-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .policy-card {
+            background: rgba(13, 18, 48, 0.65);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--radius-xl);
+            padding: 44px 48px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s var(--ease-bounce),
+                        border-color 0.4s var(--ease-smooth),
+                        box-shadow 0.4s var(--ease-smooth);
+        }
+
+        .policy-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--pc-accent, linear-gradient(90deg, var(--cyan), var(--green)));
+            transition: box-shadow 0.4s var(--ease-smooth);
+        }
+
+        /* Ambient inner glow */
+        .policy-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 120px;
+            background: var(--pc-tint, rgba(0,217,255,0.025));
+            pointer-events: none;
+            border-radius: var(--radius-xl) var(--radius-xl) 60% 60%;
+        }
+
+        .policy-card:hover {
+            transform: translateY(-6px) scale(1.005);
+            border-color: rgba(0,217,255,0.35);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.45),
+                        0 0 40px rgba(0,217,255,0.08);
+        }
+
+        .policy-card:hover::before {
+            box-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        .policy-card--green {
+            --pc-accent: linear-gradient(90deg, var(--green), var(--cyan));
+            --pc-tint: rgba(0,255,136,0.025);
+        }
+        .policy-card--green:hover::before {
+            box-shadow: 0 0 20px var(--green-glow);
+        }
+
+        .policy-card--purple {
+            --pc-accent: linear-gradient(90deg, var(--purple), var(--cyan));
+            --pc-tint: rgba(123,47,255,0.03);
+        }
+
+        .policy-card--alt {
+            --pc-accent: linear-gradient(90deg, var(--cyan), var(--purple), var(--green));
+        }
+
+        .policy-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 22px;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .policy-icon-wrap {
+            flex-shrink: 0;
+            width: 58px; height: 58px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            transition: transform 0.35s var(--ease-bounce), box-shadow 0.35s var(--ease-smooth);
+        }
+
+        .policy-card:hover .policy-icon-wrap {
+            transform: scale(1.12) rotate(-3deg);
+            box-shadow: 0 0 24px var(--cyan-dim);
+        }
+
+        .policy-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+
+        .policy-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .policy-body {
+            position: relative;
+            z-index: 1;
+        }
+
+        .policy-body p {
+            color: var(--text-secondary);
+            font-size: 0.93rem;
+            line-height: 1.78;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .policy-body p:last-child { margin-bottom: 0; }
+
+        /* Custom neon bullet list */
+        .neon-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 16px 0 20px;
+        }
+
+        .neon-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: var(--text-secondary);
+            font-size: 0.90rem;
+            line-height: 1.65;
+            font-weight: 300;
+        }
+
+        .neon-list li::before {
+            content: '›';
+            color: var(--cyan);
+            font-size: 1.2rem;
+            line-height: 1.3;
+            font-weight: 700;
+            flex-shrink: 0;
+            text-shadow: 0 0 8px var(--cyan-glow);
+        }
+
+        .neon-list--green li::before { color: var(--green); text-shadow: 0 0 8px var(--green-glow); }
+
+        .policy-tag {
+            display: inline-block;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            padding: 4px 12px;
+            border-radius: 100px;
+            background: var(--cyan-dim);
+            color: var(--cyan);
+            border: 1px solid rgba(0,217,255,0.20);
+            margin-top: 6px;
+        }
+
+        .policy-tag--green {
+            background: var(--green-dim);
+            color: var(--green);
+            border-color: rgba(0,255,136,0.20);
+        }
+
+        /* Inset highlight box */
+        .highlight-box {
+            background: rgba(0,217,255,0.05);
+            border: 1px solid rgba(0,217,255,0.14);
+            border-left: 3px solid var(--cyan);
+            border-radius: 0 12px 12px 0;
+            padding: 16px 20px;
+            margin: 20px 0;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+
+        .highlight-box--green {
+            background: rgba(0,255,136,0.04);
+            border-color: rgba(0,255,136,0.14);
+            border-left-color: var(--green);
+        }
+
+        /* ─── CTA SECTION ─────────────────────────────────────────────────── */
+        .cta-section {
+            position: relative;
+            margin-top: 80px;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            padding: 80px 60px;
+            text-align: center;
+            isolation: isolate;
+        }
+
+        /* Layered background */
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 100% at 50% 0%, rgba(0,217,255,0.14) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 100%, rgba(0,255,136,0.10) 0%, transparent 60%),
+                linear-gradient(145deg, rgba(13,18,48,0.92), rgba(10,14,39,0.96));
+            z-index: 0;
+        }
+
+        /* Border glow */
+        .cta-section::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(0,217,255,0.22);
+            border-radius: var(--radius-xl);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cta-inner {
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-icon {
+            font-size: 3rem;
+            margin-bottom: 24px;
+            display: block;
+            filter: drop-shadow(0 0 20px var(--cyan-glow));
+            animation: ctaFloat 4s ease-in-out infinite;
+        }
+
+        @@keyframes ctaFloat {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-10px); }
+        }
+
+        .cta-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.9rem, 4.5vw, 3rem);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #fff 0%, var(--cyan) 50%, var(--green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cta-sub {
+            font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin: 0 auto 40px;
+            font-weight: 300;
+            line-height: 1.75;
+        }
+
+        .cta-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 44px;
+            border-radius: 100px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+            color: var(--bg-deep);
+            background: linear-gradient(135deg, var(--cyan) 0%, var(--green) 100%);
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            overflow: hidden;
+            transition: transform 0.35s var(--ease-bounce),
+                        box-shadow 0.35s var(--ease-smooth);
+            box-shadow: 0 0 30px var(--cyan-dim), 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        /* Shine sweep */
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -80%;
+            width: 60%; height: 100%;
+            background: linear-gradient(110deg, transparent, rgba(255,255,255,0.35), transparent);
+            transition: left 0.55s var(--ease-smooth);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 0 50px var(--cyan-glow), 0 16px 48px rgba(0,0,0,0.4);
+        }
+
+        .cta-btn:hover::before { left: 140%; }
+
+        .cta-secondary {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .cta-link {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            letter-spacing: 0.06em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+
+        .cta-link:hover { color: var(--cyan); }
+
+        /* ─── FOOTER STRIP ────────────────────────────────────────────────── */
+        .footer-strip {
+            margin-top: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 0;
+            border-top: 1px solid var(--border-glass);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-copy {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-links a {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            letter-spacing: 0.05em;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover { color: var(--cyan); }
+
+        /* ─── SCROLL REVEAL ───────────────────────────────────────────────── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── MEDIA QUERIES ───────────────────────────────────────────────── */
+        @@media (max-width: 960px) {
+            .info-grid { grid-template-columns: repeat(2, 1fr); }
+            .policy-card { padding: 36px 32px; }
+        }
+
+        @@media (max-width: 620px) {
+            .page-wrapper { padding: 0 18px 80px; }
+            .info-grid { grid-template-columns: 1fr; }
+            .policy-card { padding: 28px 22px; }
+            .policy-header { flex-direction: column; gap: 14px; }
+            .cta-section { padding: 50px 24px; }
+            .hero { padding: 70px 0 60px; }
+            .hero-meta { gap: 18px; }
+            .top-nav { padding-top: 18px; }
+            .footer-strip { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── AMBIENT BLOBS ─────────────────────────────────────────────────── -->
+    <div class="blob-field" aria-hidden="true">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+    </div>
+
+    <div class="page-wrapper">
+
+        <!-- ── TOP NAV ──────────────────────────────────────────────────── -->
+        <nav class="top-nav">
+            <a class="nav-brand" href="#">
+                <span class="nav-brand-icon">🌿</span>
+                <span class="nav-brand-name">EcoSentinel</span>
+            </a>
+            <span class="nav-chip">// LEGAL FRAMEWORK v3.2</span>
+        </nav>
+
+        <!-- ── HERO ─────────────────────────────────────────────────────── -->
+        <section class="hero" aria-label="Page hero">
+            <div class="hero-badge">🔒 Protected Legal Framework</div>
+
+            <h1 class="hero-title">
+                <span class="line1">Terms of</span>
+                <span class="line2">Use</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                By accessing or operating the EcoSentinel Environmental Survey Analytics Portal,
+                you agree to abide by the policies outlined below. These terms govern your legal
+                rights, responsibilities, and obligations across all platform interactions.
+            </p>
+
+            <div class="hero-meta">
+                <span class="hero-meta-item">
+                    <span class="hero-meta-dot"></span>
+                    EFFECTIVE: 01 JAN 2025
+                </span>
+                <span class="hero-meta-item">
+                    <span class="hero-meta-dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan-glow);"></span>
+                    VERSION 3.2.0
+                </span>
+                <span class="hero-meta-item">
+                    <span class="hero-meta-dot" style="background:var(--purple);box-shadow:0 0 8px rgba(123,47,255,0.5);animation-delay:1s;"></span>
+                    GDPR COMPLIANT
+                </span>
+            </div>
+        </section>
+
+        <!-- ── QUICK INFO GRID ───────────────────────────────────────────── -->
+        <section aria-label="Policy highlights">
+            <div class="info-grid">
+                <article class="info-card">
+                    <span class="info-icon">🛡️</span>
+                    <div class="info-label">User Protection</div>
+                    <p class="info-desc">All user data is encrypted in transit and at rest under AES-256 military-grade standards.</p>
+                </article>
+                <article class="info-card info-card--green">
+                    <span class="info-icon">🔑</span>
+                    <div class="info-label">Secure Access</div>
+                    <p class="info-desc">Multi-factor authentication and role-based access controls enforce zero-trust security perimeters.</p>
+                </article>
+                <article class="info-card info-card--purple">
+                    <span class="info-icon">🔏</span>
+                    <div class="info-label">Privacy Compliance</div>
+                    <p class="info-desc">Full adherence to GDPR, CCPA, and ISO 27001 frameworks governing environmental data sovereignty.</p>
+                </article>
+                <article class="info-card info-card--mixed">
+                    <span class="info-icon">⚡</span>
+                    <div class="info-label">Platform Integrity</div>
+                    <p class="info-desc">Continuous runtime monitoring, anomaly detection, and immutable audit logs safeguard every session.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ── GLOW DIVIDER ──────────────────────────────────────────────── -->
+        <div class="glow-divider" aria-hidden="true"></div>
+
+        <!-- ── SECTION LABEL ─────────────────────────────────────────────── -->
+        <div class="section-label reveal">
+            <span class="section-label-bar"></span>
+            <span class="section-label-text">// Policy Documents — Full Terms</span>
+        </div>
+
+        <!-- ── POLICY CARDS STACK ────────────────────────────────────────── -->
+        <div class="policy-stack">
+
+            <!-- 01 · Acceptance of Terms -->
+            <article class="policy-card reveal">
+                <div class="policy-header">
+                    <div class="policy-icon-wrap" aria-hidden="true">📋</div>
+                    <div>
+                        <p class="policy-number">// 01 — SECTION</p>
+                        <h2 class="policy-title">Acceptance of Terms</h2>
+                    </div>
+                </div>
+                <div class="policy-body">
+                    <p>
+                        Access to the EcoSentinel Environmental Survey Analytics Portal ("the Platform") constitutes
+                        your unconditional acceptance of these Terms of Use in their entirety. If you do not agree
+                        with any provision herein, you are prohibited from using this Platform.
+                    </p>
+                    <div class="highlight-box">
+                        These terms form a legally binding contract between you (the User) and EcoSentinel Analytics
+                        Corp. ("we," "us," or "our"). Continued use following any modification constitutes renewed acceptance.
+                    </div>
+                    <ul class="neon-list">
+                        <li>Acceptance applies to all individuals, organisations, and automated agents accessing the Platform.</li>
+                        <li>Users under 18 must obtain explicit written parental or guardian consent prior to registration.</li>
+                        <li>Institutional users bind their entire organisation to these terms upon account creation.</li>
+                        <li>These terms supersede all prior oral or written agreements relating to Platform access.</li>
+                    </ul>
+                    <span class="policy-tag">BINDING AGREEMENT</span>
+                </div>
+            </article>
+
+            <!-- 02 · User Accounts -->
+            <article class="policy-card policy-card--green reveal">
+                <div class="policy-header">
+                    <div class="policy-icon-wrap" aria-hidden="true">👤</div>
+                    <div>
+                        <p class="policy-number">// 02 — SECTION</p>
+                        <h2 class="policy-title">User Accounts</h2>
+                    </div>
+                </div>
+                <div class="policy-body">
+                    <p>
+                        Each user must maintain a single, verified account for Platform access. Account credentials
+                        are non-transferable and must be kept strictly confidential. You are solely responsible for
+                        all activity conducted under your credentials.
+                    </p>
+                    <ul class="neon-list neon-list--green">
+                        <li>Provide accurate, current, and complete information during registration and keep it updated.</li>
+                        <li>Immediately notify our security team at security@ecosentinel.io upon any detected unauthorised access.</li>
+                        <li>Accounts suspected of compromise will be suspended pending a security review without prior notice.</li>
+                        <li>Commercial account resale, sublicensing, or delegation to third parties is strictly prohibited.</li>
+                        <li>We reserve the right to reclaim usernames that violate intellectual property or trademark rights.</li>
+                    </ul>
+                    <div class="highlight-box highlight-box--green">
+                        Accounts inactive for more than 180 consecutive days may be automatically archived. Data
+                        retention policies will apply as outlined in our Data Privacy section.
+                    </div>
+                    <span class="policy-tag policy-tag--green">ACCOUNT SECURITY</span>
+                </div>
+            </article>
+
+            <!-- 03 · Acceptable Use -->
+            <article class="policy-card policy-card--purple reveal">
+                <div class="policy-header">
+                    <div class="policy-icon-wrap" aria-hidden="true">✅</div>
+                    <div>
+                        <p class="policy-number">// 03 — SECTION</p>
+                        <h2 class="policy-title">Acceptable Use</h2>
+                    </div>
+                </div>
+                <div class="policy-body">
+                    <p>
+                        You agree to use the Platform solely for lawful environmental research, survey analytics, 
+                        and data intelligence purposes. Any use that undermines Platform integrity, harms other users,
+                        or violates applicable law is strictly forbidden.
+                    </p>
+                    <ul class="neon-list">
+                        <li>Do not attempt to reverse-engineer, decompile, or extract the Platform's proprietary algorithms.</li>
+                        <li>Automated scraping, mass data harvesting, or API abuse beyond documented rate limits is prohibited.</li>
+                        <li>Uploading malicious payloads, conducting penetration tests, or exploiting vulnerabilities without written authorisation is a criminal offence.</li>
+                        <li>Environmental data must not be manipulated, falsified, or presented out of context to mislead stakeholders.</li>
+                        <li>Commercial resale of Platform-generated insights requires an active Enterprise licensing agreement.</li>
+                    </ul>
+                    <div class="highlight-box">
+                        Violations of acceptable use policies may result in immediate, permanent account termination and
+                        may be referred to the appropriate legal or regulatory authorities without further notice.
+                    </div>
+                    <span class="policy-tag">USAGE POLICY</span>
+                    &nbsp;
+                    <span class="policy-tag">ZERO TOLERANCE</span>
+                </div>
+            </article>
+
+            <!-- 04 · Data Privacy -->
+            <article class="policy-card reveal">
+                <div class="policy-header">
+                    <div class="policy-icon-wrap" aria-hidden="true">🔐</div>
+                    <div>
+                        <p class="policy-number">// 04 — SECTION</p>
+                        <h2 class="policy-title">Data Privacy</h2>
+                    </div>
+                </div>
+                <div class="policy-body">
+                    <p>
+                        EcoSentinel is committed to the responsible stewardship of all personal and environmental
+                        data processed through the Platform. Our Privacy Policy, incorporated herein by reference,
+                        governs collection, storage, and processing practices.
+                    </p>
+                    <ul class="neon-list">
+                        <li>Personal data is collected only to the minimum extent necessary to deliver contracted services (data minimisation).</li>
+                        <li>All data transfers between jurisdictions comply with applicable cross-border transfer mechanisms including SCCs.</li>
+                        <li>Users retain the right to access, correct, export, or erase their personal data at any time via the Account Settings panel.</li>
+                        <li>Environmental survey datasets uploaded to the Platform remain the intellectual property of the submitting organisation.</li>
+                        <li>Anonymised and aggregated insights may be used internally for platform improvement purposes.</li>
+                    </ul>
+                    <div class="highlight-box">
+                        Data breach notifications will be issued within 72 hours of confirmed incidents as required
+                        by GDPR Article 33 and applicable local regulations.
+                    </div>
+                    <span class="policy-tag">GDPR COMPLIANT</span>
+                    &nbsp;
+                    <span class="policy-tag">CCPA COMPLIANT</span>
+                </div>
+            </article>
+
+            <!-- 05 · Modifications to Service -->
+            <article class="policy-card policy-card--alt reveal">
+                <div class="policy-header">
+                    <div class="policy-icon-wrap" aria-hidden="true">⚙️</div>
+                    <div>
+                        <p class="policy-number">// 05 — SECTION</p>
+                        <h2 class="policy-title">Modifications to Service</h2>
+                    </div>
+                </div>
+                <div class="policy-body">
+                    <p>
+                        EcoSentinel reserves the right to modify, suspend, or discontinue any aspect of the Platform
+                        at any time. Major changes affecting core functionality will be communicated with a minimum
+                        30-day advance notice via registered account email.
+                    </p>
+                    <ul class="neon-list">
+                        <li>Planned maintenance windows will be announced at least 48 hours in advance via in-platform notifications.</li>
+                        <li>Emergency patches addressing critical security vulnerabilities may be deployed without prior notice.</li>
+                        <li>Feature deprecations follow a structured 90-day sunset schedule with legacy API support during transition.</li>
+                        <li>Pricing modifications for subscription tiers take effect at the next billing cycle following notification.</li>
+                        <li>Service Level Agreement (SLA) credits are available for downtime exceeding contracted uptime guarantees.</li>
+                    </ul>
+                    <div class="highlight-box">
+                        Users dissatisfied with material service changes may request a pro-rated refund within 14 days
+                        of the announced modification effective date, subject to the Refund Policy.
+                    </div>
+                    <span class="policy-tag">SERVICE CONTINUITY</span>
+                </div>
+            </article>
+
+            <!-- 06 · Contact Information -->
+            <article class="policy-card policy-card--green reveal">
+                <div class="policy-header">
+                    <div class="policy-icon-wrap" aria-hidden="true">📡</div>
+                    <div>
+                        <p class="policy-number">// 06 — SECTION</p>
+                        <h2 class="policy-title">Contact Information</h2>
+                    </div>
+                </div>
+                <div class="policy-body">
+                    <p>
+                        For all legal inquiries, compliance questions, data subject requests, or Terms of Use
+                        clarifications, please reach out to the appropriate EcoSentinel team using the channels below.
+                    </p>
+                    <ul class="neon-list neon-list--green">
+                        <li><strong style="color:var(--text-primary)">Legal Team:</strong> legal@ecosentinel.io — Response within 5 business days.</li>
+                        <li><strong style="color:var(--text-primary)">Data Protection Officer:</strong> dpo@ecosentinel.io — For all GDPR and CCPA requests.</li>
+                        <li><strong style="color:var(--text-primary)">Security Team:</strong> security@ecosentinel.io — For vulnerability disclosure and breach reports.</li>
+                        <li><strong style="color:var(--text-primary)">Registered Office:</strong> EcoSentinel Analytics Corp., 22 Meridian Loop, Singapore 018960.</li>
+                    </ul>
+                    <div class="highlight-box highlight-box--green">
+                        All formal legal notices must be sent by registered post or courier to our registered office
+                        address. Email alone does not constitute valid service of legal process.
+                    </div>
+                    <span class="policy-tag policy-tag--green">24/7 SUPPORT</span>
+                </div>
+            </article>
+
+        </div><!-- /policy-stack -->
+
+        <!-- ── GLOW DIVIDER ──────────────────────────────────────────────── -->
+        <div class="glow-divider" aria-hidden="true"></div>
+
+        <!-- ── CTA SECTION ───────────────────────────────────────────────── -->
+        <section class="cta-section reveal" aria-label="Support call to action">
+            <div class="cta-inner">
+                <span class="cta-icon" aria-hidden="true">⚖️</span>
+                <h2 class="cta-title">Need Legal Assistance?</h2>
+                <p class="cta-sub">
+                    Our compliance and legal team is standing by to help you understand your rights,
+                    obligations, and options under these Terms of Use.
+                </p>
+                <a asp-controller="Home" asp-action="Support" class="cta-btn">
+                    <span>Contact Support</span>
+                    <span aria-hidden="true">→</span>
+                </a>
+                <div class="cta-secondary">
+                    <a class="cta-link">📄 DOWNLOAD PDF VERSION</a>
+                    <a class="cta-link" asp-controller="Home" asp-action="Privacy">🔗 PRIVACY POLICY</a>
+                    <a class="cta-link" asp-controller="Home" asp-action="Cookies">📋 COOKIE POLICY</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── FOOTER STRIP ──────────────────────────────────────────────── -->
+        <footer class="footer-strip">
+            <span class="footer-copy">© 2025 ECOSENTINEL ANALYTICS CORP. ALL RIGHTS RESERVED.</span>
+            <nav class="footer-links" aria-label="Footer links">
+                <a href="#">PRIVACY</a>
+                <a href="#">SECURITY</a>
+                <a href="#">SITEMAP</a>
+            </nav>
+        </footer>
+
+    </div><!-- /page-wrapper -->
+
+    <script>
+        // ── SCROLL REVEAL ─────────────────────────────────────────────────
+        (function () {
+            const els = document.querySelectorAll('.reveal');
+            if (!els.length) return;
+
+            const io = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((e, i) => {
+                        if (e.isIntersecting) {
+                            // Staggered delay for sibling cards
+                            const siblings = Array.from(
+                                e.target.parentElement.querySelectorAll('.reveal')
+                            );
+                            const idx = siblings.indexOf(e.target);
+                            const delay = Math.min(idx * 60, 300);
+                            setTimeout(() => e.target.classList.add('visible'), delay);
+                            io.unobserve(e.target);
+                        }
+                    });
+                },
+                { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+            );
+
+            els.forEach(el => io.observe(el));
+        })();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,529 @@
+@model Eproject.Models.Competition
+
+@{
+    ViewData["Title"] = "Manage Participants";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Environmental Survey Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #0A192F;
+            --secondary-bg: #0F2642;
+            --tertiary-bg: #132D4B;
+            --primary-text: #E6F1FF;
+            --secondary-text: #8892B0;
+            --accent-cyan: #00E5FF;
+            --accent-green: #00FF9C;
+            --accent-gold: #FFD166;
+            --danger-red: #FF4D4D;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, #000814 50%, var(--secondary-bg) 100%);
+            color: var(--primary-text);
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Ambient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 229, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 156, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 60% 30%, rgba(255, 209, 102, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            animation: drift 25s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 30% 70%, rgba(0, 255, 156, 0.02) 0%, transparent 40%),
+                radial-gradient(circle at 70% 30%, rgba(0, 229, 255, 0.02) 0%, transparent 40%);
+            pointer-events: none;
+            animation: counterDrift 30s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @@keyframes drift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, -40px) scale(1.1); }
+        }
+
+        @@keyframes counterDrift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-40px, 40px) scale(0.95); }
+        }
+
+        /* Main wrapper */
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* Header Section */
+        .page-header {
+            max-width: 1300px;
+            margin: 0 auto 48px;
+            animation: slideUpFade 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .header-content h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-text) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-content p {
+            font-size: 0.95rem;
+            color: var(--secondary-text);
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-back {
+            padding: 10px 20px;
+            border: 1.5px solid rgba(0, 229, 255, 0.3);
+            background: rgba(0, 229, 255, 0.06);
+            color: var(--accent-cyan);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-back:hover {
+            background: rgba(0, 229, 255, 0.12);
+            border-color: rgba(0, 229, 255, 0.5);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        @@keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Alert Section */
+        .alert-container {
+            max-width: 1300px;
+            margin: 0 auto 32px;
+        }
+
+        .alert {
+            background: rgba(0, 255, 156, 0.08);
+            border: 1px solid rgba(0, 255, 156, 0.3);
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: var(--accent-green);
+            font-size: 0.95rem;
+            animation: slideDownFade 0.4s ease;
+        }
+
+        @@keyframes slideDownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Main Container */
+        .table-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(15, 38, 66, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                0 0 100px rgba(0, 229, 255, 0.1);
+            overflow: hidden;
+            animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s backwards;
+        }
+
+        /* Table wrapper */
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.95rem;
+        }
+
+        thead {
+            background: rgba(19, 45, 75, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.15);
+        }
+
+        th {
+            padding: 18px 20px;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        th:last-child {
+            text-align: right;
+        }
+
+        tbody tr {
+            background: rgba(15, 38, 66, 0.2);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.08);
+            transition: all 0.3s ease;
+            animation: rowFade 0.5s ease forwards;
+        }
+
+        @@keyframes rowFade {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        tbody tr:nth-child(2) { animation-delay: 0.15s; }
+        tbody tr:nth-child(3) { animation-delay: 0.2s; }
+        tbody tr:nth-child(4) { animation-delay: 0.25s; }
+        tbody tr:nth-child(5) { animation-delay: 0.3s; }
+        tbody tr:nth-child(n+6) { animation-delay: 0.35s; }
+
+        tbody tr:hover {
+            background: rgba(0, 229, 255, 0.06);
+            border-bottom-color: rgba(0, 229, 255, 0.2);
+            box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.05);
+        }
+
+        td {
+            padding: 16px 20px;
+            color: var(--primary-text);
+            vertical-align: middle;
+        }
+
+        td:last-child {
+            text-align: right;
+            padding-right: 24px;
+        }
+
+        /* Username column */
+        td:first-child {
+            font-weight: 500;
+            color: var(--accent-cyan);
+            letter-spacing: 0.2px;
+        }
+
+        /* Status Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            border: 1px solid;
+            text-transform: uppercase;
+        }
+
+        .badge-winner {
+            background: rgba(255, 209, 102, 0.12);
+            color: var(--accent-gold);
+            border-color: rgba(255, 209, 102, 0.4);
+            box-shadow: 0 0 15px rgba(255, 209, 102, 0.2);
+            animation: pulseGlow 2.5s ease-in-out infinite;
+        }
+
+        @@keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 15px rgba(255, 209, 102, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(255, 209, 102, 0.35);
+            }
+        }
+
+        .badge-participant {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+            border-color: rgba(0, 229, 255, 0.3);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+        }
+
+        /* Action Button */
+        .btn-winner {
+            padding: 8px 16px;
+            border: 1px solid rgba(0, 255, 156, 0.4);
+            background: rgba(0, 255, 156, 0.1);
+            color: var(--accent-green);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .btn-winner:hover {
+            background: rgba(0, 255, 156, 0.2);
+            border-color: rgba(0, 255, 156, 0.6);
+            box-shadow: 0 0 20px rgba(0, 255, 156, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .btn-winner:active {
+            transform: translateY(0);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            color: var(--secondary-text);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.4;
+        }
+
+        .empty-state p {
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .page-wrapper {
+                padding: 24px 16px;
+            }
+
+            .page-header {
+                margin-bottom: 32px;
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-content h1 {
+                font-size: 1.6rem;
+            }
+
+            .btn-back {
+                width: 100%;
+                justify-content: center;
+            }
+
+            th {
+                padding: 14px 12px;
+                font-size: 0.75rem;
+            }
+
+            td {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+
+            td:last-child {
+                padding-right: 12px;
+            }
+
+            .btn-winner {
+                padding: 6px 12px;
+                font-size: 0.7rem;
+            }
+
+            .empty-state {
+                padding: 60px 20px;
+            }
+
+            .empty-state-icon {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Header Section -->
+        <div class="page-header">
+            <div class="header-top">
+                <div class="header-content">
+                    <h1>Participants for: @Model.Title</h1>
+                    <p>Manage competition entries and select winners</p>
+                </div>
+                <a asp-action="Competitions" class="btn-back">
+                    <i class="bi bi-arrow-left"></i>Back to Competitions
+                </a>
+            </div>
+        </div>
+
+        <!-- Alert Section -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert-container">
+                <div class="alert">
+                    ✓ @TempData["Success"]
+                </div>
+            </div>
+        }
+
+        <!-- Table Container -->
+        <div class="table-container">
+            @if (Model.Participations != null && Model.Participations.Count > 0)
+            {
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Participant Name</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.Participations)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (p.Student != null)
+                                        {
+                                            <span>@p.Student.User.Username (Student)</span>
+                                        }
+                                        else if (p.Staff != null)
+                                        {
+                                            <span>@p.Staff.User.Username (Staff)</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Unknown User</span>
+                                        }
+                                    </td>
+                                    <td>@p.RegistrationDate.ToShortDateString()</td>
+                                    <td>
+                                        @if (p.Status == "Winner")
+                                        {
+                                            <span class="badge badge-winner">
+                                                <i class="bi bi-trophy-fill"></i>WINNER
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-participant">
+                                                <i class="bi bi-person-check"></i>@p.Status
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (p.Status != "Winner")
+                                        {
+                                            <form asp-action="SetWinner" method="post" style="display:inline;">
+                                                <input type="hidden" name="participationId" value="@p.Id" />
+                                                <input type="hidden" name="competitionId" value="@Model.Id" />
+                                                <button type="submit" class="btn-winner" onclick="return confirm('Mark this student as a winner?');">
+                                                    <i class="bi bi-star-fill"></i>Mark as Winner
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">👥</div>
+                    <p>No participants yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</body>
+</html>

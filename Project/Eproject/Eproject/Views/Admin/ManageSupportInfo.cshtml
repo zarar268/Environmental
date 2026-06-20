@@ -1,0 +1,351 @@
+@model Eproject.Models.SupportInfo
+
+@{
+    ViewData["Title"] = "Manage Support Info";
+}
+
+@section Styles {
+    <style>
+        .si-page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .si-page-wrapper::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 20% 50%, rgba(0, 229, 255, 0.07) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 80% 80%, rgba(0, 255, 156, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+            animation: si-drift 28s ease-in-out infinite;
+        }
+
+        @@keyframes si-drift {
+            0%, 100% { transform: scale(1) translate(0, 0); }
+            50%       { transform: scale(1.06) translate(30px, -30px); }
+        }
+
+        /* Card */
+        .si-card {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(15, 38, 66, 0.45);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(0, 229, 255, 0.14);
+            border-radius: 22px;
+            padding: 52px 48px;
+            box-shadow:
+                0 8px 40px rgba(0, 0, 0, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                0 0 80px rgba(0, 229, 255, 0.08);
+            animation: si-slideUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @@keyframes si-slideUp {
+            from { opacity: 0; transform: translateY(36px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .si-header {
+            margin-bottom: 32px;
+        }
+
+        .si-header-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: #00E5FF;
+            opacity: 0.75;
+            margin-bottom: 14px;
+        }
+
+        .si-header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #E6F1FF 0%, #00E5FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .si-header p {
+            font-size: 0.9rem;
+            color: #8892B0;
+            line-height: 1.55;
+        }
+
+        .si-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.28), transparent);
+            margin: 28px 0;
+        }
+
+        /* Validation Summary */
+        .si-validation-summary {
+            background: rgba(255, 77, 77, 0.09);
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 28px;
+            color: #FF4D4D;
+            font-size: 0.875rem;
+            font-weight: 500;
+            animation: si-fadeDown 0.3s ease;
+        }
+
+        .si-validation-summary ul {
+            margin: 6px 0 0 0;
+            padding-left: 18px;
+        }
+
+        @@keyframes si-fadeDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form Groups */
+        .si-form-group {
+            margin-bottom: 26px;
+            animation: si-fieldIn 0.55s ease both;
+        }
+
+        .si-form-group:nth-child(1) { animation-delay: 0.15s; }
+        .si-form-group:nth-child(2) { animation-delay: 0.25s; }
+
+        @@keyframes si-fieldIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .si-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #00E5FF;
+            margin-bottom: 10px;
+        }
+
+        /* Inputs */
+        .si-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(10, 25, 47, 0.5);
+            border: 1.5px solid rgba(0, 229, 255, 0.18);
+            border-radius: 12px;
+            color: #E6F1FF;
+            font-size: 0.95rem;
+            font-family: inherit;
+            letter-spacing: 0.2px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .si-input::placeholder {
+            color: #8892B0;
+            opacity: 0.65;
+        }
+
+        .si-input:focus {
+            outline: none;
+            background: rgba(10, 25, 47, 0.7);
+            border-color: rgba(0, 229, 255, 0.5);
+            box-shadow:
+                0 0 0 3px rgba(0, 229, 255, 0.12),
+                0 0 20px rgba(0, 229, 255, 0.18);
+        }
+
+        /* ASP.NET adds this class automatically on validation failure */
+        .si-input.input-validation-error {
+            border-color: rgba(255, 77, 77, 0.45);
+            background: rgba(255, 77, 77, 0.04);
+        }
+
+        .si-input.input-validation-error:focus {
+            border-color: rgba(255, 77, 77, 0.65);
+            box-shadow:
+                0 0 0 3px rgba(255, 77, 77, 0.1),
+                0 0 20px rgba(255, 77, 77, 0.15);
+        }
+
+        /* Field-level error text */
+        .si-field-error {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #FF4D4D;
+            animation: si-fadeDown 0.3s ease;
+        }
+
+        /* Buttons */
+        .si-button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 36px;
+            animation: si-fieldIn 0.55s ease 0.35s both;
+        }
+
+        .si-btn {
+            flex: 1;
+            padding: 13px 20px;
+            border-radius: 11px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            transition:
+                transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.25s ease,
+                background 0.25s ease,
+                border-color 0.25s ease;
+        }
+
+        .si-btn-primary {
+            background: linear-gradient(135deg, #00E5FF 0%, #00B8D4 100%);
+            color: #0A192F;
+            border: none;
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.28);
+        }
+
+        .si-btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                0 0 36px rgba(0, 229, 255, 0.5),
+                0 8px 22px rgba(0, 229, 255, 0.2);
+        }
+
+        .si-btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .si-btn-secondary {
+            background: rgba(0, 229, 255, 0.07);
+            color: #00E5FF;
+            border: 1.5px solid rgba(0, 229, 255, 0.28);
+        }
+
+        .si-btn-secondary:hover {
+            background: rgba(0, 229, 255, 0.13);
+            border-color: rgba(0, 229, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.18);
+            transform: translateY(-2px);
+            color: #00E5FF;
+            text-decoration: none;
+        }
+
+        .si-btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        @@media (max-width: 520px) {
+            .si-card {
+                padding: 36px 24px;
+                border-radius: 18px;
+            }
+
+            .si-header h1 {
+                font-size: 1.55rem;
+            }
+
+            .si-button-group {
+                flex-direction: column;
+            }
+
+            .si-btn {
+                width: 100%;
+            }
+        }
+    </style>
+}
+
+<div class="si-page-wrapper">
+    <div class="si-card">
+
+        <div class="si-header">
+            <div class="si-header-eyebrow">
+                <i class="bi bi-shield-check"></i>
+                Admin Portal
+            </div>
+            <h1>Support Info</h1>
+            <p>Update the support contact details displayed to portal users.</p>
+        </div>
+
+        <div class="si-divider"></div>
+
+        <form asp-action="ManageSupportInfo" method="post" novalidate>
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="si-validation-summary"></div>
+
+            <div class="si-form-group">
+                <label asp-for="Email" class="si-label">
+                    <i class="bi bi-envelope-fill"></i>
+                    Email Address
+                </label>
+                <input asp-for="Email"
+                       type="email"
+                       class="si-input"
+                       placeholder="support@example.com"
+                       autocomplete="email" />
+                <span asp-validation-for="Email" class="si-field-error"></span>
+            </div>
+
+            <div class="si-form-group">
+                <label asp-for="Phone" class="si-label">
+                    <i class="bi bi-telephone-fill"></i>
+                    Phone Number
+                </label>
+                <input asp-for="Phone"
+                       type="tel"
+                       class="si-input"
+                       placeholder="+1 (555) 123-4567"
+                       autocomplete="tel" />
+                <span asp-validation-for="Phone" class="si-field-error"></span>
+            </div>
+
+            <div class="si-button-group">
+                <button type="submit" class="si-btn si-btn-primary">
+                    <i class="bi bi-check-lg"></i>
+                    Update Info
+                </button>
+                <a asp-action="Index" class="si-btn si-btn-secondary">
+                    <i class="bi bi-x-lg"></i>
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

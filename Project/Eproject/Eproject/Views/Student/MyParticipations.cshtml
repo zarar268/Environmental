@@ -1,0 +1,391 @@
+@model IEnumerable<Eproject.Models.Participation>
+
+@{
+    ViewData["Title"] = "My Participations — Achievement Hub";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Achievements — EcoSentinel Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+            *, *::before, *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: 'Exo 2', sans-serif;
+                background: #07111F;
+                min-height: 100vh;
+                color: #E6F1FF;
+                overflow-x: hidden;
+            }
+
+            /* ─── BACKGROUND ─── */
+            .bg-canvas {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                overflow: hidden;
+            }
+
+            .grid-overlay {
+                position: absolute;
+                inset: 0;
+                background-image: linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+                background-size: 60px 60px;
+                animation: gridDrift 20s linear infinite;
+            }
+
+            @@keyframes gridDrift {
+                0% {
+                    transform: translateY(0);
+                }
+
+                100% {
+                    transform: translateY(60px);
+                }
+            }
+
+            .blob {
+                position: absolute;
+                border-radius: 50%;
+                filter: blur(90px);
+                opacity: 0.16;
+                animation: blobFloat 10s ease-in-out infinite alternate;
+            }
+
+            .blob1 {
+                width: 550px;
+                height: 550px;
+                background: #00E5FF;
+                top: -120px;
+                left: -120px;
+            }
+
+            .blob2 {
+                width: 420px;
+                height: 420px;
+                background: #00FF9C;
+                bottom: 80px;
+                right: -80px;
+            }
+
+            @@keyframes blobFloat {
+                0% {
+                    transform: translate(0,0) scale(1);
+                }
+
+                100% {
+                    transform: translate(30px,40px) scale(1.08);
+                }
+            }
+
+            /* ─── LAYOUT ─── */
+            .page-wrap {
+                position: relative;
+                z-index: 10;
+                max-width: 1140px;
+                margin: 0 auto;
+                padding: 56px 28px 100px;
+            }
+
+            /* ─── HERO ─── */
+            .hero {
+                padding: 44px 0 54px;
+                text-align: center;
+                animation: fadeUp 0.8s ease both;
+            }
+
+            @@keyframes fadeUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .hero-heading {
+                font-family: 'Rajdhani', sans-serif;
+                font-size: clamp(34px, 5vw, 54px);
+                font-weight: 700;
+                background: linear-gradient(135deg, #ffffff 30%, #00E5FF 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                letter-spacing: 1px;
+                margin-bottom: 20px;
+            }
+
+            .back-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 11px 26px;
+                border: 1px solid rgba(0,229,255,0.32);
+                border-radius: 50px;
+                background: rgba(0,229,255,0.05);
+                backdrop-filter: blur(14px);
+                color: #00E5FF;
+                font-family: 'Exo 2', sans-serif;
+                font-size: 13px;
+                font-weight: 600;
+                text-decoration: none;
+                transition: all 0.3s ease;
+            }
+
+                .back-btn:hover {
+                    background: rgba(0,229,255,0.12);
+                    border-color: rgba(0,229,255,0.65);
+                    box-shadow: 0 0 22px rgba(0,229,255,0.22);
+                    transform: translateY(-2px);
+                }
+
+            /* ─── GRID ─── */
+            .comp-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 28px;
+                animation: fadeUp 0.8s ease both 0.3s;
+            }
+
+            /* ─── PRISM CARD (STAFF STYLE + REFLECTION) ─── */
+            .comp-card {
+                background: rgba(15,23,42,0.72);
+                border: 1px solid rgba(0,229,255,0.17);
+                border-radius: 22px;
+                backdrop-filter: blur(22px);
+                display: flex;
+                flex-direction: column;
+                position: relative;
+                overflow: hidden;
+                min-height: 380px;
+                transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            }
+
+                /* Reflection Shine Effect */
+                .comp-card::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -150%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.05), transparent);
+                    transform: skewX(-25deg);
+                    transition: 0.8s;
+                    pointer-events: none;
+                }
+
+                .comp-card:hover {
+                    transform: translateY(-10px);
+                    border-color: rgba(0,229,255,0.42);
+                    box-shadow: 0 24px 64px rgba(0,0,0,0.55), 0 0 44px rgba(0,229,255,0.07);
+                }
+
+                    .comp-card:hover::after {
+                        left: 150%;
+                    }
+
+            /* WINNER BANNER */
+            .winner-banner {
+                background: linear-gradient(135deg, #7B5800 0%, #B8860B 35%, #FFD700 62%, #FFA500 100%);
+                padding: 12px 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-family: 'Rajdhani', sans-serif;
+                font-weight: 700;
+                color: #1a0d00;
+                font-size: 14px;
+            }
+
+            .card-body {
+                padding: 32px 32px 24px;
+                flex: 1;
+            }
+
+            .comp-title {
+                font-family: 'Rajdhani', sans-serif;
+                font-size: 24px;
+                font-weight: 700;
+                color: #00E5FF;
+                letter-spacing: 0.4px;
+                margin-bottom: 14px;
+                text-shadow: 0 0 14px rgba(0,229,255,0.28);
+            }
+
+            .comp-desc {
+                font-size: 15px;
+                color: #8892B0;
+                line-height: 1.7;
+                margin-bottom: 24px;
+            }
+
+            /* STATUS PILL */
+            .status-pill {
+                width: 100%;
+                padding: 12px 20px;
+                border-radius: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                font-size: 13px;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+                backdrop-filter: blur(12px);
+                background: rgba(0,229,255,0.07);
+                border: 1px solid rgba(0,229,255,0.28);
+                color: #00E5FF;
+            }
+
+            .status-winner {
+                background: rgba(255,215,0,0.07);
+                border: 1px solid rgba(255,215,0,0.38);
+                color: #FFD700;
+            }
+
+            .status-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #00E5FF;
+                box-shadow: 0 0 8px #00E5FF;
+                animation: dotPulse 2s infinite;
+            }
+
+            .status-winner .status-dot {
+                background: #FFD700;
+                box-shadow: 0 0 10px #FFD700;
+            }
+
+            @@keyframes dotPulse {
+                0%, 100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+
+                50% {
+                    opacity: 0.4;
+                    transform: scale(0.7);
+                }
+            }
+
+            .card-footer {
+                padding: 0 32px 32px;
+            }
+
+            .footer-date {
+                font-size: 12px;
+                color: #5B667E;
+                margin-top: 10px;
+                text-align: center;
+                font-family: 'Rajdhani', sans-serif;
+                font-weight: 600;
+            }
+
+                .footer-date strong {
+                    color: #00E5FF;
+                }
+
+            /* ─── EMPTY STATE ─── */
+            .empty-wrap {
+                text-align: center;
+                padding: 100px 48px;
+                background: rgba(15,23,42,0.72);
+                border: 1px solid rgba(0,229,255,0.18);
+                border-radius: 28px;
+                backdrop-filter: blur(22px);
+            }
+
+            @@media (max-width: 992px) {
+                .comp-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            @@media (max-width: 600px) {
+                .comp-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <div class="bg-canvas">
+        <div class="grid-overlay"></div>
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+    </div>
+
+    <div class="page-wrap">
+        <div class="hero">
+            <h1 class="hero-heading">My Participations</h1>
+            <a asp-action="Index" class="back-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 5l-7 7 7 7" />
+                </svg>
+                Command Center
+            </a>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="comp-grid">
+                @foreach (var p in Model)
+                {
+                    var isWinner = p.Status == "Winner";
+
+                    <div class="comp-card">
+                        @if (isWinner)
+                        {
+                            <div class="winner-banner">
+                                <span>🏆</span>
+                                <span>OFFICIAL WINNER</span>
+                            </div>
+                        }
+
+                        <div class="card-body">
+                            <h2 class="comp-title">@p.Competition.Title</h2>
+                            <p class="comp-desc">@p.Competition.Description</p>
+                        </div>
+
+                        <div class="card-footer">
+                            <div class="status-pill @(isWinner ? "status-winner" : "")">
+                                <span class="status-dot"></span>
+                                Status: @p.Status
+                            </div>
+                            <div class="footer-date">
+                                ENLISTED: <strong>@p.RegistrationDate.ToString("MM.dd.yyyy")</strong>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-wrap">
+                <h2 class="hero-heading" style="font-size: 32px;">No Data Found</h2>
+                <p style="color: #8892B0;">You haven't joined any competitions yet.</p>
+                <div style="margin-top: 30px;">
+                    <a asp-action="Competitions" class="back-btn">Explore Competitions</a>
+                </div>
+            </div>
+        }
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,1577 @@
+@{
+    var role = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value;
+    var profileController = role switch
+    {
+        "Admin" => "Admin",
+        "Student" => "Student",
+        "Staff" => "Staff",
+        _ => "Home"
+    };
+
+    var surveyCtrl = User.IsInRole("Admin") ? "Admin" : "Survey";
+    var surveyAct = User.IsInRole("Admin") ? "Surveys" : "Index";
+
+    var compCtrl = User.IsInRole("Admin") ? "Admin" : "Competition";
+    var compAct = User.IsInRole("Admin") ? "Competitions" : "Index";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - EProject</title>
+
+    <script type="importmap"></script>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Eproject.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/google-fonts.css" />
+
+    <style>
+        /* ══════════════════════════════
+        DESIGN TOKENS
+        ══════════════════════════════ */
+        :root {
+        --bg: #030910;
+        --bg2: #060e1c;
+        --bg3: #080f20;
+        --cyan: #00E5FF;
+        --cyan2: rgba(0,229,255,0.14);
+        --cyan3: rgba(0,229,255,0.06);
+        --green: #00FF9C;
+        --green2: rgba(0,255,156,0.10);
+        --red: #FF4D6D;
+        --text1: #EAF2FF;
+        --text2: #7A88A0;
+        --text3: #3A4458;
+        --glass: rgba(255,255,255,0.030);
+        --glass2: rgba(255,255,255,0.055);
+        --border1: rgba(0,229,255,0.08);
+        --border2: rgba(0,229,255,0.18);
+        --navH: 56px;
+        --r1: 14px;
+        --r2: 22px;
+        --r3: 32px;
+        }
+
+        *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        }
+
+        html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        }
+
+        html {
+        scroll-behavior: smooth;
+        }
+
+        body {
+        font-family: 'Space Grotesk', sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        color: var(--text1);
+        overflow-x: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        }
+
+        .gl-shell {
+        flex: 1 0 auto;
+        }
+
+        footer.gl-footer {
+        flex-shrink: 0;
+        }
+
+        /* ── Dot grid background ── */
+        body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background-image: linear-gradient(rgba(0,229,255,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,0.022) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: radial-gradient(ellipse 90% 50% at 50% 0%, #000 0%, transparent 75%);
+        pointer-events: none;
+        }
+
+        /* ── Ambient blobs ── */
+        .gl-scene {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+        }
+
+        .gl-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(130px);
+        opacity: 0;
+        animation: bReveal 2s ease forwards, bDrift linear infinite alternate;
+        }
+
+        .gl-blob--1 {
+        width: 680px;
+        height: 680px;
+        background: radial-gradient(circle, rgba(0,229,255,.9), transparent 60%);
+        top: -200px;
+        left: -150px;
+        animation-duration: 2s, 28s;
+        animation-delay: 0s, 2s;
+        }
+
+        .gl-blob--2 {
+        width: 520px;
+        height: 520px;
+        background: radial-gradient(circle, rgba(0,255,156,.8), transparent 60%);
+        bottom: -100px;
+        right: -60px;
+        animation-duration: 2s, 22s;
+        animation-delay: .4s, 2.4s;
+        animation-direction: normal, alternate-reverse;
+        }
+
+        .gl-blob--3 {
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(circle, rgba(0,180,255,.7), transparent 60%);
+        top: 42%;
+        left: 60%;
+        animation-duration: 2s, 36s;
+        animation-delay: .7s, 2.7s;
+        }
+
+        @@keyframes bReveal {
+        to {
+        opacity: 0.07;
+        }
+        }
+
+        @@keyframes bDrift {
+        from {
+        transform: translate(0, 0) scale(1);
+        }
+
+        to {
+        transform: translate(48px, 56px) scale(1.12);
+        }
+        }
+
+        /* ══════════════════════════════
+        NAVBAR
+        ══════════════════════════════ */
+        .gl-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        height: var(--navH);
+        backdrop-filter: blur(32px) saturate(2);
+        -webkit-backdrop-filter: blur(32px) saturate(2);
+        background: rgba(3,9,16,0.90);
+        border-bottom: 1px solid var(--border1);
+        box-shadow: 0 1px 80px rgba(0,229,255,0.05), 0 6px 30px rgba(0,0,0,0.6);
+        }
+
+        /* animated gradient top bar */
+        .gl-nav::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1.5px;
+        background: linear-gradient(90deg, transparent 0%, var(--cyan) 28%, var(--green) 55%, var(--cyan) 78%, transparent 100%);
+        background-size: 220% 100%;
+        animation: borderFlow 5s linear infinite;
+        opacity: .7;
+        }
+
+        /* bottom glow */
+        .gl-nav::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 8%;
+        right: 8%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(0,229,255,0.35) 40%, rgba(0,229,255,0.35) 60%, transparent);
+        box-shadow: 0 0 16px rgba(0,229,255,0.20);
+        }
+
+        @@keyframes borderFlow {
+        from {
+        background-position: 0 0;
+        }
+
+        to {
+        background-position: 220% 0;
+        }
+        }
+
+        @@keyframes navSlide {
+        from {
+        opacity: 0;
+        transform: translateY(-16px);
+        }
+
+        to {
+        opacity: 1;
+        transform: translateY(0);
+        }
+        }
+
+        /* 3-zone inner grid */
+        .gl-nav__inner {
+        height: 100%;
+        max-width: 1380px;
+        margin: 0 auto;
+        gap: 16px;
+        padding: 0 28px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        }
+
+        /* ── LEFT: Brand ── */
+        .gl-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        height: auto;
+        justify-self: start;
+        }
+
+        .gl-brand__orb {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        background: rgba(0, 229, 255, 0.08);
+        border: 1px solid rgba(0, 229, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 15px rgba(0,229,255,0.1);
+        transition: all .3s ease;
+        position: relative;
+        }
+
+        .gl-brand__orb::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(0,229,255,0.12), transparent);
+        }
+
+        .gl-brand__orb i {
+        position: relative;
+        z-index: 1;
+        font-size: 20px;
+        color: #00FF9C;
+        filter: drop-shadow(0 0 8px rgba(0,255,156,0.6));
+        }
+
+        .gl-brand:hover .gl-brand__orb {
+        box-shadow: 0 0 36px rgba(0,229,255,0.4);
+        border-color: rgba(0,229,255,0.55);
+        transform: scale(1.06);
+        }
+
+        .gl-brand__copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.1;
+        }
+
+        .gl-brand__name {
+        font-family: 'Syne', sans-serif;
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--text1);
+        letter-spacing: -0.02em;
+        text-transform: capitalize;
+        background: linear-gradient(to right, #fff, var(--cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        }
+
+        .gl-brand__sub {
+        font-family: 'DM Mono', monospace;
+        font-size: 7px;
+        color: var(--text2);
+        letter-spacing: .4em;
+        text-transform: uppercase;
+        margin-top: 1px;
+        opacity: 0.6;
+        }
+
+        /* ── CENTER: Nav links ── */
+        .gl-nav__center {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        list-style: none;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        }
+
+        .gl-link {
+        position: relative;
+        font-family: 'DM Mono', monospace;
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: var(--text2);
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        transition: all .25s ease;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        }
+
+        .gl-link::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--cyan2);
+        opacity: 0;
+        transition: opacity .25s ease;
+        }
+
+        .gl-link::after {
+        content: '';
+        position: absolute;
+        bottom: 5px;
+        left: 13px;
+        right: 13px;
+        height: 1px;
+        background: linear-gradient(90deg, var(--cyan), var(--green));
+        box-shadow: 0 0 8px var(--cyan);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .3s cubic-bezier(.22,1,.36,1);
+        }
+
+        .gl-link:hover, .gl-link.active {
+        color: var(--cyan);
+        }
+
+        .gl-link:hover::before, .gl-link.active::before {
+        opacity: 1;
+        }
+
+        .gl-link:hover::after, .gl-link.active::after {
+        transform: scaleX(1);
+        }
+
+        /* Nav link icon — sits inside the flex .gl-link */
+        .gl-link__icon {
+        position: relative;
+        z-index: 1;
+        font-size: 11.5px;
+        line-height: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transform: translateY(1.5px);
+        flex-shrink: 0;
+        opacity: 0.65;
+        transition: opacity .25s ease;
+        }
+
+        .gl-link:hover .gl-link__icon,
+        .gl-link.active .gl-link__icon {
+        opacity: 1;
+        }
+
+        /* Nav link text — keeps z-index above ::before pseudo */
+        .gl-link__label {
+        position: relative;
+        z-index: 1;
+        }
+
+        /* ── RIGHT: Auth ── */
+        .gl-nav__right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: auto;
+        justify-self: end;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        }
+
+        .gl-nav__right form {
+        margin: 0;
+        }
+
+        .gl-btn-icon {
+        width: 35px;
+        height: 35px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.07);
+        background: rgba(255,255,255,0.03);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text2);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .25s ease;
+        }
+
+        .gl-btn-icon:hover {
+        color: var(--cyan);
+        border-color: rgba(0,229,255,0.3);
+        background: rgba(0,229,255,0.07);
+        box-shadow: 0 0 16px rgba(0,229,255,0.12);
+        }
+
+        .gl-btn i {
+        font-size: 11px;
+        line-height: 0;
+        display: inline-flex;
+        align-items: center;
+        transform: translateY(0.5px);
+        }
+
+        .gl-btn {
+        font-family: 'DM Mono', monospace;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: .09em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 7px 16px;
+        border-radius: 50px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        background: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all .25s cubic-bezier(.22,1,.36,1);
+        white-space: nowrap;
+        line-height: 1;
+        }
+
+        .gl-btn--login-premium {
+            color: var(--cyan);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            background: rgba(0, 229, 255, 0.05);
+            padding: 8px 22px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1;
+        }
+
+        /* Moving Beam Effect */
+        .gl-btn--login-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.4), transparent);
+            transition: none;
+        }
+
+        .gl-btn--login-premium:hover::before {
+            left: 150%;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gl-btn--login-premium:hover {
+            color: #fff;
+            background: rgba(0, 229, 255, 0.12);
+            border-color: var(--cyan);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.2), inset 0 0 10px rgba(0, 229, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .gl-btn--login-premium i {
+            font-size: 14px;
+            transition: all 0.4s ease;
+            filter: drop-shadow(0 0 4px var(--cyan));
+        }
+
+        .gl-btn--login-premium:hover i {
+            transform: scale(1.15) rotate(15deg);
+            filter: drop-shadow(0 0 12px var(--cyan));
+            color: var(--cyan);
+        }
+
+        .gl-btn--profile {
+        color: var(--text1);
+        background: rgba(255,255,255,0.045);
+        border-color: rgba(255,255,255,0.09);
+        }
+
+        .gl-btn--profile:hover {
+        color: var(--cyan);
+        background: rgba(0,229,255,0.07);
+        border-color: rgba(0,229,255,0.28);
+        box-shadow: 0 0 20px rgba(0,229,255,0.14);
+        transform: translateY(-1px);
+        }
+
+        .gl-icon--premium {
+            filter: drop-shadow(0 0 5px currentColor);
+            transition: all 0.3s ease;
+        }
+
+        .gl-btn:hover .gl-icon--premium {
+            filter: drop-shadow(0 0 10px currentColor);
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .gl-btn--logout {
+        color: var(--text2);
+        border-color: rgba(255,77,109,0.12);
+        }
+
+        .gl-btn--logout:hover {
+        color: var(--red);
+        background: rgba(255,77,109,0.07);
+        border-color: rgba(255,77,109,0.32);
+        box-shadow: 0 0 16px rgba(255,77,109,0.12);
+        transform: translateY(-1px);
+        }
+
+        .gl-btn--cta-premium {
+            color: #011822;
+            background: linear-gradient(135deg, var(--cyan), var(--green));
+            border: none;
+            font-weight: 800;
+            box-shadow: 0 4px 20px rgba(0,229,255,0.3);
+            position: relative;
+            overflow: hidden;
+            padding: 9px 24px;
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.05em;
+        }
+
+        .gl-btn--cta-premium::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 40%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: rotate(35deg);
+            transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+            filter: blur(5px);
+        }
+
+        .gl-btn--cta-premium:hover::after {
+            left: 140%;
+        }
+
+        .gl-btn--cta-premium:hover {
+            box-shadow: 0 0 35px rgba(0,229,255,0.5);
+            transform: translateY(-3px) scale(1.05);
+            color: #000;
+        }
+
+        .gl-btn--cta-premium i {
+            font-size: 14px;
+            transition: transform 0.4s ease;
+        }
+
+        .gl-btn--cta-premium:hover i {
+            transform: translate(3px, -3px) rotate(10deg);
+            filter: drop-shadow(0 0 5px rgba(0,0,0,0.2));
+        }
+
+        .role-tag {
+        font-size: 7.5px;
+        opacity: .45;
+        text-transform: lowercase;
+        letter-spacing: .04em;
+        }
+
+        /* ── Mobile hamburger ── */
+        .gl-toggler {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        background: var(--glass);
+        border: 1px solid var(--border1);
+        padding: 9px 11px;
+        border-radius: 10px;
+        cursor: pointer;
+        }
+
+        .gl-toggler span {
+        display: block;
+        width: 20px;
+        height: 1.5px;
+        background: var(--text2);
+        border-radius: 2px;
+        transition: all .3s ease;
+        }
+
+        /* ══════════════════════════════
+        MOBILE MENU
+        ══════════════════════════════ */
+        .gl-mobile-menu {
+        display: none;
+        position: fixed;
+        top: var(--navH);
+        left: 0;
+        right: 0;
+        z-index: 999;
+        background: rgba(3,9,16,0.97);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border-bottom: 1px solid var(--border1);
+        padding: 28px 32px 36px;
+        flex-direction: column;
+        gap: 6px;
+        animation: mobileSlide .35s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        .gl-mobile-menu.open {
+        display: flex;
+        }
+
+        @@keyframes mobileSlide {
+        from {
+        opacity: 0;
+        transform: translateY(-10px);
+        }
+
+        to {
+        opacity: 1;
+        transform: translateY(0);
+        }
+        }
+
+        .gl-mobile-menu .gl-link {
+        font-size: 13px;
+        text-align: center;
+        padding: 14px 16px;
+        border-radius: 12px;
+        justify-content: center;
+        }
+
+        .gl-mobile-divider {
+        height: 1px;
+        background: var(--border1);
+        margin: 12px 0;
+        }
+
+        .gl-mobile-auth {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        }
+
+        .gl-mobile-auth .gl-btn {
+        justify-content: center;
+        border-radius: 12px;
+        }
+
+        /* ══════════════════════════════
+        CONTENT SHELL
+        ══════════════════════════════ */
+        .gl-shell {
+        position: relative;
+        z-index: 1;
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 52px 44px 110px;
+        animation: pageIn .75s cubic-bezier(.22,1,.36,1) .1s both;
+        }
+
+        @@keyframes pageIn {
+        from {
+        opacity: 0;
+        transform: translateY(28px);
+        }
+
+        to {
+        opacity: 1;
+        transform: translateY(0);
+        }
+        }
+
+        .gl-content {
+        position: relative;
+        overflow: hidden;
+        background: rgba(255,255,255,0.020);
+        border: 1px solid var(--border1);
+        border-radius: var(--r3);
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.035) inset, 0 16px 100px rgba(0,229,255,0.05), 0 4px 32px rgba(0,0,0,0.65);
+        backdrop-filter: blur(28px) saturate(1.5);
+        -webkit-backdrop-filter: blur(28px) saturate(1.5);
+        padding: 60px;
+        min-height: 480px;
+        }
+
+        .gl-content::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 320px;
+        height: 320px;
+        background: radial-gradient(circle at 0% 0%, rgba(0,229,255,0.055), transparent 65%);
+        pointer-events: none;
+        }
+
+        .gl-content::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 220px;
+        height: 220px;
+        background: radial-gradient(circle at 100% 100%, rgba(0,255,156,0.04), transparent 65%);
+        pointer-events: none;
+        }
+
+        /* corner brackets */
+        .gl-corner {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        pointer-events: none;
+        }
+
+        .gl-corner--tl {
+        top: 18px;
+        left: 18px;
+        border-top: 1.5px solid rgba(0,229,255,0.38);
+        border-left: 1.5px solid rgba(0,229,255,0.38);
+        border-radius: 5px 0 0 0;
+        }
+
+        .gl-corner--tr {
+        top: 18px;
+        right: 18px;
+        border-top: 1.5px solid rgba(0,229,255,0.38);
+        border-right: 1.5px solid rgba(0,229,255,0.38);
+        border-radius: 0 5px 0 0;
+        }
+
+        .gl-corner--bl {
+        bottom: 18px;
+        left: 18px;
+        border-bottom: 1.5px solid rgba(0,229,255,0.38);
+        border-left: 1.5px solid rgba(0,229,255,0.38);
+        border-radius: 0 0 0 5px;
+        }
+
+        .gl-corner--br {
+        bottom: 18px;
+        right: 18px;
+        border-bottom: 1.5px solid rgba(0,229,255,0.38);
+        border-right: 1.5px solid rgba(0,229,255,0.38);
+        border-radius: 0 0 5px 0;
+        }
+
+        /* ══════════════════════════════
+        FOOTER
+        ══════════════════════════════ */
+        .gl-footer {
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+        background: rgba(3,9,16,0.97);
+        border-top: 1px solid rgba(0,229,255,0.07);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        }
+
+        .gl-footer::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1.5px;
+        background: linear-gradient(90deg, transparent 0%, var(--cyan) 25%, var(--green) 50%, var(--cyan) 75%, transparent 100%);
+        background-size: 220% 100%;
+        animation: borderFlow 7s linear infinite;
+        opacity: .55;
+        }
+
+        .gl-footer__glow {
+        position: absolute;
+        bottom: -200px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 900px;
+        height: 500px;
+        background: radial-gradient(ellipse, rgba(0,229,255,0.045) 0%, transparent 65%);
+        pointer-events: none;
+        }
+
+        .gl-footer__glow2 {
+        position: absolute;
+        top: -80px;
+        right: -60px;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(0,255,156,0.04), transparent 60%);
+        pointer-events: none;
+        filter: blur(40px);
+        }
+
+        .gl-footer__main {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 90px 44px 64px;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1.5fr;
+        gap: 64px;
+        }
+
+        /* footer brand */
+        .gl-footer__main > div {
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .gl-footer__logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 22px;
+        }
+
+        .gl-footer__logo-orb {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, rgba(0,229,255,0.16), rgba(0,255,156,0.12));
+        border: 1px solid rgba(0,229,255,0.26);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 28px rgba(0,229,255,0.16);
+        transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1), border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .gl-footer__logo:hover .gl-footer__logo-orb {
+        transform: scale(1.06);
+        border-color: rgba(0, 229, 255, 0.45);
+        box-shadow: 0 0 35px rgba(0, 229, 255, 0.25);
+        }
+
+        .gl-footer__logo-orb img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 6px rgba(0,229,255,0.5));
+        }
+
+        .gl-footer__logo-name {
+        font-family: 'Syne', sans-serif;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--text1);
+        }
+
+        .gl-footer__logo-sub {
+        font-family: 'DM Mono', monospace;
+        font-size: 9px;
+        color: var(--cyan);
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        opacity: .7;
+        margin-top: 3px;
+        }
+
+        .gl-footer__desc {
+        font-size: 14px;
+        line-height: 1.78;
+        color: var(--text2);
+        max-width: 290px;
+        margin-bottom: 30px;
+        }
+
+        .gl-footer__socials {
+        display: flex;
+        gap: 10px;
+        }
+
+        .gl-social {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        border: 1px solid rgba(255,255,255,0.07);
+        background: rgba(255,255,255,0.03);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text2);
+        text-decoration: none;
+        transition: all .25s ease;
+        }
+
+        .gl-social:hover {
+        color: var(--cyan);
+        border-color: rgba(0,229,255,0.3);
+        background: rgba(0,229,255,0.07);
+        box-shadow: 0 0 18px rgba(0,229,255,0.12);
+        transform: translateY(-2px);
+        }
+
+        /* footer section headings & links */
+        .gl-footer__heading {
+        font-family: 'DM Mono', monospace;
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        margin-bottom: 24px;
+        opacity: .9;
+        }
+
+        .gl-footer__links {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        }
+
+        .gl-footer__links a {
+        font-size: 14px;
+        color: var(--text2);
+        text-decoration: none;
+        transition: color .22s ease, transform .22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        }
+
+        .gl-footer__links a::before {
+        content: '';
+        display: block;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--text3);
+        transition: background .22s ease, box-shadow .22s ease;
+        flex-shrink: 0;
+        }
+
+        .gl-footer__links a:hover {
+        color: var(--text1);
+        transform: translateX(6px);
+        }
+
+        .gl-footer__links a:hover::before {
+        background: var(--cyan);
+        box-shadow: 0 0 8px var(--cyan);
+        }
+
+        /* status panel */
+        .gl-footer__status {
+        background: rgba(255,255,255,0.025);
+        border: 1px solid rgba(0,229,255,0.08);
+        border-radius: 18px;
+        padding: 26px;
+        }
+
+        .gl-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        letter-spacing: .06em;
+        color: var(--green);
+        margin-bottom: 22px;
+        }
+
+        .gl-status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 10px var(--green);
+        animation: dotPulse 2s ease infinite;
+        }
+
+        @@keyframes dotPulse {
+        0%, 100% {
+        opacity: 1;
+        }
+
+        50% {
+        opacity: .3;
+        }
+        }
+
+        .gl-status-counters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        }
+
+        .gl-counter {
+        background: rgba(0,0,0,0.22);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 12px;
+        padding: 15px 18px;
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        cursor: default;
+        position: relative;
+        }
+
+        .gl-counter:hover {
+        background: rgba(0, 229, 255, 0.05);
+        border-color: rgba(0, 229, 255, 0.35);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.4), 0 0 20px rgba(0,229,255,0.1);
+        transform: scale(1.05);
+        }
+
+        .gl-counter__val {
+        font-family: 'Syne', sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--cyan), var(--green));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1.1;
+        margin-bottom: 4px;
+        }
+
+        .gl-counter__label {
+        font-family: 'DM Mono', monospace;
+        font-size: 9px;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--text3);
+        }
+
+        /* divider */
+        .gl-footer__divider {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 0 44px;
+        }
+
+        .gl-footer__divider-line {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(0,229,255,0.18) 30%, rgba(0,255,156,0.12) 60%, transparent);
+        box-shadow: 0 0 24px rgba(0,229,255,0.05);
+        }
+
+        /* bottom bar */
+        .gl-footer__bottom {
+        max-width: 1380px;
+        margin: 0 auto;
+        padding: 26px 44px 36px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        }
+
+        .gl-footer__copy {
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        color: var(--text3);
+        letter-spacing: .06em;
+        }
+
+        .gl-footer__bottom-links {
+        display: flex;
+        gap: 28px;
+        list-style: none;
+        }
+
+        .gl-footer__bottom-links a {
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        color: var(--text3);
+        text-decoration: none;
+        letter-spacing: .06em;
+        transition: color .22s ease;
+        }
+
+        .gl-footer__bottom-links a:hover {
+        color: var(--cyan);
+        }
+
+        /* ══════════════════════════════
+        RESPONSIVE
+        ══════════════════════════════ */
+        @@media (max-width: 1100px) {
+        .gl-footer__main {
+        grid-template-columns: 1fr 1fr;
+        gap: 44px;
+        }
+        }
+
+        @@media (max-width: 900px) {
+        .gl-nav__center, .gl-nav__right {
+        display: none;
+        }
+
+        .gl-toggler {
+        display: flex;
+        }
+
+        .gl-nav__inner {
+        grid-template-columns: 1fr auto;
+        padding: 0 24px;
+        }
+        }
+
+        @@media (max-width: 768px) {
+        .gl-shell {
+        padding: 28px 20px 80px;
+        }
+
+        .gl-content {
+        padding: 32px 20px;
+        border-radius: 20px;
+        }
+
+        .gl-footer__main {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        padding: 60px 24px 40px;
+        }
+
+        .gl-footer__bottom {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px 24px 28px;
+        }
+        }
+
+        @@media (max-width: 520px) {
+        .gl-footer__main {
+        grid-template-columns: 1fr;
+        }
+
+        .gl-content {
+        padding: 24px 14px;
+        border-radius: 16px;
+        }
+        }
+    </style>
+
+    @RenderSection("Styles", required: false)
+</head>
+
+<body>
+
+    <!-- Ambient scene -->
+    <div class="gl-scene" aria-hidden="true">
+        <div class="gl-blob gl-blob--1"></div>
+        <div class="gl-blob gl-blob--2"></div>
+        <div class="gl-blob gl-blob--3"></div>
+    </div>
+
+    <!-- ══════════════════════════════
+         NAVBAR
+    ══════════════════════════════ -->
+    <header>
+        <nav class="gl-nav" role="navigation" aria-label="Main navigation">
+            <div class="gl-nav__inner">
+
+                <!-- LEFT: Brand -->
+                <a class="gl-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <div class="gl-brand__orb">
+                        <img src="~/images/Enviromental logo.png" alt="EcoSentinel Logo" style="height: 32px; width: auto; object-fit: contain;" />
+                    </div>
+                    <div class="gl-brand__copy">
+                        <span class="gl-brand__name">Environmental Survey</span>
+                        <span class="gl-brand__sub">Analytics Portal</span>
+                    </div>
+                </a>
+
+                <!-- CENTER: Nav links -->
+                <ul class="gl-nav__center" role="list">
+                    <li>
+                        <a class="gl-link" asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-house gl-link__icon"></i>
+                            <span class="gl-link__label">HOME</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="gl-link" asp-controller="@surveyCtrl" asp-action="@surveyAct">
+                            <i class="bi bi-clipboard-data gl-link__icon"></i>
+                            <span class="gl-link__label">SURVEY BOARD</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="gl-link" asp-controller="Home" asp-action="Analytics">
+                            <i class="bi bi-bar-chart-fill gl-link__icon"></i>
+                            <span class="gl-link__label">ANALYTICS</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="gl-link" asp-controller="@compCtrl" asp-action="@compAct">
+                            <i class="bi bi-trophy gl-link__icon"></i>
+                            <span class="gl-link__label">COMPETITION</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="gl-link" asp-controller="Home" asp-action="Gallery">
+                            <i class="bi bi-images gl-link__icon"></i>
+                            <span class="gl-link__label">GALLERY</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="gl-link" asp-controller="Home" asp-action="FAQ">
+                            <i class="bi bi-question-circle-fill gl-link__icon"></i>
+                            <span class="gl-link__label">FAQ</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="gl-link" asp-controller="Home" asp-action="Support">
+                            <i class="bi bi-headset gl-link__icon"></i>
+                            <span class="gl-link__label">SUPPORT</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="gl-link" asp-controller="Home" asp-action="Contact">
+                            <i class="bi bi-send-fill gl-link__icon"></i>
+                            <span class="gl-link__label">CONTACT</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- RIGHT: Auth -->
+                <ul class="gl-nav__right" role="list">
+                    @if (User.Identity!.IsAuthenticated)
+                    {
+                        <li>
+                            @{
+                                var profileIcon = role switch
+                                {
+                                    "Admin" => "bi-shield-lock-fill",
+                                    "Student" => "bi-mortarboard-fill",
+                                    "Staff" => "bi-person-workspace",
+                                    _ => "bi-person-circle"
+                                };
+                            }
+                            <a class="gl-btn gl-btn--profile"
+                               asp-controller="@profileController" asp-action="Index">
+                                <i class="bi @profileIcon" style="font-size:12px;"></i>
+                                @(role == "Admin" ? "Admin Panel" : "Dashboard")
+                                <span class="role-tag">(@role)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="gl-btn gl-btn--logout">
+                                    <i class="bi bi-box-arrow-right" style="font-size:11px;"></i>
+                                    Logout
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li>
+                            <a class="gl-btn gl-btn--login-premium"
+                               asp-controller="Account" asp-action="Login">
+                                <i class="bi bi-person-bounding-box"></i>
+                                SIGN IN
+                            </a>
+                        </li>
+                        <li>
+                            <a class="gl-btn gl-btn--cta-premium"
+                               asp-controller="Account" asp-action="Register">
+                                <i class="bi bi-rocket-takeoff-fill"></i>
+                                REGISTER
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <!-- Mobile hamburger -->
+                <button class="gl-toggler" id="glToggler" aria-label="Toggle navigation" type="button">
+                    <span></span><span></span><span></span>
+                </button>
+
+            </div>
+        </nav>
+
+        <!-- Mobile menu (same as before) -->
+        <div class="gl-mobile-menu" id="glMobileMenu" role="dialog" aria-label="Mobile navigation">
+            <a class="gl-link" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-house gl-link__icon"></i>
+                <span class="gl-link__label">HOME</span>
+            </a>
+            <a class="gl-link" asp-controller="@surveyCtrl" asp-action="@surveyAct">
+                <i class="bi bi-clipboard-data gl-link__icon"></i>
+                <span class="gl-link__label">SURVEY BOARD</span>
+            </a>
+            <a class="gl-link" asp-controller="Home" asp-action="Analytics">
+                <i class="bi bi-bar-chart-fill gl-link__icon"></i>
+                <span class="gl-link__label">ANALYTICS</span>
+            </a>
+            <a class="gl-link" asp-controller="Home" asp-action="FAQ">
+                <i class="bi bi-question-circle-fill gl-link__icon"></i>
+                <span class="gl-link__label">FAQ</span>
+            </a>
+            <a class="gl-link" asp-controller="Home" asp-action="Support">
+                <i class="bi bi-headset gl-link__icon"></i>
+                <span class="gl-link__label">SUPPORT</span>
+            </a>
+            <a class="gl-link" asp-controller="Home" asp-action="Contact">
+                <i class="bi bi-send-fill gl-link__icon"></i>
+                <span class="gl-link__label">CONTACT</span>
+            </a>
+            <div class="gl-mobile-divider"></div>
+            <div class="gl-mobile-auth">
+                @if (User.Identity!.IsAuthenticated)
+                {
+                    var mobIcon = role switch
+                    {
+                        "Admin" => "bi-shield-lock-fill",
+                        "Student" => "bi-mortarboard-fill",
+                        "Staff" => "bi-person-workspace",
+                        _ => "bi-person-circle"
+                    };
+                    <a class="gl-btn gl-btn--profile" asp-controller="@profileController" asp-action="Index">
+                        <i class="bi @mobIcon"></i> @(role == "Admin" ? "Admin Panel" : "Dashboard")
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="gl-btn gl-btn--logout" style="width:100%; justify-content:center;">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a class="gl-btn gl-btn--login-premium" asp-controller="Account" asp-action="Login">
+                        <i class="bi bi-person-bounding-box"></i> SIGN IN
+                    </a>
+                    <a class="gl-btn gl-btn--cta-premium" asp-controller="Account" asp-action="Register">
+                        <i class="bi bi-rocket-takeoff-fill"></i> REGISTER
+                    </a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════
+         MAIN CONTENT
+    ══════════════════════════════ -->
+    <div class="gl-shell">
+        <div class="gl-content">
+            <!-- Corner accent brackets -->
+            <div class="gl-corner gl-corner--tl"></div>
+            <div class="gl-corner gl-corner--tr"></div>
+            <div class="gl-corner gl-corner--bl"></div>
+            <div class="gl-corner gl-corner--br"></div>
+
+            <main role="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════
+         FOOTER — PREMIUM
+    ══════════════════════════════ -->
+    <footer class="gl-footer" role="contentinfo">
+
+        <div class="gl-footer__glow" aria-hidden="true"></div>
+        <div class="gl-footer__glow2" aria-hidden="true"></div>
+
+        <div class="gl-footer__main">
+
+            <!-- 1. Brand Section -->
+            <div>
+                <div class="gl-footer__logo">
+                    <div class="gl-footer__logo-orb">
+                        <img src="~/images/Enviromental logo.png" alt="Environmental Survey Logo" />
+                    </div>
+                    <div>
+                        <div class="gl-footer__logo-name">Environmental Survey</div>
+                        <div class="gl-footer__logo-sub">Analytics Portal</div>
+                    </div>
+                </div>
+                <p class="gl-footer__desc">
+                    Institutional-grade environmental monitoring, real-time ecological analytics,
+                    and collaborative research infrastructure for the next generation of environmental science.
+                </p>
+                <div class="gl-footer__socials">
+                    <a class="gl-social" href="https://mail.google.com/mail/?view=cm&fs=1&to=awanzarar66@gmail.com" target="_blank" title="Compose Gmail" aria-label="Gmail">
+                        <i class="bi bi-envelope" style="font-size:14px;"></i>
+                    </a>
+                    <a class="gl-social" href="https://github.com/" title="GitHub" aria-label="GitHub">
+                        <i class="bi bi-github" style="font-size:14px;"></i>
+                    </a>
+                    <a class="gl-social" href="https://www.linkedin.com/feed/" title="LinkedIn" aria-label="LinkedIn">
+                        <i class="bi bi-linkedin" style="font-size:14px;"></i>
+                    </a>
+                    <a class="gl-social" href="#" title="Instagram" aria-label="Instagram">
+                        <i class="bi bi-instagram" style="font-size:14px;"></i>
+                    </a>
+                    <a class="gl-social" href="tel:+923140263356" title="Phone" aria-label="Phone">
+                        <i class="bi bi-telephone" style="font-size:14px;"></i>
+                    </a>
+                </div>
+            </div>
+                
+            <!-- 2. Navigation Links -->
+            <div>
+                <div class="gl-footer__heading">Navigation</div>
+                <ul class="gl-footer__links">
+                    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li><a asp-controller="Survey" asp-action="Index">Surveys</a></li>
+                    <li><a asp-controller="Home" asp-action="HowItWorks">How it Works</a></li>
+                    <li><a asp-controller="Home" asp-action="FAQ">FAQ</a></li>
+                    <li><a asp-controller="Home" asp-action="Support">Support</a></li>
+                </ul>
+            </div>
+
+            <!-- 3. Contact / Legal -->
+            <div>
+                <div class="gl-footer__heading">Contact</div>
+                <ul class="gl-footer__links">
+                    <li><a asp-controller="Home" asp-action="Contact">Contact</a></li>
+                    <li><a asp-controller="Home" asp-action="Terms">Terms of Use</a></li>
+                    <li><a asp-controller="Home" asp-action="Gallery">Gallery</a></li>
+                    <li><a asp-controller="Home" asp-action="Analytics">Analytics</a></li>
+
+                </ul>
+            </div>
+
+            <!-- 4. System Status -->
+            <div>
+                <div class="gl-footer__heading">System Status</div>
+                <div class="gl-footer__status">
+                    <div class="gl-status-badge">
+                        <div class="gl-status-dot"></div>
+                        All systems operational
+                    </div>
+                    <div class="gl-status-counters">
+                        <div class="gl-counter">
+                            <div class="gl-counter__val">99.9%</div>
+                            <div class="gl-counter__label">Uptime</div>
+                        </div>
+                        <div class="gl-counter">
+                            <div class="gl-counter__val">42ms</div>
+                            <div class="gl-counter__label">Latency</div>
+                        </div>
+                        <div class="gl-counter">
+                            <div class="gl-counter__val">1.2M</div>
+                            <div class="gl-counter__label">Data Points</div>
+                        </div>
+                        <div class="gl-counter">
+                            <div class="gl-counter__val">328</div>
+                            <div class="gl-counter__label">Teams Active</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Divider -->
+        <div class="gl-footer__divider">
+            <div class="gl-footer__divider-line"></div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div class="gl-footer__bottom">
+            <p class="gl-footer__copy">
+                &copy; @DateTime.Now.Year Environmental Survey Portal — Built for planetary intelligence.
+            </p>
+            <ul class="gl-footer__bottom-links">
+                <li><a asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                <li><a asp-controller="Home" asp-action="Terms">Terms</a></li>
+                <li><a asp-controller="Home" asp-action="Cookies">Cookies</a></li>
+                <li><a asp-controller="Home" asp-action="Accessibility">Accessibility</a></li>
+            </ul>
+        </div>
+
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // ── Mobile menu toggle ──
+        const toggler    = document.getElementById('glToggler');
+        const mobileMenu = document.getElementById('glMobileMenu');
+        const bars       = toggler.querySelectorAll('span');
+
+        toggler.addEventListener('click', () => {
+        const open = mobileMenu.classList.toggle('open');
+        if (open) {
+        bars[0].style.transform = 'rotate(45deg) translate(5px,5px)';
+        bars[1].style.opacity   = '0';
+        bars[2].style.transform = 'rotate(-45deg) translate(5px,-5px)';
+        } else {
+        bars.forEach(b => { b.style.transform = ''; b.style.opacity = ''; });
+        }
+        });
+
+        // Close mobile menu when a link is clicked
+        mobileMenu.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+        mobileMenu.classList.remove('open');
+        bars.forEach(b => { b.style.transform = ''; b.style.opacity = ''; });
+        });
+        });
+
+        // ── Active nav link highlight ──
+        document.querySelectorAll('.gl-link').forEach(link => {
+        if (link.href === window.location.href) link.classList.add('active');
+        });
+
+        // ── Navbar scroll shadow ──
+        const nav = document.querySelector('.gl-nav');
+        window.addEventListener('scroll', () => {
+        nav.style.boxShadow = window.scrollY > 10
+        ? '0 2px 80px rgba(0,229,255,0.10), 0 4px 32px rgba(0,0,0,0.7)'
+        : '0 1px 80px rgba(0,229,255,0.05), 0 6px 30px rgba(0,0,0,0.6)';
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+## Ignore Visual Studio Temporary Files and Build Results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Re]leases/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache directory
+.vs/
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# SQLite databases
+*.db-shm
+*.db-wal
+# Note: keeping eproject.db or ignoring it depending on preference. Usually ignored, but we can list it.
+*.db
+*.db.backup
+*.db.bak
+
+# Video files
+*.mp4
+
+
+# Zip files/temp backups
+*.zip
+care_temp/
+test_blue_zip/

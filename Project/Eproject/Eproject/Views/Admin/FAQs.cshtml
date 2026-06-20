@@ -1,0 +1,476 @@
+@model IEnumerable<Eproject.Models.FAQ>
+
+@{
+    ViewData["Title"] = "Manage FAQs";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Environmental Survey Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-bg: #0A192F;
+            --secondary-bg: #0F2642;
+            --tertiary-bg: #132D4B;
+            --primary-text: #E6F1FF;
+            --secondary-text: #8892B0;
+            --accent-cyan: #00E5FF;
+            --accent-green: #00FF9C;
+            --danger-red: #FF4D4D;
+            --border-soft: rgba(0, 229, 255, 0.15);
+            --border-glow: rgba(0, 229, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, #000814 50%, var(--secondary-bg) 100%);
+            color: var(--primary-text);
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Ambient background elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 229, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 156, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            animation: drift 20s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @@keyframes drift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+
+        /* Main container */
+        .dashboard-wrapper {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1400px;
+            background: rgba(15, 38, 66, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-soft);
+            border-radius: 24px;
+            padding: 48px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                0 0 100px rgba(0, 229, 255, 0.1);
+            animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @@keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header Section */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 48px;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .header-content h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-text) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-content p {
+            font-size: 0.95rem;
+            color: var(--secondary-text);
+            font-weight: 400;
+        }
+
+        /* Action Button */
+        .btn-primary-action {
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, #00B8D4 100%);
+            color: var(--primary-bg);
+            padding: 12px 32px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+            text-decoration: none;
+            display: inline-block;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary-action:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.6), 0 8px 24px rgba(0, 229, 255, 0.2);
+        }
+
+        .btn-primary-action:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Alert Section */
+        .alert-container {
+            margin-bottom: 32px;
+        }
+
+        .alert {
+            background: rgba(0, 255, 156, 0.08);
+            border: 1px solid rgba(0, 255, 156, 0.3);
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: var(--accent-green);
+            font-size: 0.95rem;
+            animation: slideDownFade 0.4s ease;
+        }
+
+        @@keyframes slideDownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Table Section */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead {
+            background: rgba(19, 45, 75, 0.5);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        tbody tr {
+            background: rgba(15, 38, 66, 0.2);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.05);
+            transition: all 0.3s ease;
+            animation: rowFade 0.5s ease forwards;
+        }
+
+        @@keyframes rowFade {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        tbody tr:nth-child(2) { animation-delay: 0.15s; }
+        tbody tr:nth-child(3) { animation-delay: 0.2s; }
+        tbody tr:nth-child(4) { animation-delay: 0.25s; }
+        tbody tr:nth-child(5) { animation-delay: 0.3s; }
+        tbody tr:nth-child(n+6) { animation-delay: 0.35s; }
+
+        tbody tr:hover {
+            background: rgba(0, 229, 255, 0.08);
+            border-bottom-color: rgba(0, 229, 255, 0.2);
+            box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.05);
+        }
+
+        td {
+            padding: 18px 20px;
+            font-size: 0.95rem;
+            color: var(--primary-text);
+        }
+
+        /* Question Column */
+        td:first-child {
+            font-weight: 500;
+            max-width: 400px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Category Badge */
+        .badge-category {
+            display: inline-block;
+            background: rgba(0, 229, 255, 0.12);
+            color: var(--accent-cyan);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            letter-spacing: 0.2px;
+        }
+
+        /* Status Badges */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
+        .badge-active {
+            background: rgba(0, 255, 156, 0.12);
+            color: var(--accent-green);
+            border: 1px solid rgba(0, 255, 156, 0.3);
+            box-shadow: 0 0 10px rgba(0, 255, 156, 0.15);
+        }
+
+        .badge-inactive {
+            background: rgba(136, 146, 176, 0.1);
+            color: var(--secondary-text);
+            border: 1px solid rgba(136, 146, 176, 0.2);
+        }
+
+        /* Actions Column */
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            letter-spacing: 0.3px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-edit {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        .btn-edit:hover {
+            background: rgba(0, 229, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-edit:active {
+            transform: translateY(0);
+        }
+
+        .btn-delete {
+            background: rgba(255, 77, 77, 0.1);
+            color: var(--danger-red);
+            border: 1px solid var(--danger-red);
+            box-shadow: 0 0 10px rgba(255, 77, 77, 0.2);
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 77, 77, 0.2);
+            box-shadow: 0 0 20px rgba(255, 77, 77, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-delete:active {
+            transform: translateY(0);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 40px;
+            color: var(--secondary-text);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            margin-bottom: 24px;
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            .dashboard-container {
+                padding: 32px 24px;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-content h1 {
+                font-size: 1.8rem;
+            }
+
+            th {
+                padding: 12px 16px;
+                font-size: 0.8rem;
+            }
+
+            td {
+                padding: 14px 16px;
+                font-size: 0.9rem;
+            }
+
+            td:first-child {
+                max-width: 200px;
+            }
+
+            .actions-cell {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .btn-sm {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <div class="dashboard-container">
+            <!-- Header Section -->
+            <div class="dashboard-header">
+                <div class="header-content">
+                    <h1>Manage FAQs</h1>
+                    <p>Organize and manage frequently asked questions</p>
+                </div>
+                <a asp-action="CreateFAQ" class="btn-primary-action">+ Add New FAQ</a>
+            </div>
+
+            <!-- Alert Section -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert-container">
+                    <div class="alert">
+                        ✓ @TempData["Success"]
+                    </div>
+                </div>
+            }
+
+            <!-- Table Section -->
+            @if (Model != null && Model.Count() > 0)
+            {
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Question</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td title="@item.Question">@item.Question</td>
+                                    <td>
+                                        <span class="badge-category">@item.Category</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status @(item.IsActive ? "badge-active" : "badge-inactive")">
+                                            ● @(item.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="actions-cell">
+                                            <a asp-action="EditFAQ" asp-route-id="@item.Id" class="btn-sm btn-edit">Edit</a>
+                                            <form asp-action="DeleteFAQ" asp-route-id="@item.Id" method="post" style="display:inline;" onsubmit="return confirm('Delete this FAQ?');">
+                                                <button type="submit" class="btn-sm btn-delete">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">📚</div>
+                    <p>No FAQs yet. Create one to get started!</p>
+                </div>
+            }
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,382 @@
+@{
+    ViewData["Title"] = "Survey Completed";
+
+        Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Survey Completed — Environmental Survey Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: #070F1D;
+            min-height: 100vh;
+            color: #E6F1FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ─── BACKGROUND ─── */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,255,156,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,156,0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridDrift 24s linear infinite;
+        }
+
+        @@keyframes gridDrift {
+            0%   { transform: translateY(0); }
+            100% { transform: translateY(60px); }
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            animation: blobDrift ease-in-out infinite alternate;
+        }
+
+        .blob1 { width: 500px; height: 500px; background: #00FF9C; opacity: 0.07; top: -100px; left: -120px; animation-duration: 13s; }
+        .blob2 { width: 420px; height: 420px; background: #00E5FF; opacity: 0.06; bottom: -80px; right: -100px; animation-duration: 11s; animation-delay: -5s; }
+        .blob3 { width: 360px; height: 360px; background: #00FF9C; opacity: 0.05; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 9s; animation-delay: -3s; }
+
+        @@keyframes blobDrift {
+            0%   { transform: translate(0,0) scale(1); }
+            100% { transform: translate(24px,32px) scale(1.06); }
+        }
+
+        .bloom {
+            position: absolute;
+            width: 700px; height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,255,156,0.08) 0%, transparent 70%);
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            animation: bloomPulse 4s ease-in-out infinite;
+        }
+
+        @@keyframes bloomPulse {
+            0%,100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
+            50%      { opacity: 1;   transform: translate(-50%,-50%) scale(1.12); }
+        }
+
+        .particles { position: absolute; inset: 0; }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+            animation: particleRise linear infinite;
+        }
+
+        @@keyframes particleRise {
+            0%   { opacity: 0;   transform: translateY(0) translateX(0); }
+            15%  { opacity: 0.8; }
+            85%  { opacity: 0.3; }
+            100% { opacity: 0;   transform: translateY(-500px) translateX(var(--dx)); }
+        }
+
+        /* ─── CARD ─── */
+        .card-wrap {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 520px;
+            padding: 20px;
+            animation: fadeUp 0.85s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @@keyframes fadeUp {
+            from { opacity: 0; transform: translateY(36px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-card {
+            background: rgba(15,23,42,0.72);
+            border: 1px solid rgba(0,255,156,0.22);
+            border-radius: 28px;
+            backdrop-filter: blur(28px);
+            padding: 56px 48px 52px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 80px rgba(0,255,156,0.06), 0 32px 80px rgba(0,0,0,0.5);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .success-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 100px rgba(0,255,156,0.1), 0 40px 90px rgba(0,0,0,0.55);
+        }
+
+        .success-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,255,156,0.65), rgba(0,229,255,0.3), transparent);
+        }
+
+        .success-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(0,255,156,0.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        /* ─── ICON ─── */
+        .icon-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 110px; height: 110px;
+            border-radius: 50%;
+            background: rgba(0,255,156,0.07);
+            border: 1px solid rgba(0,255,156,0.25);
+            margin-bottom: 36px;
+            position: relative;
+            animation: iconPulse 3.5s ease-in-out infinite;
+        }
+
+        .icon-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -12px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,255,156,0.1);
+            animation: iconPulse 3.5s ease-in-out infinite 0.7s;
+        }
+
+        .icon-wrap::after {
+            content: '';
+            position: absolute;
+            inset: -24px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,255,156,0.05);
+            animation: iconPulse 3.5s ease-in-out infinite 1.4s;
+        }
+
+        @@keyframes iconPulse {
+            0%,100% { box-shadow: 0 0 20px rgba(0,255,156,0.2), 0 0 50px rgba(0,255,156,0.06); }
+            50%      { box-shadow: 0 0 45px rgba(0,255,156,0.4), 0 0 90px rgba(0,255,156,0.12); }
+        }
+
+        .icon-wrap svg {
+            width: 52px; height: 52px;
+            filter: drop-shadow(0 0 14px rgba(0,255,156,0.7));
+            animation: iconFloat 3.5s ease-in-out infinite;
+        }
+
+        @@keyframes iconFloat {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-5px); }
+        }
+
+        /* ─── TEXT ─── */
+        .success-heading {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 54px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 30%, #00FF9C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+
+        .success-sub {
+            font-size: 15.5px;
+            color: #8892B0;
+            line-height: 1.7;
+            margin-bottom: 40px;
+            letter-spacing: 0.2px;
+        }
+
+        /* ─── STATUS BADGE ─── */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 16px;
+            border-radius: 50px;
+            background: rgba(0,255,156,0.08);
+            border: 1px solid rgba(0,255,156,0.28);
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #00FF9C;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+        }
+
+        .badge-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #00FF9C;
+            box-shadow: 0 0 6px #00FF9C;
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+
+        @@keyframes dotPulse {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.4; transform: scale(0.6); }
+        }
+
+        /* ─── BUTTON ─── */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 36px;
+            border-radius: 50px;
+            border: 1px solid rgba(0,229,255,0.35);
+            background: rgba(0,229,255,0.07);
+            backdrop-filter: blur(12px);
+            color: #00E5FF;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,229,255,0.18), transparent);
+        }
+
+        .back-btn:hover {
+            background: rgba(0,229,255,0.13);
+            border-color: rgba(0,229,255,0.65);
+            box-shadow: 0 0 28px rgba(0,229,255,0.25);
+            transform: translateY(-3px);
+            color: #00E5FF;
+            text-decoration: none;
+        }
+
+        .back-btn:hover::after { animation: btnSweep 0.45s ease forwards; }
+
+        @@keyframes btnSweep {
+            0%   { left: -60%; }
+            100% { left: 160%; }
+        }
+
+        .back-btn svg { transition: transform 0.22s ease; }
+        .back-btn:hover svg { transform: translateX(3px); }
+
+        /* ─── DIVIDER ─── */
+        .card-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,255,156,0.15), transparent);
+            margin: 0 0 36px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-canvas">
+    <div class="grid-overlay"></div>
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+    <div class="bloom"></div>
+    <div class="particles" id="particles"></div>
+</div>
+
+<!-- Success Card -->
+<div class="card-wrap">
+    <div class="success-card">
+
+        <!-- Icon -->
+        <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00FF9C" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M7.5 12l3 3 6-6"/>
+            </svg>
+        </div>
+
+        <!-- Status badge -->
+        <div class="status-badge">
+            <span class="badge-dot"></span>
+            Recorded Successfully
+        </div>
+
+        <!-- Heading -->
+        <h1 class="success-heading">Thank You!</h1>
+
+        <!-- Sub -->
+        <p class="success-sub">Your responses have been recorded successfully.</p>
+
+        <!-- Divider -->
+        <div class="card-divider"></div>
+
+        <!-- CTA -->
+        <a asp-action="Index" class="back-btn">
+            Back to Surveys
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+        </a>
+
+    </div>
+</div>
+
+<script>
+    (function () {
+        var container = document.getElementById('particles');
+        var colors = ['#00FF9C', '#00E5FF'];
+        for (var i = 0; i < 30; i++) {
+            var p = document.createElement('div');
+            p.className = 'particle';
+            var size  = (Math.random() * 2.5 + 1).toFixed(1);
+            var left  = Math.random() * 100;
+            var dur   = (Math.random() * 9 + 7).toFixed(1);
+            var del   = (Math.random() * 12).toFixed(1);
+            var dx    = ((Math.random() - 0.5) * 90).toFixed(0);
+            var color = colors[Math.floor(Math.random() * colors.length)];
+            p.style.cssText =
+                'width:' + size + 'px;height:' + size + 'px;' +
+                'left:' + left + '%;bottom:-12px;' +
+                'background:' + color + ';' +
+                '--dx:' + dx + 'px;' +
+                'animation-duration:' + dur + 's;' +
+                'animation-delay:-' + del + 's;';
+            container.appendChild(p);
+        }
+    })();
+</script>
+
+</body>
+</html>

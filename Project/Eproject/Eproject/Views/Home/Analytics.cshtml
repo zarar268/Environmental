@@ -1,0 +1,364 @@
+@{
+    ViewData["Title"] = "Eco-Analytics — Real-Time Intelligence Dashboard";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --ana-bg: #020617;
+            --ana-cyan: #00f2ff;
+            --ana-green: #10b981;
+            --ana-purple: #8b5cf6;
+            --ana-glass: rgba(255, 255, 255, 0.03);
+            --ana-border: rgba(0, 242, 255, 0.15);
+        }
+
+        .analytics-universe {
+            background: var(--ana-bg);
+            color: #f1f5f9;
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ─── BACKGROUND MESH ───────────────────────────────────────── */
+        .neural-mesh {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 242, 255, 0.05) 0%, transparent 50%),
+                linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 60px 60px, 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ─── HERO SECTION ─────────────────────────────────────────── */
+        .ana-hero {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ana-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid var(--ana-border);
+            border-radius: 50px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--ana-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 24px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--ana-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--ana-cyan);
+            animation: pulseFade 1.5s infinite;
+        }
+
+        @@keyframes pulseFade {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+
+        .ana-hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, #fff 30%, var(--ana-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        /* ─── DATA GRID ────────────────────────────────────────────── */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .data-card {
+            background: var(--ana-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--ana-border);
+            border-radius: 24px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.17, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--ana-cyan), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .data-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 242, 255, 0.4);
+            background: rgba(0, 242, 255, 0.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .data-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .card-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .card-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .card-trend {
+            font-size: 13px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trend-up { color: var(--ana-green); }
+        .trend-down { color: #f43f5e; }
+
+        /* ─── CHARTS SECTION ───────────────────────────────────────── */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 60px auto;
+            padding: 0 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-chart-box {
+            background: var(--ana-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--ana-border);
+            border-radius: 32px;
+            padding: 40px;
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .side-box {
+            background: var(--ana-glass);
+            border: 1px solid var(--ana-border);
+            border-radius: 24px;
+            padding: 25px;
+            flex: 1;
+        }
+
+        .box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .box-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        @@media (max-width: 1024px) {
+            .charts-container { grid-template-columns: 1fr; }
+        }
+    </style>
+}
+
+<div class="analytics-universe">
+    <div class="neural-mesh"></div>
+
+    <section class="ana-hero">
+        <div class="ana-badge">
+            <span class="pulse-dot"></span>
+            Intelligence Feed // System Online
+        </div>
+        <h1>Global <span>Eco-Insights</span></h1>
+        <p style="color: #94a3b8; max-width: 600px; margin: 0 auto; font-size: 1.1rem;">
+            Decoding environmental data through our neural sensing mesh to track reforestation progress and thermal drift in real-time.
+        </p>
+    </section>
+
+    <div class="data-grid">
+        <div class="data-card">
+            <div class="card-label"><i class="bi bi-tree-fill"></i> Canopy Coverage</div>
+            <div class="card-value" id="val1">0%</div>
+            <div class="card-trend trend-up">
+                <i class="bi bi-arrow-up-right"></i> +4.2% since last mesh sync
+            </div>
+        </div>
+        <div class="data-card">
+            <div class="card-label"><i class="bi bi-thermometer-half"></i> Thermal Stability</div>
+            <div class="card-value" id="val2">0.0°C</div>
+            <div class="card-trend trend-down">
+                <i class="bi bi-arrow-down-right"></i> -0.8% drift detected
+            </div>
+        </div>
+        <div class="data-card">
+            <div class="card-label"><i class="bi bi-water"></i> Hydration Levels</div>
+            <div class="card-value" id="val3">0%</div>
+            <div class="card-trend trend-up">
+                <i class="bi bi-arrow-up-right"></i> +12.5% recovery rate
+            </div>
+        </div>
+        <div class="data-card">
+            <div class="card-label"><i class="bi bi-cpu-fill"></i> Node Connectivity</div>
+            <div class="card-value" id="val4">0k</div>
+            <div class="card-trend" style="color: var(--ana-cyan)">
+                <i class="bi bi-broadcast"></i> Ultra-low latency link
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-container">
+        <div class="main-chart-box">
+            <div class="box-header">
+                <div class="box-title">Ecological Drift Trends (24h)</div>
+                <div style="font-family: 'JetBrains Mono'; color: var(--ana-cyan); font-size: 12px;">ACTIVE_RENDER</div>
+            </div>
+            <canvas id="mainChart" style="width: 100%; height: 400px;"></canvas>
+        </div>
+
+        <div class="side-panel">
+            <div class="side-box">
+                <div class="box-title">Regional Health</div>
+                <canvas id="doughnutChart" style="margin-top: 20px;"></canvas>
+            </div>
+            <div class="side-box">
+                <div class="box-title" style="margin-bottom: 15px;">System Alerts</div>
+                <div style="font-family: 'JetBrains Mono'; font-size: 13px;">
+                    <div style="padding: 10px; border-left: 2px solid var(--ana-cyan); background: rgba(0,242,255,0.05); margin-bottom: 10px;">
+                        [NODE_72] Syncing reforestation targets...
+                    </div>
+                    <div style="padding: 10px; border-left: 2px solid var(--ana-green); background: rgba(16,185,129,0.05);">
+                        [CORE] All systems operational.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ─── COUNTER ANIMATION ────────────────────────────────────
+            function animateValue(id, start, end, duration, suffix = "") {
+                const obj = document.getElementById(id);
+                let startTimestamp = null;
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                    obj.innerHTML = (Math.floor(progress * (end - start) + start)).toLocaleString() + suffix;
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    }
+                };
+                window.requestAnimationFrame(step);
+            }
+
+            animateValue("val1", 0, 94, 2000, "%");
+            animateValue("val2", 0, 24, 2500, ".4°C");
+            animateValue("val3", 0, 78, 1800, "%");
+            animateValue("val4", 0, 12, 2200, "k");
+
+            // ─── MAIN CHART ───────────────────────────────────────────
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    datasets: [{
+                        label: 'Drift Index',
+                        data: [65, 59, 80, 81, 56, 55, 40],
+                        borderColor: '#00f2ff',
+                        backgroundColor: 'rgba(0, 242, 255, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#00f2ff',
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8892B0' } },
+                        x: { grid: { display: false }, ticks: { color: '#8892B0' } }
+                    }
+                }
+            });
+
+            // ─── DOUGHNUT CHART ───────────────────────────────────────
+            const ctx2 = document.getElementById('doughnutChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['North', 'East', 'South'],
+                    datasets: [{
+                        data: [300, 50, 100],
+                        backgroundColor: ['#00f2ff', '#10b981', '#8b5cf6'],
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#f1f5f9' } } },
+                    cutout: '75%'
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,776 @@
+@model Eproject.Models.Student
+
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard — Environmental Survey Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: #070F1D;
+            min-height: 100vh;
+            color: #E6F1FF;
+            overflow-x: hidden;
+        }
+
+        /* ─── BACKGROUND ─── */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.035) 1px, transparent 1px);
+            background-size: 64px 64px;
+            animation: gridDrift 22s linear infinite;
+        }
+
+        @@keyframes gridDrift {
+            0%   { transform: translateY(0); }
+            100% { transform: translateY(64px); }
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            animation: blobDrift ease-in-out infinite alternate;
+        }
+
+        .blob1 { width: 580px; height: 580px; background: #00E5FF; opacity: 0.10; top: -150px; left: -130px; animation-duration: 12s; }
+        .blob2 { width: 440px; height: 440px; background: #00FF9C; opacity: 0.09; bottom: 60px;  right: -100px; animation-duration: 14s; animation-delay: -5s; }
+        .blob3 { width: 350px; height: 350px; background: #7C8CFF; opacity: 0.07; top: 40%;     left: 45%;     animation-duration: 10s; animation-delay: -3s; }
+
+        @@keyframes blobDrift {
+            0%   { transform: translate(0,0) scale(1); }
+            100% { transform: translate(28px,36px) scale(1.07); }
+        }
+
+        .particles { position: absolute; inset: 0; }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+            animation: particleRise linear infinite;
+        }
+
+        @@keyframes particleRise {
+            0%   { opacity: 0;   transform: translateY(0) translateX(0); }
+            15%  { opacity: 0.7; }
+            85%  { opacity: 0.3; }
+            100% { opacity: 0;   transform: translateY(-450px) translateX(var(--dx)); }
+        }
+
+        /* ─── LAYOUT ─── */
+        .page-wrap {
+            position: relative;
+            z-index: 10;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 56px 28px 100px;
+        }
+
+        @@keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─── HERO BANNER ─── */
+        .hero-banner {
+            background: rgba(15,23,42,0.68);
+            border: 1px solid rgba(0,229,255,0.2);
+            border-radius: 24px;
+            backdrop-filter: blur(24px);
+            padding: 48px 52px;
+            margin-bottom: 48px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.75s ease both;
+            box-shadow: 0 0 60px rgba(0,229,255,0.05), 0 24px 64px rgba(0,0,0,0.45);
+        }
+
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,229,255,0.6), rgba(0,255,156,0.3), transparent);
+        }
+
+        .hero-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 80% 50%, rgba(0,229,255,0.04) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .hero-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: #00E5FF;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero-label-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #00E5FF;
+            box-shadow: 0 0 8px #00E5FF;
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+
+        @@keyframes dotPulse {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: 0.4; transform: scale(0.6); }
+        }
+
+        .hero-heading {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(32px, 4.5vw, 52px);
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 35%, #00E5FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-sub {
+            font-size: 15px;
+            color: #8892B0;
+            line-height: 1.72;
+            max-width: 560px;
+            letter-spacing: 0.2px;
+        }
+
+        .hero-deco {
+            position: absolute;
+            right: 48px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        .hero-deco svg { width: 180px; height: 180px; }
+
+        /* ─── SECTION LABEL ─── */
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            color: #00E5FF;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: fadeUp 0.7s ease both 0.15s;
+        }
+
+        .section-label::before { content: ''; flex: 1; height: 1px; background: linear-gradient(270deg, rgba(0,229,255,0.28), transparent); }
+        .section-label::after  { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(0,229,255,0.28), transparent); }
+
+        /* ─── STATS GRID ─── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+            animation: fadeUp 0.8s ease both 0.22s;
+        }
+
+        /* ─── STAT CARD ─── */
+        .stat-card {
+            background: rgba(15,23,42,0.7);
+            border-radius: 22px;
+            backdrop-filter: blur(22px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            cursor: default;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: var(--card-shine);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-7px) scale(1.01);
+            box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 40px var(--card-glow);
+        }
+
+        .stat-card:hover::before { opacity: 1; }
+
+        /* card variants */
+        .card-survey {
+            border: 1px solid rgba(124,140,255,0.24);
+            --card-glow: rgba(124,140,255,0.1);
+            --card-shine: linear-gradient(90deg, transparent, rgba(124,140,255,0.6), transparent);
+        }
+
+        .card-completed {
+            border: 1px solid rgba(0,255,156,0.22);
+            --card-glow: rgba(0,255,156,0.1);
+            --card-shine: linear-gradient(90deg, transparent, rgba(0,255,156,0.5), transparent);
+        }
+
+        .card-competition {
+            border: 1px solid rgba(77,163,255,0.24);
+            --card-glow: rgba(77,163,255,0.1);
+            --card-shine: linear-gradient(90deg, transparent, rgba(77,163,255,0.6), transparent);
+        }
+
+        .card-participation {
+            border: 1px solid rgba(255,209,102,0.24);
+            --card-glow: rgba(255,209,102,0.1);
+            --card-shine: linear-gradient(90deg, transparent, rgba(255,209,102,0.5), transparent);
+        }
+
+        /* card top strip */
+        .card-strip {
+            height: 3px;
+            width: 100%;
+        }
+
+        .card-survey    .card-strip { background: linear-gradient(90deg, #7C8CFF, #4DA3FF); }
+        .card-completed .card-strip { background: linear-gradient(90deg, #00FF9C, #00E5FF); }
+        .card-competition .card-strip { background: linear-gradient(90deg, #4DA3FF, #00E5FF); }
+        .card-participation .card-strip { background: linear-gradient(90deg, #FFD166, #FDA085); }
+
+        .card-body {
+            padding: 28px 28px 16px;
+            flex: 1;
+        }
+
+        .card-icon-wrap {
+            width: 50px; height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .card-survey    .card-icon-wrap { background: rgba(124,140,255,0.12); }
+        .card-completed .card-icon-wrap { background: rgba(0,255,156,0.10); }
+        .card-competition .card-icon-wrap { background: rgba(77,163,255,0.12); }
+        .card-participation .card-icon-wrap { background: rgba(255,209,102,0.10); }
+
+        .card-icon-wrap svg { width: 26px; height: 26px; animation: iconFloat 3.5s ease-in-out infinite; }
+
+        @@keyframes iconFloat {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-4px); }
+        }
+
+        .card-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #8892B0;
+            margin-bottom: 8px;
+        }
+
+        .card-number {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 52px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .card-survey    .card-number { color: #7C8CFF; text-shadow: 0 0 20px rgba(124,140,255,0.35); }
+        .card-completed .card-number { color: #00FF9C; text-shadow: 0 0 20px rgba(0,255,156,0.35); }
+        .card-competition .card-number { color: #4DA3FF; text-shadow: 0 0 20px rgba(77,163,255,0.35); }
+        .card-participation .card-number { color: #FFD166; text-shadow: 0 0 20px rgba(255,209,102,0.35); }
+
+        .card-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(8px);
+        }
+
+        .badge-green  { background: rgba(0,255,156,0.1); border: 1px solid rgba(0,255,156,0.3); color: #00FF9C; }
+        .badge-dot { width: 5px; height: 5px; border-radius: 50%; animation: dotPulse 2s ease-in-out infinite; }
+        .badge-green .badge-dot { background: #00FF9C; box-shadow: 0 0 5px #00FF9C; }
+
+        .card-footer {
+            padding: 0 28px 24px;
+        }
+
+        /* ─── CARD BUTTONS ─── */
+        .card-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 22px;
+            border-radius: 50px;
+            border: 1px solid;
+            background: transparent;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            transition: all 0.28s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .card-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+        }
+
+        .card-btn:hover::after { animation: btnSweep 0.45s ease forwards; }
+
+        @@keyframes btnSweep {
+            0%   { left: -60%; }
+            100% { left: 160%; }
+        }
+
+        .btn-survey {
+            border-color: rgba(124,140,255,0.4);
+            color: #7C8CFF;
+        }
+        .btn-survey:hover {
+            background: rgba(124,140,255,0.1);
+            border-color: rgba(124,140,255,0.7);
+            box-shadow: 0 0 18px rgba(124,140,255,0.22);
+            transform: translateY(-2px);
+            color: #7C8CFF;
+            text-decoration: none;
+        }
+
+        .btn-competition {
+            border-color: rgba(77,163,255,0.4);
+            color: #4DA3FF;
+        }
+        .btn-competition:hover {
+            background: rgba(77,163,255,0.1);
+            border-color: rgba(77,163,255,0.7);
+            box-shadow: 0 0 18px rgba(77,163,255,0.22);
+            transform: translateY(-2px);
+            color: #4DA3FF;
+            text-decoration: none;
+        }
+
+        .btn-participation {
+            border-color: rgba(255,209,102,0.4);
+            color: #FFD166;
+        }
+        .btn-participation:hover {
+            background: rgba(255,209,102,0.1);
+            border-color: rgba(255,209,102,0.7);
+            box-shadow: 0 0 18px rgba(255,209,102,0.22);
+            transform: translateY(-2px);
+            color: #FFD166;
+            text-decoration: none;
+        }
+
+        .btn-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .card-btn:hover .btn-arrow { transform: translateX(3px); }
+
+        /* ─── SUPPORT SECTION ─── */
+        .support-section {
+            text-align: center;
+            margin-top: 16px;
+            animation: fadeUp 0.8s ease both 0.4s;
+        }
+
+        .support-label {
+            font-size: 12px;
+            color: #8892B0;
+            margin-bottom: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        .support-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 32px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,77,77,0.35);
+            background: rgba(255,77,77,0.05);
+            backdrop-filter: blur(12px);
+            color: #FF6B6B;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 13.5px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .support-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,107,107,0.12), transparent);
+        }
+
+        .support-btn:hover {
+            background: rgba(255,77,77,0.1);
+            border-color: rgba(255,77,77,0.65);
+            box-shadow: 0 0 28px rgba(255,77,77,0.22);
+            transform: translateY(-3px);
+            color: #FF6B6B;
+            text-decoration: none;
+        }
+
+        .support-btn:hover::after { animation: btnSweep 0.5s ease forwards; }
+
+        .support-btn svg { width: 17px; height: 17px; }
+
+        /* ─── DIVIDER ─── */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,229,255,0.15), transparent);
+            margin: 40px 0;
+            animation: fadeUp 0.7s ease both 0.35s;
+        }
+
+        /* ─── PROFILE CARD ─── */
+        .profile-card {
+            background: rgba(15,23,42,0.7);
+            border-radius: 24px;
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(0,229,255,0.15);
+            padding: 32px 40px;
+            margin-bottom: 48px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            animation: fadeUp 0.8s ease both 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 10% 10%, rgba(0,229,255,0.03), transparent 60%);
+            pointer-events: none;
+        }
+
+        .profile-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8892B0;
+            font-weight: 700;
+        }
+
+        .profile-value {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 18px;
+            color: #E6F1FF;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-value.highlight {
+            color: #00E5FF;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-canvas">
+    <div class="grid-overlay"></div>
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+    <div class="particles" id="particles"></div>
+</div>
+
+<div class="page-wrap">
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+        <div class="hero-label">
+            <span class="hero-label-dot"></span>
+            Student Experience Hub
+        </div>
+        <h1 class="hero-heading">Welcome to EcoSentinel Dashboard!</h1>
+        <p class="hero-sub">Your Student Dashboard to track surveys, competitions, and academic participation across the Environmental Survey Portal.</p>
+
+        <!-- Decorative SVG -->
+        <div class="hero-deco" aria-hidden="true">
+            <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="90" cy="90" r="80" stroke="#00E5FF" stroke-width="1"/>
+                <circle cx="90" cy="90" r="60" stroke="#00E5FF" stroke-width="0.6" stroke-dasharray="4 6"/>
+                <circle cx="90" cy="90" r="40" stroke="#00FF9C" stroke-width="0.5"/>
+                <path d="M90 20L97 42H120L102 56L109 78L90 64L71 78L78 56L60 42H83L90 20Z"
+                      fill="rgba(0,229,255,0.15)" stroke="#00E5FF" stroke-width="1.2" stroke-linejoin="round"/>
+                <circle cx="90" cy="55" r="5" fill="#00E5FF"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Section Label -->
+    <div class="section-label">Performance Analytics</div>
+
+    <!-- Stats Grid (Forcing 4 columns on desktop) -->
+    <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+
+        <!-- Available Surveys -->
+        <div class="stat-card card-survey">
+            <div class="card-strip"></div>
+            <div class="card-body">
+                <div class="card-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#7C8CFF" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <path d="M7 8h10M7 12h7M7 16h5"/>
+                    </svg>
+                </div>
+                <p class="card-label">Available Surveys</p>
+                <div class="card-number">@ViewBag.ActiveSurveys</div>
+            </div>
+            <div class="card-footer">
+                <a asp-action="Index" asp-controller="Survey" class="card-btn btn-survey">
+                    View
+                    <svg class="btn-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Completed Surveys -->
+        <div class="stat-card card-completed">
+            <div class="card-strip"></div>
+            <div class="card-body">
+                <div class="card-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#00FF9C" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M8 12l3 3 5-5"/>
+                    </svg>
+                </div>
+                <p class="card-label">Completed Surveys</p>
+                <div class="card-number">@ViewBag.CompletedSurveys</div>
+            </div>
+            <div class="card-footer">
+                <span class="card-badge badge-green">
+                    <span class="badge-dot"></span>
+                    Great job!
+                </span>
+            </div>
+        </div>
+
+        <!-- Active Competitions -->
+        <div class="stat-card card-competition">
+            <div class="card-strip"></div>
+            <div class="card-body">
+                <div class="card-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#4DA3FF" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 21h8M12 17v4"/>
+                        <path d="M6 3h12l-2 7a4 4 0 01-8 0L6 3z"/>
+                        <path d="M6 7H4a2 2 0 000 4h2M18 7h2a2 2 0 010 4h-2"/>
+                    </svg>
+                </div>
+                <p class="card-label">Active Competitions</p>
+                <div class="card-number">@ViewBag.ActiveCompetitions</div>
+            </div>
+            <div class="card-footer">
+                <a asp-action="Competitions" class="card-btn btn-competition">
+                    View
+                    <svg class="btn-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- My Participations -->
+        <div class="stat-card card-participation">
+            <div class="card-strip"></div>
+            <div class="card-body">
+                <div class="card-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#FFD166" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                        <path d="M17 3l1.5 1.5L21 2"/>
+                    </svg>
+                </div>
+                <p class="card-label">Participations</p>
+                <div class="card-number">@ViewBag.MyParticipationsCount</div>
+            </div>
+            <div class="card-footer">
+                <a asp-action="MyParticipations" class="card-btn btn-participation">
+                    Track
+                    <svg class="btn-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Extra Features Section -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px;">
+        
+        <!-- Eco-Impact Meter -->
+        <div class="stat-card" style="border: 1px solid rgba(0,229,255,0.15); padding: 32px;">
+            <div class="section-label" style="margin-bottom: 20px; border:none; justify-content: flex-start;">Your Eco-Impact</div>
+            <div style="display: flex; align-items: center; gap: 30px;">
+                <div style="position: relative; width: 100px; height: 100px;">
+                    <svg viewBox="0 0 36 36" style="transform: rotate(-90deg);">
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(0,229,255,0.1)" stroke-width="3" />
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#00E5FF" stroke-width="3" stroke-dasharray="75, 100" />
+                    </svg>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Rajdhani'; font-size: 24px; font-weight: 700;">75%</div>
+                </div>
+                <div>
+                    <h4 style="color: #fff; margin-bottom: 5px;">Guardian Status</h4>
+                    <p style="color: #8892B0; font-size: 13px;">You have contributed more than 75% of your peers this month. Keep it up!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Feed -->
+        <div class="stat-card" style="border: 1px solid rgba(124,140,255,0.15); padding: 32px;">
+             <div class="section-label" style="margin-bottom: 20px; border:none; justify-content: flex-start;">Recent Activity</div>
+             <div style="display: flex; flex-direction: column; gap: 15px;">
+                 <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                     <div style="display: flex; align-items: center; gap: 12px;">
+                         <i class="bi bi-check-circle-fill" style="color: #00FF9C;"></i>
+                         <span style="font-size: 14px;">Completed "Water Conservation" Survey</span>
+                     </div>
+                     <span style="font-size: 11px; color: #8892B0;">2h ago</span>
+                 </div>
+                 <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                     <div style="display: flex; align-items: center; gap: 12px;">
+                         <i class="bi bi-trophy-fill" style="color: #FFD166;"></i>
+                         <span style="font-size: 14px;">Joined "Green Campus" Competition</span>
+                     </div>
+                     <span style="font-size: 11px; color: #8892B0;">Yesterday</span>
+                 </div>
+                 <div style="display: flex; justify-content: space-between; align-items: center;">
+                     <div style="display: flex; align-items: center; gap: 12px;">
+                         <i class="bi bi-person-badge-fill" style="color: #00E5FF;"></i>
+                         <span style="font-size: 14px;">Updated Profile Preferences</span>
+                     </div>
+                     <span style="font-size: 11px; color: #8892B0;">3 days ago</span>
+                 </div>
+             </div>
+        </div>
+
+    </div>
+
+    <!-- Divider -->
+    <div class="divider"></div>
+
+    <!-- Support Section -->
+    <div class="support-section">
+        <p class="support-label">Need help? Our support team is available.</p>
+        <a asp-action="Support" asp-controller="Home" class="support-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 12a8 8 0 11-16 0 8 8 0 0116 0z"/>
+                <path d="M12 16h.01M12 8v4"/>
+            </svg>
+            Submit Support Ticket
+        </a>
+    </div>
+
+</div>
+
+<script>
+    (function () {
+        var container = document.getElementById('particles');
+        var colors = ['#00E5FF', '#00FF9C', '#7C8CFF'];
+        for (var i = 0; i < 32; i++) {
+            var p = document.createElement('div');
+            p.className = 'particle';
+            var size  = (Math.random() * 2.5 + 1).toFixed(1);
+            var left  = Math.random() * 100;
+            var dur   = (Math.random() * 9 + 7).toFixed(1);
+            var del   = (Math.random() * 12).toFixed(1);
+            var dx    = ((Math.random() - 0.5) * 100).toFixed(0);
+            var color = colors[Math.floor(Math.random() * colors.length)];
+            p.style.cssText =
+                'width:' + size + 'px;height:' + size + 'px;' +
+                'left:' + left + '%;bottom:-14px;' +
+                'background:' + color + ';' +
+                '--dx:' + dx + 'px;' +
+                'animation-duration:' + dur + 's;' +
+                'animation-delay:-' + del + 's;';
+            container.appendChild(p);
+        }
+    })();
+</script>
+
+</body>
+</html>

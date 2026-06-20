@@ -1,0 +1,225 @@
+@{
+    ViewData["Title"] = "How It Works";
+}
+
+@section Styles {
+    <style>
+        .hiw-container {
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .hiw-header {
+            margin-bottom: 50px;
+        }
+
+        .hiw-header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hiw-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .steps-wrapper {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            position: relative;
+        }
+
+        /* Connecting Line for Desktop */
+        @@media (min-width: 900px) {
+            .steps-wrapper::before {
+                content: '';
+                position: absolute;
+                top: 50px;
+                left: 10%;
+                right: 10%;
+                height: 2px;
+                background: linear-gradient(90deg, rgba(0, 229, 255, 0.1), rgba(0, 255, 156, 0.5), rgba(0, 229, 255, 0.1));
+                z-index: 0;
+            }
+        }
+
+        .step-card {
+            background: rgba(255, 255, 255, 0.015);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 32px;
+            padding: 45px 30px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            transition: all 0.6s cubic-bezier(0.2, 1, 0.3, 1);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .step-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            background: rgba(255, 255, 255, 0.035);
+            border-color: rgba(0, 229, 255, 0.35);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 229, 255, 0.1);
+        }
+
+        .step-icon {
+            width: 85px;
+            height: 85px;
+            background: rgba(0, 229, 255, 0.04);
+            border: 1.5px solid rgba(0, 229, 255, 0.2);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: var(--cyan);
+            margin: 0 auto 30px;
+            transition: all 0.6s cubic-bezier(0.2, 1, 0.3, 1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .step-card:hover .step-icon {
+            background: var(--cyan);
+            color: #000;
+            transform: rotate(12deg) scale(1.1);
+            box-shadow: 0 0 35px rgba(0, 229, 255, 0.4);
+            border-color: var(--cyan);
+        }
+
+        .step-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+        .step-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .step-number {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--cyan), var(--green));
+            color: var(--bg-void);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0, 255, 156, 0.4);
+        }
+
+        .cta-section {
+            margin-top: 60px;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.05), rgba(0, 255, 156, 0.05));
+            border: 1px solid var(--cyan-border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cta-section h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            color: var(--text-primary);
+        }
+
+        .btn-start {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--cyan), var(--green));
+            color: var(--bg-void);
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 255, 156, 0.4);
+            color: var(--bg-void);
+        }
+    </style>
+}
+
+<div class="hiw-container">
+    <div class="hiw-header">
+        <h1>How EcoSentinel Works</h1>
+        <p>Your journey towards creating a sustainable future is just a few steps away. Understand how our environmental survey and analytics platform operates.</p>
+    </div>
+
+    <div class="steps-wrapper">
+        <!-- Step 1 -->
+        <div class="step-card">
+            <div class="step-number">1</div>
+            <div class="step-icon">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <h3>Register & Profile</h3>
+            <p>Create your account as a Student or Staff member. Set up your profile to receive surveys relevant to your region and expertise.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+            <div class="step-number">2</div>
+            <div class="step-icon">
+                <i class="bi bi-ui-checks"></i>
+            </div>
+            <h3>Take Surveys</h3>
+            <p>Participate in active environmental surveys. Answer critical questions about your local ecosystem, climate changes, and pollution levels.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+            <div class="step-number">3</div>
+            <div class="step-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <h3>Data Analytics</h3>
+            <p>Our platform aggregates your data in real-time. Admins use advanced analytics to identify environmental trends and risks.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-card">
+            <div class="step-number">4</div>
+            <div class="step-icon">
+                <i class="bi bi-globe-americas"></i>
+            </div>
+            <h3>Real Impact</h3>
+            <p>Your contributions help generate actionable reports. Together, we empower organizations to make eco-friendly decisions.</p>
+        </div>
+    </div>
+
+    <div class="cta-section">
+        <h2>Ready to make a difference?</h2>
+        <a asp-controller="Account" asp-action="Register" class="btn-start">
+            Join Now <i class="bi bi-arrow-right-circle-fill"></i>
+        </a>
+    </div>
+</div>

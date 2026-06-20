@@ -1,0 +1,373 @@
+@model Eproject.Models.Support
+@{
+    ViewData["Title"] = "Contact Support — EcoSentinel";
+    var success = TempData["ContactSuccess"] as string;
+    var currentName = User.Identity?.Name ?? "";
+    var nameParts = currentName.Split(' ', 2);
+    var firstName = nameParts.Length > 0 ? nameParts[0] : "";
+    var lastName = nameParts.Length > 1 ? nameParts[1] : "";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --ana-cyan: #00e5ff;
+            --ana-green: #00ff9c;
+            --ana-glass: rgba(255, 255, 255, 0.03);
+            --ana-border: rgba(255, 255, 255, 0.08);
+        }
+
+        .contact-hub {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        .contact-container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           Neural Sidebar (Left)
+           ───────────────────────────────────────────────────────────── */
+        .neural-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .command-header {
+            margin-bottom: 20px;
+        }
+
+        .command-header .eyebrow {
+            font-family: "DM Mono", monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 11px;
+            color: var(--ana-cyan);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .command-header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            margin: 0;
+            letter-spacing: -0.03em;
+            color: #fff;
+        }
+
+        .status-node {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--ana-border);
+            border-radius: 24px;
+            padding: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-node:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(0, 229, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .node-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 229, 255, 0.05);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ana-cyan);
+            margin-bottom: 16px;
+        }
+
+        .node-title {
+            font-family: "Syne", sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .node-value {
+            color: rgba(136, 146, 176, 0.8);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           Holographic Form (Right)
+           ───────────────────────────────────────────────────────────── */
+        .holographic-form {
+            background: rgba(3, 8, 21, 0.4);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--ana-border);
+            border-radius: 32px;
+            padding: 50px;
+            position: relative;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }
+
+        .holographic-form::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 15%; right: 15%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--ana-cyan), transparent);
+            opacity: 0.5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .field-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-label {
+            font-family: "DM Mono", monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 10px;
+            color: rgba(136, 146, 176, 0.9);
+        }
+
+        .input-signal {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--ana-border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #fff;
+            font-family: "Inter", sans-serif;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .input-signal:focus {
+            outline: none;
+            border-color: var(--ana-cyan);
+            background: rgba(0, 229, 255, 0.04);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.1);
+        }
+
+        textarea.input-signal {
+            min-height: 150px;
+            resize: none;
+        }
+
+        .submit-trigger {
+            width: 100%;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-family: "Syne", sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-trigger:hover {
+            background: var(--ana-cyan);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 229, 255, 0.4), 0 0 20px rgba(0, 229, 255, 0.2);
+        }
+
+        .submit-trigger:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .success-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(3, 8, 21, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            border-radius: 32px;
+            z-index: 10;
+            padding: 40px;
+            animation: overlayIn 0.5s ease both;
+        }
+
+        @@keyframes overlayIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 255, 156, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ana-green);
+            margin-bottom: 24px;
+            font-size: 32px;
+        }
+
+        @@media (max-width: 992px) {
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+            .holographic-form {
+                padding: 30px;
+            }
+        }
+    </style>
+}
+
+<div class="contact-hub">
+    <div class="contact-container">
+        <!-- Sidebar -->
+        <aside class="neural-sidebar">
+            <div class="command-header">
+                <span class="eyebrow">Transmission Interface</span>
+                <h1>Secure Signal Link</h1>
+            </div>
+
+            <div class="status-node reveal" style="--delay: 100ms">
+                <div class="node-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                </div>
+                <div class="node-title">HQ Coordinates</div>
+                <div class="node-value">128 EcoSentinel Tower<br />Innovation District, Tech City</div>
+            </div>
+
+            <div class="status-node reveal" style="--delay: 200ms">
+                <div class="node-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                </div>
+                <div class="node-title">Communication Channels</div>
+                <div class="node-value">support@@ecosentinel.com<br />emergency@@ecosentinel.net</div>
+            </div>
+
+            <div class="status-node reveal" style="--delay: 300ms">
+                <div class="node-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l2.19-2.19a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                </div>
+                <div class="node-title">Neural Audio Link</div>
+                <div class="node-value">+1 (555) 900-NODE<br />Active 24/7 Monitored</div>
+            </div>
+        </aside>
+
+        <!-- Main Form -->
+        <main class="holographic-form reveal" style="--delay: 400ms">
+            @if (success == "true")
+            {
+                <div class="success-overlay">
+                    <div class="success-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h2 class="cs-title" style="-webkit-text-fill-color: #00ff9c;">Transmission Received</h2>
+                    <p class="cs-subtitle">Your signal has been authenticated and encrypted. Our analysts will respond shortly.</p>
+                    <a href="/Home/Contact" class="submit-trigger" style="max-width: 200px; margin-top: 20px;">New Link</a>
+                </div>
+            }
+
+            <form asp-action="Contact" method="post">
+                <div class="form-grid">
+                    <div class="field-wrap">
+                        <span class="field-label">First Name</span>
+                        <input type="text" class="input-signal" value="@firstName" placeholder="First Name" />
+                    </div>
+                    <div class="field-wrap">
+                        <span class="field-label">Last Name</span>
+                        <input type="text" class="input-signal" value="@lastName" placeholder="Last Name" />
+                    </div>
+                </div>
+
+                <div class="field-wrap" style="margin-bottom: 24px;">
+                    <span class="field-label">Message Subject</span>
+                    <select asp-for="Subject" class="input-signal" required style="background: rgba(3,8,21,0.8);">
+                        <option value="" disabled selected>Select Transmission Type...</option>
+                        <option value="General Inquiry">General Intelligence</option>
+                        <option value="Technical Support">Technical Diagnostics</option>
+                        <option value="Feedback">Strategic Feedback</option>
+                        <option value="Partnership">Alliance Request</option>
+                    </select>
+                </div>
+
+                <div class="field-wrap" style="margin-bottom: 30px;">
+                    <span class="field-label">Your Message</span>
+                    <textarea asp-for="Message" class="input-signal" placeholder="How can we help you today?" required></textarea>
+                </div>
+
+                <button type="submit" class="submit-trigger">
+                    Send Message
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </form>
+        </main>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function(){
+            const revealEls = document.querySelectorAll('.reveal');
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if(e.isIntersecting){
+                        setTimeout(() => {
+                            e.target.classList.add('is-visible');
+                        }, parseInt(e.target.style.getPropertyValue('--delay')) || 0);
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            revealEls.forEach(el => io.observe(el));
+        })();
+    </script>
+}

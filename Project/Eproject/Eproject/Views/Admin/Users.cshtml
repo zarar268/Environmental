@@ -1,0 +1,545 @@
+@model IEnumerable<Eproject.Models.User>
+
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+    :root {
+        --bg-deep: #0A192F;
+        --bg-mid: #0d1f3c;
+        --cyan: #00E5FF;
+        --green: #00FF9C;
+        --yellow: #FFD166;
+        --red: #FF4D4D;
+        --text-primary: #E6F1FF;
+        --text-secondary: #8892B0;
+        --glass-bg: rgba(255,255,255,0.035);
+        --glass-border: rgba(0,229,255,0.12);
+        --glass-shadow: 0 8px 64px rgba(0,229,255,0.06), 0 2px 16px rgba(0,0,0,0.6);
+    }
+
+    /* ── Reset & Base ── */
+    .mu-scope * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    .mu-scope {
+        font-family: 'DM Mono', monospace;
+        background: radial-gradient(ellipse 120% 80% at 20% 10%, rgba(0,229,255,0.07) 0%, transparent 55%),
+                    radial-gradient(ellipse 80% 60% at 80% 90%, rgba(0,255,156,0.05) 0%, transparent 50%),
+                    linear-gradient(160deg, #0A192F 0%, #060e1d 60%, #040a14 100%);
+        min-height: 100vh;
+        padding: 48px 40px 80px;
+        color: var(--text-primary);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* ── Ambient blobs ── */
+    .mu-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+        pointer-events: none;
+        opacity: 0.18;
+        animation: mu-drift 18s ease-in-out infinite alternate;
+    }
+    .mu-blob--1 {
+        width: 520px; height: 520px;
+        background: radial-gradient(circle, #00E5FF, transparent 70%);
+        top: -140px; left: -100px;
+        animation-duration: 22s;
+    }
+    .mu-blob--2 {
+        width: 380px; height: 380px;
+        background: radial-gradient(circle, #00FF9C, transparent 70%);
+        bottom: -80px; right: -60px;
+        opacity: 0.12;
+        animation-duration: 17s;
+        animation-direction: alternate-reverse;
+    }
+    .mu-blob--3 {
+        width: 260px; height: 260px;
+        background: radial-gradient(circle, #FFD166, transparent 70%);
+        top: 50%; right: 15%;
+        opacity: 0.07;
+        animation-duration: 25s;
+    }
+    @@keyframes mu-drift {
+        from { transform: translate(0, 0) scale(1); }
+        to   { transform: translate(30px, 40px) scale(1.08); }
+    }
+
+    /* ── Page load animation ── */
+    .mu-page {
+        animation: mu-pageIn 0.7s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @@keyframes mu-pageIn {
+        from { opacity: 0; transform: translateY(28px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ── */
+    .mu-header {
+        margin-bottom: 44px;
+        position: relative;
+        z-index: 2;
+    }
+    .mu-header__eyebrow {
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        opacity: 0.8;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .mu-header__eyebrow::before {
+        content: '';
+        display: inline-block;
+        width: 24px; height: 1px;
+        background: var(--cyan);
+        opacity: 0.6;
+    }
+    .mu-header__title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+        line-height: 1;
+        margin-bottom: 12px;
+    }
+    .mu-header__title span {
+        color: var(--cyan);
+        text-shadow: 0 0 32px rgba(0,229,255,0.5);
+    }
+    .mu-header__sub {
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-weight: 300;
+        letter-spacing: 0.02em;
+        margin-bottom: 28px;
+    }
+    .mu-header__glow-line {
+        height: 1px;
+        background: linear-gradient(90deg, var(--cyan) 0%, rgba(0,229,255,0.3) 40%, transparent 80%);
+        box-shadow: 0 0 12px rgba(0,229,255,0.4);
+    }
+
+    /* ── Success alert ── */
+    .mu-alert {
+        background: rgba(0,255,156,0.07);
+        border: 1px solid rgba(0,255,156,0.25);
+        border-radius: 12px;
+        padding: 14px 20px;
+        color: var(--green);
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 28px;
+        box-shadow: 0 0 24px rgba(0,255,156,0.08), inset 0 0 12px rgba(0,255,156,0.04);
+        animation: mu-fadeIn 0.5s ease both;
+        position: relative;
+        z-index: 2;
+    }
+    .mu-alert__icon {
+        width: 20px; height: 20px;
+        background: rgba(0,255,156,0.2);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+        font-size: 11px;
+    }
+    @@keyframes mu-fadeIn {
+        from { opacity: 0; transform: translateY(-8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Glass card ── */
+    .mu-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        box-shadow: var(--glass-shadow);
+        backdrop-filter: blur(24px) saturate(1.4);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        overflow: hidden;
+        position: relative;
+        z-index: 2;
+        animation: mu-cardIn 0.75s cubic-bezier(0.22,1,0.36,1) 0.1s both;
+    }
+    @@keyframes mu-cardIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .mu-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(0,229,255,0.04) 0%, transparent 50%);
+        pointer-events: none;
+    }
+
+    /* ── Card header bar ── */
+    .mu-card__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 32px 18px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .mu-card__bar-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+    .mu-card__bar-count {
+        font-size: 11px;
+        color: var(--cyan);
+        background: rgba(0,229,255,0.08);
+        border: 1px solid rgba(0,229,255,0.2);
+        border-radius: 20px;
+        padding: 3px 12px;
+        letter-spacing: 0.05em;
+    }
+
+    /* ── Table ── */
+    .mu-table-wrap {
+        overflow-x: auto;
+    }
+    .mu-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+    .mu-table thead tr {
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .mu-table th {
+        font-family: 'DM Mono', monospace;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        padding: 16px 28px;
+        text-align: left;
+        white-space: nowrap;
+    }
+    .mu-table th.mu-col--right { text-align: right; }
+
+    /* ── Table rows ── */
+    .mu-table tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.025);
+        transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+        animation: mu-rowIn 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .mu-table tbody tr:nth-child(1)  { animation-delay: 0.10s; }
+    .mu-table tbody tr:nth-child(2)  { animation-delay: 0.15s; }
+    .mu-table tbody tr:nth-child(3)  { animation-delay: 0.20s; }
+    .mu-table tbody tr:nth-child(4)  { animation-delay: 0.25s; }
+    .mu-table tbody tr:nth-child(5)  { animation-delay: 0.30s; }
+    .mu-table tbody tr:nth-child(6)  { animation-delay: 0.35s; }
+    .mu-table tbody tr:nth-child(n+7){ animation-delay: 0.40s; }
+    @@keyframes mu-rowIn {
+        from { opacity: 0; transform: translateX(-12px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    .mu-table tbody tr:last-child { border-bottom: none; }
+    .mu-table tbody tr:hover {
+        background: rgba(0,229,255,0.04);
+        box-shadow: inset 3px 0 0 var(--cyan), 0 0 24px rgba(0,229,255,0.05);
+    }
+
+    .mu-table td {
+        padding: 18px 28px;
+        vertical-align: middle;
+    }
+
+    /* ── Cell content ── */
+    .mu-cell__username {
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .mu-cell__avatar {
+        width: 30px; height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, rgba(0,229,255,0.25), rgba(0,255,156,0.15));
+        border: 1px solid rgba(0,229,255,0.2);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--cyan);
+        flex-shrink: 0;
+        text-transform: uppercase;
+    }
+    .mu-cell__email {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 300;
+    }
+    .mu-cell__role {
+        font-size: 12px;
+        color: var(--text-secondary);
+        background: rgba(136,146,176,0.1);
+        border: 1px solid rgba(136,146,176,0.15);
+        border-radius: 6px;
+        padding: 3px 10px;
+        display: inline-block;
+        letter-spacing: 0.05em;
+    }
+    .mu-cell__date {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 300;
+        letter-spacing: 0.03em;
+    }
+
+    /* ── Status pills ── */
+    .mu-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 5px 14px;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+    .mu-pill::before {
+        content: '';
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .mu-pill--approved {
+        color: var(--green);
+        background: rgba(0,255,156,0.1);
+        border: 1px solid rgba(0,255,156,0.3);
+        box-shadow: 0 0 12px rgba(0,255,156,0.15);
+    }
+    .mu-pill--approved::before {
+        background: var(--green);
+        box-shadow: 0 0 6px var(--green);
+    }
+    .mu-pill--pending {
+        color: var(--yellow);
+        background: rgba(255,209,102,0.1);
+        border: 1px solid rgba(255,209,102,0.3);
+        box-shadow: 0 0 12px rgba(255,209,102,0.12);
+        animation: mu-pulse-yellow 2.4s ease-in-out infinite;
+    }
+    .mu-pill--pending::before {
+        background: var(--yellow);
+        box-shadow: 0 0 6px var(--yellow);
+    }
+    @@keyframes mu-pulse-yellow {
+        0%, 100% { box-shadow: 0 0 12px rgba(255,209,102,0.12); }
+        50%       { box-shadow: 0 0 20px rgba(255,209,102,0.28); }
+    }
+
+    /* ── Action area ── */
+    .mu-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .mu-actions form { display: inline; }
+
+    /* ── Buttons ── */
+    .mu-btn {
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 7px 16px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .mu-btn--approve {
+        background: rgba(0,255,156,0.1);
+        border-color: rgba(0,255,156,0.35);
+        color: var(--green);
+        box-shadow: 0 0 10px rgba(0,255,156,0.1);
+    }
+    .mu-btn--approve:hover {
+        background: rgba(0,255,156,0.18);
+        border-color: rgba(0,255,156,0.6);
+        box-shadow: 0 0 20px rgba(0,255,156,0.3), 0 0 6px rgba(0,255,156,0.15);
+        transform: scale(1.04) translateY(-1px);
+    }
+    .mu-btn--delete {
+        background: rgba(255,77,77,0.08);
+        border-color: rgba(255,77,77,0.3);
+        color: var(--red);
+        box-shadow: 0 0 10px rgba(255,77,77,0.08);
+    }
+    .mu-btn--delete:hover {
+        background: rgba(255,77,77,0.16);
+        border-color: rgba(255,77,77,0.55);
+        box-shadow: 0 0 20px rgba(255,77,77,0.28), 0 0 6px rgba(255,77,77,0.12);
+        transform: scale(1.04) translateY(-1px);
+    }
+
+    /* ── Empty state ── */
+    .mu-empty {
+        text-align: center;
+        padding: 64px 32px;
+        color: var(--text-secondary);
+        font-size: 13px;
+        letter-spacing: 0.05em;
+    }
+    .mu-empty__icon {
+        font-size: 36px;
+        opacity: 0.3;
+        margin-bottom: 12px;
+    }
+</style>
+
+<div class="mu-scope">
+    <!-- Ambient blobs -->
+    <div class="mu-blob mu-blob--1"></div>
+    <div class="mu-blob mu-blob--2"></div>
+    <div class="mu-blob mu-blob--3"></div>
+
+    <div class="mu-page">
+
+        <!-- Header -->
+        <header class="mu-header">
+            <div class="mu-header__eyebrow">Environmental Survey Portal</div>
+            <h1 class="mu-header__title">Manage <span>Users</span></h1>
+            <p class="mu-header__sub">Approve, manage, and control platform access</p>
+            <div class="mu-header__glow-line"></div>
+        </header>
+
+        <!-- Success alert -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="mu-alert">
+                <div class="mu-alert__icon">✓</div>
+                @TempData["Success"]
+            </div>
+        }
+
+        <!-- Glass card -->
+        <div class="mu-card">
+            <div class="mu-card__bar">
+                <span class="mu-card__bar-title">User Registry</span>
+                <span class="mu-card__bar-count">@Model.Count() users</span>
+            </div>
+
+            <div class="mu-table-wrap">
+                <table class="mu-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th class="mu-col--right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6">
+                                    <div class="mu-empty">
+                                        <div class="mu-empty__icon">◎</div>
+                                        No users found in the registry.
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="mu-cell__username">
+                                        <div class="mu-cell__avatar">
+                                            @(item.Username?.Length > 0 ? item.Username[0].ToString() : "?")
+                                        </div>
+                                        @item.Username
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="mu-cell__email">@item.Email</span>
+                                </td>
+                                <td>
+                                    <span class="mu-cell__role">@item.Role</span>
+                                </td>
+                                <td>
+                                    @if (item.IsApproved)
+                                    {
+                                        <span class="mu-pill mu-pill--approved">Approved</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="mu-pill mu-pill--pending">Pending</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="mu-cell__date">@item.CreatedAt.ToShortDateString()</span>
+                                </td>
+                                <td>
+                                    <div class="mu-actions">
+                                        @if (!item.IsApproved)
+                                        {
+                                            <form asp-action="ApproveUser" asp-route-id="@item.Id" method="post">
+                                                <button type="submit" class="mu-btn mu-btn--approve">
+                                                    ✓ Approve
+                                                </button>
+                                            </form>
+                                        }
+                                        @if (item.Role == "Student")
+                                        {
+                                            <a asp-action="StudentDetails" asp-route-id="@item.Id" class="mu-btn mu-btn--approve" style="background: rgba(0,229,255,0.08); border-color: rgba(0,229,255,0.3); color: var(--cyan);">
+                                                View Profile
+                                            </a>
+                                        }
+                                        <form asp-action="DeleteUser" asp-route-id="@item.Id" method="post"
+                                              onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                            <button type="submit" class="mu-btn mu-btn--delete">
+                                                ✕ Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>

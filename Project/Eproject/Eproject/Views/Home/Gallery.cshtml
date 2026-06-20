@@ -1,0 +1,2010 @@
+@{
+    ViewData["Title"] = "Eco-Gallery";
+}
+
+<style>
+    /* ─────────────────────────────────────────────────────────────
+               Luxury Environmental Intelligence Archive
+               Tech: ASP.NET Core MVC Razor Views (pure CSS + vanilla JS)
+               ───────────────────────────────────────────────────────────── */
+
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap');
+
+    @@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap');
+
+    :root {
+        /* Design tokens */
+        --bg0: #030815;
+        --bg1: #041224;
+        --bg2: #071A31;
+        --cyan: #00E5FF;
+        --green: #00FF9C;
+        --cyan-2: #47F3FF;
+        --muted: #8892B0;
+        --text: #E6F1FF;
+        --border: rgba(0,229,255,.18);
+        --border-2: rgba(0,255,156,.16);
+        --card: rgba(255,255,255,.03);
+        --card-2: rgba(255,255,255,.05);
+        --shadow: 0 18px 60px rgba(0,0,0,.55);
+        --shadow-soft: 0 14px 45px rgba(0,0,0,.35);
+        --radius-xl: 26px;
+        --radius-lg: 18px;
+        --radius-md: 14px;
+        --radius-sm: 12px;
+        --container: 1320px;
+        /* Spacing system */
+        --s-1: 6px;
+        --s-2: 10px;
+        --s-3: 14px;
+        --s-4: 18px;
+        --s-5: 24px;
+        --s-6: 32px;
+        --s-7: 44px;
+        --s-8: 64px;
+        --s-9: 90px;
+        /* Motion */
+        --ease: cubic-bezier(.16,1,.3,1);
+        --ease-soft: cubic-bezier(.2,.8,.2,1);
+        --dur-1: 180ms;
+        --dur-2: 280ms;
+        --dur-3: 520ms;
+        /* Focus */
+        --focus: 0 0 0 3px rgba(0,229,255,.18), 0 0 0 1px rgba(0,229,255,.35);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+
+
+    /* ── Background system: cinematic layered gradients + subtle grid texture ── */
+    .bg-ambient {
+        position: relative;
+        min-height: 100vh;
+        isolation: isolate;
+    }
+
+        .bg-ambient::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            z-index: -2;
+            background: radial-gradient(900px 420px at 20% 10%, rgba(0,229,255,.10), transparent 60%), radial-gradient(1000px 520px at 80% 15%, rgba(0,255,156,.07), transparent 58%), linear-gradient(180deg, rgba(255,255,255,.02), transparent 35%);
+            pointer-events: none;
+        }
+
+        .bg-ambient::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            /* extremely subtle animated grid texture */
+            background: linear-gradient(rgba(0,229,255,.06) 1px, transparent 1px) 0 0 / 80px 80px, linear-gradient(90deg, rgba(0,255,156,.05) 1px, transparent 1px) 0 0 / 80px 80px;
+            opacity: .12;
+            transform: translateZ(0);
+            animation: gridDrift 18s linear infinite;
+        }
+
+    @@keyframes gridDrift {
+        0% {
+            transform: translate3d(0,0,0);
+        }
+
+        100% {
+            transform: translate3d(-80px, 80px, 0);
+        }
+    }
+
+    /* Floating blur accents, minimal & calm */
+    .blur-accents {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: .9;
+    }
+
+        .blur-accents span {
+            position: absolute;
+            width: 520px;
+            height: 520px;
+            border-radius: 999px;
+            filter: blur(80px);
+            background: radial-gradient(circle at 30% 30%, rgba(0,229,255,.18), transparent 60%);
+            animation: floatSlow 14s var(--ease-soft) infinite alternate;
+        }
+
+            .blur-accents span:nth-child(1) {
+                top: -120px;
+                left: -140px;
+                background: radial-gradient(circle at 30% 30%, rgba(0,229,255,.16), transparent 62%);
+                animation-duration: 16s;
+            }
+
+            .blur-accents span:nth-child(2) {
+                top: 120px;
+                right: -210px;
+                background: radial-gradient(circle at 30% 30%, rgba(0,255,156,.14), transparent 60%);
+                animation-duration: 18s;
+                animation-delay: -4s;
+            }
+
+    @@keyframes floatSlow {
+        from {
+            transform: translate3d(0,0,0);
+        }
+
+        to {
+            transform: translate3d(24px,-18px,0);
+        }
+    }
+
+    /* Reduced motion support */
+    @@media (prefers-reduced-motion: reduce) {
+        .bg-ambient::after {
+            animation: none;
+        }
+
+        .blur-accents span {
+            animation: none;
+        }
+
+        * {
+            scroll-behavior: auto !important;
+        }
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+               Layout helpers
+               ───────────────────────────────────────────────────────────── */
+    .container {
+        max-width: var(--container);
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .section {
+        padding: var(--s-9) 0;
+    }
+
+    .section--tight {
+        padding: calc(var(--s-9) - 24px) 0;
+    }
+
+    .eyebrow {
+        font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        font-size: 12px;
+        color: rgba(0,229,255,.9);
+    }
+
+    .h-title {
+        font-family: "Syne", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        margin: 12px 0 14px;
+    }
+
+    .lead {
+        color: rgba(136,146,176,.95);
+        font-weight: 300;
+        line-height: 1.7;
+        max-width: 720px;
+        margin: 0;
+    }
+
+    /* Focus styles */
+    a:focus, button:focus, [tabindex]:focus {
+        outline: none;
+    }
+
+    .focus-ring:focus {
+        box-shadow: var(--focus);
+        border-color: rgba(0,229,255,.45) !important;
+    }
+
+    /* Visible focus for keyboard users */
+    :focus-visible {
+        box-shadow: var(--focus);
+    }
+
+
+
+    /* ─────────────────────────────────────────────────────────────
+               Hero section (cinematic)
+               ───────────────────────────────────────────────────────────── */
+    .hero {
+        padding: 70px 0 44px;
+    }
+
+    .hero-grid {
+        display: grid;
+        grid-template-columns: 1.2fr .8fr;
+        gap: var(--s-6);
+        align-items: start;
+    }
+
+    @@media (max-width: 980px) {
+        .hero-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .hero-card {
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(255,255,255,.09);
+        background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+        position: relative;
+    }
+
+        .hero-card::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            background: radial-gradient(850px 340px at 18% 8%, rgba(0,229,255,.16), transparent 55%), radial-gradient(780px 360px at 80% 15%, rgba(0,255,156,.10), transparent 58%), linear-gradient(135deg, rgba(0,229,255,.08), rgba(0,255,156,.05));
+            opacity: .95;
+            pointer-events: none;
+        }
+
+    .hero-card-inner {
+        position: relative;
+        padding: var(--s-8);
+    }
+
+    @@media (max-width: 980px) {
+        .hero-card-inner {
+            padding: 26px;
+        }
+    }
+
+    .hero-title {
+        font-size: clamp(2.25rem, 5.5vw, 4.2rem);
+        margin: 12px 0 10px;
+    }
+
+    .kw {
+        background: linear-gradient(135deg, var(--cyan) 0%, var(--green) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: var(--s-6);
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        border-radius: 16px;
+        padding: 12px 16px;
+        border: 1px solid rgba(255,255,255,.12);
+        background: rgba(255,255,255,.03);
+        color: rgba(230,241,255,.96);
+        cursor: pointer;
+        transition: transform var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 550;
+        letter-spacing: .01em;
+        user-select: none;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0,229,255,.32);
+            background: rgba(255,255,255,.05);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+    .btn--primary {
+        border-color: rgba(0,229,255,.32);
+        background: linear-gradient(135deg, rgba(0,229,255,.18), rgba(0,255,156,.11));
+    }
+
+        .btn--primary:hover {
+            border-color: rgba(0,255,156,.40);
+            background: linear-gradient(135deg, rgba(0,229,255,.24), rgba(0,255,156,.16));
+        }
+
+    .btn__icon {
+        width: 18px;
+        height: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Subtle reveal animation */
+    .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease);
+    }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    /* Right-side hero panel */
+    .hero-side {
+        padding: 0;
+    }
+
+    .side-panel {
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(255,255,255,.09);
+        background: rgba(255,255,255,.02);
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+        position: relative;
+    }
+
+        .side-panel::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            background: radial-gradient(650px 280px at 35% 10%, rgba(0,229,255,.12), transparent 55%), radial-gradient(520px 240px at 70% 30%, rgba(0,255,156,.08), transparent 60%);
+            pointer-events: none;
+            opacity: .95;
+        }
+
+    .side-panel-inner {
+        position: relative;
+        padding: var(--s-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-5);
+    }
+
+    .metric {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,.08);
+        background: rgba(255,255,255,.02);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: default;
+    }
+
+        .metric:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 229, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2), 0 0 15px rgba(0, 229, 255, 0.1);
+        }
+
+        .metric .label {
+            font-family: "DM Mono", monospace;
+            font-size: 11px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: rgba(136,146,176,.95);
+            transition: color 0.3s ease;
+        }
+
+        .metric:hover .label {
+            color: #00e5ff;
+        }
+
+        .metric .value {
+            font-family: "Syne", sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            font-size: 20px;
+        }
+
+        .metric .desc {
+            color: rgba(136,146,176,.95);
+            line-height: 1.6;
+            font-weight: 300;
+            font-size: 13.5px;
+        }
+
+    /* ─────────────────────────────────────────────────────────────
+               Category Filter System
+               ───────────────────────────────────────────────────────────── */
+    .filter-bar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--s-4);
+        margin-top: var(--s-6);
+        padding: 18px 18px;
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(255,255,255,.09);
+        background: rgba(255,255,255,.02);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    @@media (max-width: 980px) {
+        .filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+
+    .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .chip {
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.12);
+        background: rgba(255,255,255,.02);
+        padding: 10px 12px;
+        color: rgba(230,241,255,.92);
+        cursor: pointer;
+        transition: transform var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+        font-family: "DM Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        font-size: 11px;
+        user-select: none;
+    }
+
+        .chip:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0,229,255,.32);
+            background: rgba(255,255,255,.04);
+        }
+
+        .chip.is-active {
+            border-color: rgba(0,229,255,.45);
+            background: linear-gradient(135deg, rgba(0,229,255,.12), rgba(0,255,156,.07));
+        }
+
+    .filter-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 240px;
+    }
+
+        .filter-meta .count {
+            font-family: "DM Mono", monospace;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            font-size: 11px;
+            color: rgba(136,146,176,.95);
+        }
+
+        .filter-meta .hint {
+            color: rgba(136,146,176,.95);
+            font-weight: 300;
+            line-height: 1.6;
+            font-size: 13.5px;
+        }
+
+    /* ─────────────────────────────────────────────────────────────
+               Masonry-style responsive gallery grid (CSS columns)
+               ───────────────────────────────────────────────────────────── */
+    .gallery-wrap {
+        margin-top: var(--s-7);
+    }
+
+    .masonry {
+        column-count: 3;
+        column-gap: 8px;
+    }
+
+    @@media (max-width: 1100px) {
+        .masonry {
+            column-count: 2;
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .masonry {
+            column-count: 1;
+        }
+    }
+
+    .gallery-card {
+        break-inside: avoid;
+        margin: 0 0 8px;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        border: 1px solid rgba(0,229,255,.18);
+        background: rgba(255,255,255,.02);
+        box-shadow: 0 16px 60px rgba(0,0,0,.25);
+        position: relative;
+        cursor: pointer;
+        transition: transform var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+        will-change: transform;
+    }
+
+        .gallery-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0,229,255,.42);
+            box-shadow: 0 24px 80px rgba(0,0,0,.45), 0 0 22px rgba(0,229,255,.10);
+        }
+
+    .gallery-media {
+        width: 100%;
+        display: block;
+        position: relative;
+        background: rgba(255,255,255,.02);
+    }
+
+        .gallery-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            /* cinematic restraint */
+            filter: grayscale(22%) brightness(.92) saturate(1.05);
+            transform: scale(1.02);
+            transition: transform 900ms var(--ease), filter 520ms var(--ease);
+        }
+
+    .gallery-card:hover .gallery-media img {
+        transform: scale(1.12);
+        filter: grayscale(0%) brightness(1) saturate(1.05);
+    }
+
+    /* Mixed aspect ratios: set by data-ratio */
+    .ratio-portrait {
+        aspect-ratio: 4.3 / 5;
+    }
+
+    .ratio-square {
+        aspect-ratio: 1.05 / 1;
+    }
+
+    .ratio-tall {
+        aspect-ratio: 3.4 / 5;
+    }
+
+    .ratio-wide {
+        aspect-ratio: 16 / 10;
+    }
+
+    .gallery-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: stretch;
+        padding: 18px;
+        background: linear-gradient(180deg, rgba(3,8,21,0) 0%, rgba(3,8,21,.10) 30%, rgba(3,8,21,.82) 100%);
+        opacity: 0;
+        transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+        transform: translateY(8px);
+    }
+
+    .gallery-card:hover .gallery-overlay {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .overlay-inner {
+        width: 100%;
+        border-radius: 18px;
+        padding: 14px 14px;
+        background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+        border: 1px solid rgba(255,255,255,.09);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 16px 60px rgba(0,0,0,.25);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .overlay-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .cat {
+        font-family: "DM Mono", monospace;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        font-size: 11px;
+        color: rgba(0,229,255,.95);
+    }
+
+    .meta-icon {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: rgba(230,241,255,.88);
+        font-size: 12px;
+        opacity: .95;
+    }
+
+    .overlay-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        font-size: 18px;
+        line-height: 1.2;
+    }
+
+    .overlay-desc {
+        color: rgba(136,146,176,.95);
+        font-weight: 300;
+        line-height: 1.6;
+        font-size: 13.5px;
+        margin: 0;
+    }
+
+    .overlay-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .tiny-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(255,255,255,.03);
+        color: rgba(230,241,255,.94);
+        font-family: "DM Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        font-size: 10.5px;
+        cursor: pointer;
+        user-select: none;
+        transition: transform var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+    }
+
+        .tiny-action:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0,255,156,.35);
+        }
+
+    /* Hide items by filter */
+    .is-hidden {
+        display: none !important;
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+               Featured Showcase (immersive enterprise-grade)
+               ───────────────────────────────────────────────────────────── */
+    .featured {
+        padding: 0 0 var(--s-9);
+    }
+
+    .featured-card {
+        border-radius: calc(var(--radius-xl) + 6px);
+        border: 1px solid rgba(255,255,255,.09);
+        background: radial-gradient(900px 420px at 15% 12%, rgba(0,229,255,.14), transparent 55%), radial-gradient(820px 360px at 85% 20%, rgba(0,255,156,.10), transparent 56%), linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+        position: relative;
+    }
+
+        .featured-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(0,229,255,.08), rgba(0,255,156,.05));
+            opacity: .25;
+            pointer-events: none;
+        }
+
+    .featured-inner {
+        position: relative;
+        padding: var(--s-8);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--s-6);
+        align-items: start;
+    }
+
+    @@media (max-width: 980px) {
+        .featured-inner {
+            grid-template-columns: 1fr;
+            padding: 26px;
+        }
+    }
+
+    .featured-title {
+        font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+        margin: 12px 0 10px;
+    }
+
+    .featured-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: var(--s-5);
+    }
+
+    .feature-item {
+        display: flex;
+        gap: 12px;
+        padding: 14px 14px;
+        border-radius: 18px;
+        border: 1px solid rgba(255,255,255,.09);
+        background: rgba(255,255,255,.02);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: default;
+    }
+
+        .feature-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 229, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2), 0 0 15px rgba(0, 229, 255, 0.1);
+        }
+
+    .feature-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        margin-top: 4px;
+        background: linear-gradient(135deg, rgba(0,229,255,.95), rgba(0,255,156,.75));
+        box-shadow: 0 0 0 3px rgba(0,229,255,.10);
+        flex: 0 0 auto;
+    }
+
+    .feature-item b {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        transition: color 0.3s ease;
+    }
+
+    .feature-item:hover b {
+        color: #00e5ff;
+    }
+
+    .feature-item p {
+        margin: 6px 0 0;
+        color: rgba(136,146,176,.95);
+        line-height: 1.6;
+        font-weight: 300;
+        font-size: 13.5px;
+    }
+
+    .featured-visual {
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(255,255,255,.09);
+        background: rgba(255,255,255,.02);
+        overflow: hidden;
+        min-height: 420px;
+        position: relative;
+    }
+
+        .featured-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(16%) brightness(.9) saturate(1.03);
+            transform: scale(1.02);
+            transition: transform 900ms var(--ease), filter 520ms var(--ease);
+        }
+
+    .featured-card:hover .featured-visual img {
+        transform: scale(1.08);
+        filter: grayscale(0%) brightness(1) saturate(1.06);
+    }
+
+    .featured-visual::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(3,8,21,0) 0%, rgba(3,8,21,.10) 30%, rgba(3,8,21,.85) 100%);
+        pointer-events: none;
+    }
+
+    .featured-visual .hud {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 18px;
+        border-radius: 20px;
+        border: 1px solid rgba(0, 229, 255, 0.22);
+        background: rgba(3, 9, 21, 0.90); /* Deep premium dark glass backing */
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: 0 24px 70px rgba(0,0,0,0.65), 0 0 30px rgba(0, 229, 255, 0.05);
+    }
+
+    .hud .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .hud .tag {
+        font-family: "DM Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: .16em;
+        font-size: 11px;
+        color: rgba(0, 229, 255, 0.85); /* Deep cyan accent */
+    }
+
+    .hud .hud-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.92); /* Luxury softer white */
+    }
+
+    .hud .hud-sub {
+        color: rgba(160, 172, 198, 0.85); /* Slightly darker premium slate gray */
+        font-weight: 300;
+        line-height: 1.6;
+        margin: 0;
+        font-size: 13.5px;
+        max-width: 520px;
+    }
+
+    /* Darker HUD buttons */
+    .featured-visual .hud .btn {
+        background: rgba(2, 6, 12, 0.75); /* Dark solid face */
+        border: 1px solid rgba(0, 229, 255, 0.22);
+        color: rgba(180, 195, 220, 0.9); /* Softer gray text */
+        padding: 10px 18px;
+        font-size: 12.5px;
+    }
+
+    .featured-visual .hud .btn:hover {
+        background: rgba(0, 229, 255, 0.1);
+        border-color: rgba(0, 229, 255, 0.5);
+        color: #fff;
+    }
+
+    .featured-visual .hud .btn--primary {
+        background: linear-gradient(135deg, rgba(3, 12, 28, 0.85), rgba(0, 229, 255, 0.08));
+        border-color: rgba(0, 229, 255, 0.35);
+    }
+
+    .featured-visual .hud .btn--primary:hover {
+        background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(0, 255, 156, 0.08));
+        border-color: rgba(0, 255, 156, 0.5);
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+               Premium Immersive Preview Modal
+               ───────────────────────────────────────────────────────────── */
+    .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(2, 5, 12, 0.98); /* Deep cinematic dark */
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+    }
+
+        .modal.is-open {
+            display: flex;
+            animation: modalFadeIn 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+    @@keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            backdrop-filter: blur(0px);
+        }
+
+        to {
+            opacity: 1;
+            backdrop-filter: blur(25px);
+        }
+    }
+
+    .modal-dialog {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 100px 40px 40px 40px; /* Space at top to prevent overlap with title, but fully centered otherwise */
+        position: relative;
+    }
+
+    .modal-topbar {
+        position: absolute;
+        top: 40px;
+        left: 40px;
+        right: 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 20;
+        /* Text Animation on Open */
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: opacity 0.6s cubic-bezier(0.19, 1, 0.22, 1) 0.1s, transform 0.6s cubic-bezier(0.19, 1, 0.22, 1) 0.1s;
+    }
+
+    .modal.is-open .modal-topbar {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .modal-title {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+        max-width: 70%;
+    }
+
+        .modal-title b {
+            font-family: "Syne", sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            font-size: 26px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            line-height: 1.1;
+        }
+
+        .modal-title span {
+            font-family: "DM Mono", monospace;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            font-size: 12px;
+            color: #00e5ff;
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+
+    .modal-desc {
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 400;
+        line-height: 1.6;
+        margin: 6px 0 0 0;
+        font-size: 15px;
+        max-width: 800px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .icon-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+        .icon-btn:hover {
+            background: #00e5ff;
+            border-color: #00e5ff;
+            color: #000;
+            transform: scale(1.1) translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 229, 255, 0.4);
+        }
+
+    .kbd-hint {
+        font-family: "DM Mono", monospace;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.6);
+        letter-spacing: 0.1em;
+        margin-right: 20px;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+    }
+
+    .modal-body {
+        width: 100%;
+        max-width: 1200px;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 10;
+    }
+
+    .modal-media {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .modal-media figure {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-media img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+            border-radius: 12px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+            .modal-media img.loaded {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+    /* Scanning Loader */
+    .modal-loader {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 50px;
+        height: 50px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-top-color: #00e5ff;
+        border-radius: 50%;
+        animation: modalSpin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        z-index: 5;
+    }
+
+    @@keyframes modalSpin {
+        to {
+            transform: translate(-50%, -50%) rotate(360deg);
+        }
+    }
+
+    /* Modal keyboard focus */
+    .modal [role="button"], .icon-btn {
+        outline: none;
+    }
+
+
+
+    /* ─────────────────────────────────────────────────────────────
+               Utility
+               ───────────────────────────────────────────────────────────── */
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    /* Make clickable cards keyboard accessible */
+    .gallery-card[role="button"] {
+        outline: none;
+    }
+
+    /* Responsive hero spacing */
+    .hero .container {
+        padding: 0 20px;
+    }
+    /* Premium Toast Notification */
+    .toast-container {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        z-index: 100000;
+        transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        pointer-events: none;
+        opacity: 0;
+    }
+
+        .toast-container.is-active {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+    .toast-box {
+        background: rgba(3, 8, 21, 0.85);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0, 229, 255, 0.3);
+        padding: 16px 28px;
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 20px rgba(0,229,255,0.1);
+    }
+
+    .toast-icon {
+        width: 24px;
+        height: 24px;
+        background: rgba(0, 229, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #00e5ff;
+    }
+
+    .toast-text {
+        font-family: "Syne", sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        color: #fff;
+        letter-spacing: 0.02em;
+    }
+    /* Coming Soon Placeholder Styling */
+    .coming-soon-wrap {
+        width: 100%;
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 20px;
+        text-align: center;
+        animation: csFadeIn 0.6s ease both;
+    }
+
+    @@keyframes csFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .coming-soon-content {
+        max-width: 500px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 30px;
+        padding: 40px;
+        backdrop-filter: blur(20px);
+    }
+
+    .cs-icon {
+        margin-bottom: 24px;
+        display: inline-block;
+        padding: 20px;
+        background: rgba(0, 229, 255, 0.05);
+        border-radius: 50%;
+        box-shadow: 0 0 30px rgba(0, 229, 255, 0.1);
+    }
+
+    .cs-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 28px;
+        margin-bottom: 12px;
+        background: linear-gradient(135deg, #fff, rgba(255,255,255,0.4));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .cs-subtitle {
+        color: rgba(136, 146, 176, 0.8);
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 28px;
+    }
+
+    .cs-badge {
+        display: inline-block;
+        padding: 8px 20px;
+        background: rgba(0, 229, 255, 0.1);
+        border: 1px solid rgba(0, 229, 255, 0.3);
+        color: #00e5ff;
+        font-family: "DM Mono", monospace;
+        letter-spacing: 0.2em;
+        font-size: 11px;
+        border-radius: 999px;
+    }
+</style>
+
+<div class="bg-ambient">
+    <div class="blur-accents" aria-hidden="true">
+        <span></span><span></span>
+    </div>
+
+
+
+    <!-- ─────────────────────────────────────────────────────────────
+         Hero Section
+         ───────────────────────────────────────────────────────────── -->
+    <main class="container hero" aria-label="Environmental gallery hero">
+        <div class="hero-grid">
+            <section class="hero-card reveal" id="top">
+                <div class="hero-card-inner">
+                    <span class="eyebrow">Cinematic climate visualization</span>
+                    <h1 class="h-title hero-title">
+                        Luxury insights into <span class="kw">ecosystems</span>, <span class="kw">atmosphere</span>, and <span class="kw">energy</span>.
+                    </h1>
+                    <p class="lead">
+                        Explore a curated environmental intelligence archive—designed for climate research organizations,
+                        sustainability analysts, and scientific teams who need clarity, context, and cinematic visual storytelling.
+                    </p>
+
+                    <div class="hero-actions" aria-label="Primary calls to action">
+                        <a class="btn btn--primary focus-ring reveal" href="#gallery" data-reveal>
+                            <span class="btn__icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <path d="M5 12h14" stroke="rgba(230,241,255,.95)" stroke-width="1.8" stroke-linecap="round" />
+                                    <path d="M13 6l6 6-6 6" stroke="rgba(230,241,255,.95)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                            Explore Archive
+                        </a>
+
+                        <a class="btn focus-ring reveal" href="#featured" data-reveal>
+                            <span class="btn__icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 2v4" stroke="rgba(230,241,255,.95)" stroke-width="1.8" stroke-linecap="round" />
+                                    <path d="M7 6h10" stroke="rgba(230,241,255,.95)" stroke-width="1.8" stroke-linecap="round" />
+                                    <path d="M5 10c2.2 1.8 4.6 2.7 7 2.7S16.8 11.8 19 10v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8Z" stroke="rgba(230,241,255,.95)" stroke-width="1.8" stroke-linejoin="round" />
+                                </svg>
+                            </span>
+                            Featured Research
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="hero-side reveal" aria-label="Environmental intelligence snapshot">
+                <div class="side-panel">
+                    <div class="side-panel-inner">
+                        <div class="metric">
+                            <div class="label">Archive Index</div>
+                            <div class="value">02.17 • Global</div>
+                            <div class="desc">Curated visual sets designed for scientific review and cross-dataset comparison.</div>
+                        </div>
+
+                        <div class="metric">
+                            <div class="label">Monitoring Mode</div>
+                            <div class="value">Atmospheric & Oceanic</div>
+                            <div class="desc">Cinematic, low-noise presentation for high-contrast interpretation.</div>
+                        </div>
+
+                        <div class="metric">
+                            <div class="label">Interaction</div>
+                            <div class="value">Modal Preview</div>
+                            <div class="desc">Keyboard navigable fullscreen preview with calm enterprise-grade controls.</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Category Filter System -->
+        <section class="filter-bar reveal" aria-label="Gallery category filters" id="gallery">
+            <div class="filters" role="tablist" aria-label="Filter categories">
+                <button class="chip is-active focus-ring" type="button" data-filter="all" role="tab" aria-selected="true">
+                    All
+                </button>
+                <button class="chip focus-ring" type="button" data-filter="Ecosystems" role="tab" aria-selected="false">
+                    Ecosystems
+                </button>
+                <button class="chip focus-ring" type="button" data-filter="Climate" role="tab" aria-selected="false">
+                    Climate
+                </button>
+                <button class="chip focus-ring" type="button" data-filter="Oceans" role="tab" aria-selected="false">
+                    Oceans
+                </button>
+                <button class="chip focus-ring" type="button" data-filter="Renewable Energy" role="tab" aria-selected="false">
+                    Renewable Energy
+                </button>
+                <button class="chip focus-ring" type="button" data-filter="Agriculture" role="tab" aria-selected="false">
+                    Agriculture
+                </button>
+                <button class="chip focus-ring" type="button" data-filter="Atmospheric Research" role="tab" aria-selected="false">
+                    Atmospheric Research
+                </button>
+                <button class="chip focus-ring" type="button" data-filter="Wildlife" role="tab" aria-selected="false">
+                    Wildlife
+                </button>
+                <button class="chip focus-ring" type="button" data-filter="Sustainability" role="tab" aria-selected="false" onclick="showComingSoon()" style="position:relative; z-index:1001;">
+                    Sustainability
+                </button>
+            </div>
+
+            <div class="filter-meta">
+                <div class="count" id="filterCount">Showing 0 items</div>
+                <div class="hint">Select a category to refine the archive. Hover for overlays; open fullscreen preview to review.</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         Masonry Gallery Grid System
+         ───────────────────────────────────────────────────────────── -->
+    <section class="section section--tight" aria-label="Environmental gallery">
+        <div class="container gallery-wrap">
+            <div class="masonry" id="masonryGrid" aria-live="polite">
+                <!-- Cards (data-index for modal navigation) -->
+                <div class="gallery-card ratio-tall"
+                     role="button"
+                     tabindex="0"
+                     data-index="0"
+                     data-category="Ecosystems"
+                     data-title="Deep Woodland Analytics"
+                     data-description="High-fidelity woodland structure mapping for ecosystem resilience assessment."
+                     data-ratio="portrait"
+                     aria-label="Open Deep Woodland Analytics preview"
+                     data-full="/images/gallery/forest.jpg">
+                    <div class="gallery-media ratio-tall">
+                        <img src="/images/gallery/forest.jpg" alt="Forest ecosystems view">
+                        <div class="gallery-overlay" aria-hidden="true">
+                            <div class="overlay-inner">
+                                <div class="overlay-top">
+                                    <span class="cat">Ecosystems</span>
+                                    <span class="meta-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M12 2l3 7h7l-5.7 4.1L18 21l-6-3.9L6 21l1.7-7.9L2 9h7l3-7Z" stroke="rgba(0,229,255,.9)" stroke-width="1.6" stroke-linejoin="round" />
+                                        </svg>
+                                        <span style="font-family: 'DM Mono', monospace; letter-spacing:.14em; text-transform:uppercase; font-size:10.5px; color: rgba(136,146,176,.95);">ARCHIVE</span>
+                                    </span>
+                                </div>
+                                <div class="overlay-title">Deep Woodland Analytics</div>
+                                <p class="overlay-desc">Deep canopy structure signals for ecosystem resilience.</p>
+                                <div class="overlay-actions">
+                                    <button class="tiny-action preview-trigger" type="button" aria-label="Preview forest image">Preview</button>
+                                    <a asp-action="GalleryDetails" asp-route-imageName="forest" class="tiny-action">Analysis</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-card ratio-square"
+                     role="button"
+                     tabindex="0"
+                     data-index="1"
+                     data-category="Oceans"
+                     data-title="Aquatic Health Monitoring"
+                     data-description="Cinematic mapping of hydrology signals and aquatic health indices."
+                     aria-label="Open Aquatic Health Monitoring preview"
+                     data-full="/images/gallery/ocean.jpg">
+                    <div class="gallery-media ratio-square">
+                        <img src="/images/gallery/ocean.jpg" alt="Ocean monitoring visualization">
+                        <div class="gallery-overlay" aria-hidden="true">
+                            <div class="overlay-inner">
+                                <div class="overlay-top">
+                                    <span class="cat">Oceans</span>
+                                    <span class="meta-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M3 17c2-2 4-3 7-3s5 1 7 3" stroke="rgba(0,229,255,.9)" stroke-width="1.7" stroke-linecap="round" />
+                                            <path d="M3 12c2-2 4-3 7-3s5 1 7 3" stroke="rgba(0,255,156,.8)" stroke-width="1.7" stroke-linecap="round" />
+                                            <path d="M3 7c2-2 4-3 7-3s5 1 7 3" stroke="rgba(0,229,255,.75)" stroke-width="1.7" stroke-linecap="round" />
+                                        </svg>
+                                        <span style="font-family: 'DM Mono', monospace; letter-spacing:.14em; text-transform:uppercase; font-size:10.5px; color: rgba(136,146,176,.95);">SURFACE</span>
+                                    </span>
+                                </div>
+                                <div class="overlay-title">Aquatic Health Monitoring</div>
+                                <p class="overlay-desc">Hydrology signals for long-horizon water quality tracking.</p>
+                                <div class="overlay-actions">
+                                    <button class="tiny-action preview-trigger" type="button" aria-label="Preview ocean image">Preview</button>
+                                    <a asp-action="GalleryDetails" asp-route-imageName="ocean" class="tiny-action">Analysis</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-card ratio-portrait"
+                     role="button"
+                     tabindex="0"
+                     data-index="2"
+                     data-category="Atmospheric Research"
+                     data-title="High Altitude Research"
+                     data-description="Elevated spectral sampling and atmospheric stratification visualization."
+                     aria-label="Open High Altitude Research preview"
+                     data-full="/images/gallery/mountain.jpg">
+                    <div class="gallery-media ratio-portrait">
+                        <img src="/images/gallery/mountain.jpg" alt="Mountains research image">
+                        <div class="gallery-overlay" aria-hidden="true">
+                            <div class="overlay-inner">
+                                <div class="overlay-top">
+                                    <span class="cat">Atmospheric Research</span>
+                                    <span class="meta-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M12 2v6" stroke="rgba(0,229,255,.9)" stroke-width="1.7" stroke-linecap="round" />
+                                            <path d="M12 22v-6" stroke="rgba(0,255,156,.8)" stroke-width="1.7" stroke-linecap="round" />
+                                            <path d="M4.2 7.1 8.5 10" stroke="rgba(0,229,255,.7)" stroke-width="1.7" stroke-linecap="round" />
+                                            <path d="M19.8 16.9 15.5 14" stroke="rgba(0,255,156,.65)" stroke-width="1.7" stroke-linecap="round" />
+                                            <path d="M19.8 7.1 15.5 10" stroke="rgba(0,229,255,.7)" stroke-width="1.7" stroke-linecap="round" />
+                                            <path d="M4.2 16.9 8.5 14" stroke="rgba(0,255,156,.65)" stroke-width="1.7" stroke-linecap="round" />
+                                            <path d="M9 12c.8-1.4 2-2 3-2s2.2.6 3 2c-.8 1.4-2 2-3 2s-2.2-.6-3-2Z" stroke="rgba(230,241,255,.95)" stroke-width="1.7" stroke-linejoin="round" />
+                                        </svg>
+                                        <span style="font-family: 'DM Mono', monospace; letter-spacing:.14em; text-transform:uppercase; font-size:10.5px; color: rgba(136,146,176,.95);">ALTITUDE</span>
+                                    </span>
+                                </div>
+                                <div class="overlay-title">High Altitude Research</div>
+                                <p class="overlay-desc">Stratification views for precise climate model inputs.</p>
+                                <div class="overlay-actions">
+                                    <button class="tiny-action preview-trigger" type="button" aria-label="Preview mountain image">Preview</button>
+                                    <a asp-action="GalleryDetails" asp-route-imageName="mountain" class="tiny-action">Analysis</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-card ratio-portrait"
+                     role="button"
+                     tabindex="0"
+                     data-index="3"
+                     data-category="Renewable Energy"
+                     data-title="Sustainable Solar Grid"
+                     data-description="Clean-energy capture pathways and stabilized grid visualization."
+                     data-ratio="portrait"
+                     aria-label="Open Sustainable Solar Grid preview"
+                     data-full="/images/gallery/energy.jpg">
+                    <div class="gallery-media ratio-portrait">
+                        <img src="/images/gallery/energy.jpg" alt="Solar energy grid">
+                        <div class="gallery-overlay" aria-hidden="true">
+                            <div class="overlay-inner">
+                                <div class="overlay-top">
+                                    <span class="cat">Renewable Energy</span>
+                                    <span class="meta-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M12 2 4 12h7l-1 10 10-13h-7l-1-7Z" stroke="rgba(0,229,255,.9)" stroke-width="1.7" stroke-linejoin="round" />
+                                        </svg>
+                                        <span style="font-family: 'DM Mono', monospace; letter-spacing:.14em; text-transform:uppercase; font-size:10.5px; color: rgba(136,146,176,.95);">GRID</span>
+                                    </span>
+                                </div>
+                                <div class="overlay-title">Sustainable Solar Grid</div>
+                                <p class="overlay-desc">Stability-driven solar capture for reliable decarbonization.</p>
+                                <div class="overlay-actions">
+                                    <button class="tiny-action preview-trigger" type="button" aria-label="Preview energy image">Preview</button>
+                                    <a asp-action="GalleryDetails" asp-route-imageName="energy" class="tiny-action">Analysis</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-card ratio-tall"
+                     role="button"
+                     tabindex="0"
+                     data-index="4"
+                     data-category="Climate"
+                     data-title="Atmospheric Drift Patterns"
+                     data-description="Cinematic drift visualization for long-term trend analysis."
+                     aria-label="Open Atmospheric Drift Patterns preview"
+                     data-full="/images/gallery/climate.jpg">
+                    <div class="gallery-media ratio-tall">
+                        <img src="/images/gallery/climate.jpg" alt="Climate atmospheric visualization">
+                        <div class="gallery-overlay" aria-hidden="true">
+                            <div class="overlay-inner">
+                                <div class="overlay-top">
+                                    <span class="cat">Climate</span>
+                                    <span class="meta-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M4 15c4-6 8 6 16-2" stroke="rgba(0,229,255,.9)" stroke-width="1.8" stroke-linecap="round" />
+                                            <path d="M4 11c4-6 8 6 16-2" stroke="rgba(0,255,156,.75)" stroke-width="1.8" stroke-linecap="round" />
+                                        </svg>
+                                        <span style="font-family: 'DM Mono', monospace; letter-spacing:.14em; text-transform:uppercase; font-size:10.5px; color: rgba(136,146,176,.95);">DRIFT</span>
+                                    </span>
+                                </div>
+                                <div class="overlay-title">Atmospheric Drift Patterns</div>
+                                <p class="overlay-desc">High-contrast drift views for model validation pipelines.</p>
+                                <div class="overlay-actions">
+                                    <button class="tiny-action preview-trigger" type="button" aria-label="Preview climate image">Preview</button>
+                                    <a asp-action="GalleryDetails" asp-route-imageName="climate" class="tiny-action">Analysis</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-card ratio-square"
+                     role="button"
+                     tabindex="0"
+                     data-index="5"
+                     data-category="Agriculture"
+                     data-title="Sustainable Farm Metrics"
+                     data-description="Field-level monitoring visuals for water stewardship and yield resilience."
+                     aria-label="Open Sustainable Farm Metrics preview"
+                     data-full="/images/gallery/valley.jpg">
+                    <div class="gallery-media ratio-square">
+                        <img src="/images/gallery/valley.jpg" alt="Agriculture valley monitoring">
+                        <div class="gallery-overlay" aria-hidden="true">
+                            <div class="overlay-inner">
+                                <div class="overlay-top">
+                                    <span class="cat">Agriculture</span>
+                                    <span class="meta-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                            <path d="M12 22s7-4.4 7-11a7 7 0 0 0-14 0c0 6.6 7 11 7 11Z" stroke="rgba(0,229,255,.9)" stroke-width="1.7" stroke-linejoin="round" />
+                                            <path d="M9.5 11.2c.8-.9 1.6-1.3 2.5-1.3s1.7.4 2.5 1.3" stroke="rgba(0,255,156,.75)" stroke-width="1.7" stroke-linecap="round" />
+                                        </svg>
+                                        <span style="font-family: 'DM Mono', monospace; letter-spacing:.14em; text-transform:uppercase; font-size:10.5px; color: rgba(136,146,176,.95);">FIELDS</span>
+                                    </span>
+                                </div>
+                                <div class="overlay-title">Sustainable Farm Metrics</div>
+                                <p class="overlay-desc">Water and yield indicators for long-term sustainability decisions.</p>
+                                <div class="overlay-actions">
+                                    <button class="tiny-action preview-trigger" type="button" aria-label="Preview agriculture image">Preview</button>
+                                    <a asp-action="GalleryDetails" asp-route-imageName="valley" class="tiny-action">Analysis</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional: If you want more cards, duplicate the pattern and set data-category/title/desc/full/img/ratio class -->
+            </div>
+
+            <!-- Full-Page 'Coming Soon' Placeholder -->
+            <div id="comingSoonPlaceholder" class="coming-soon-wrap" style="display: none;">
+                <div class="coming-soon-content">
+                    <div class="cs-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                        </svg>
+                    </div>
+                    <h2 class="cs-title">Sustainability Intelligence</h2>
+                    <p class="cs-subtitle">Module is currently being calibrated for high-precision environmental monitoring.</p>
+                    <div class="cs-badge">COMING SOON</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         Featured Showcase Section
+         ───────────────────────────────────────────────────────────── -->
+    <section class="featured" id="featured" aria-label="Featured environmental showcase section">
+        <div class="container">
+            <div class="featured-card reveal">
+                <div class="featured-inner">
+                    <div>
+                        <span class="eyebrow">Featured environmental intelligence</span>
+                        <h2 class="h-title featured-title">
+                            Climate intelligence research—<span class="kw">monitoring</span>, <span class="kw">satellite</span> and <span class="kw">sustainability innovation</span>.
+                        </h2>
+                        <p class="lead">
+                            A focused enterprise-grade visual hub for high-signal monitoring workflows.
+                            This section is designed to feel immersive, minimal, and scientifically credible.
+                        </p>
+
+                        <div class="featured-list" role="list">
+                            <div class="feature-item" role="listitem">
+                                <span class="feature-dot" aria-hidden="true"></span>
+                                <div>
+                                    <b>Environmental Monitoring Systems</b>
+                                    <p>Unified views for atmospheric, hydrology, and ecosystem indicators—built for long-horizon review.</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-item" role="listitem">
+                                <span class="feature-dot" aria-hidden="true"></span>
+                                <div>
+                                    <b>Satellite Visualization Pipelines</b>
+                                    <p>Cinematic, low-noise render styling for analysts comparing multi-band observations.</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-item" role="listitem">
+                                <span class="feature-dot" aria-hidden="true"></span>
+                                <div>
+                                    <b>Sustainability Innovation</b>
+                                    <p>Energy transition and agriculture transformation visuals, presented with calm precision.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="featured-visual" aria-label="Featured hero visual">
+                        <img src="/images/gallery/climate_satellite.png" alt="Satellite climate intelligence visualization">
+                        <div class="hud">
+                            <div class="row">
+                                <span class="tag">Climate Intelligence</span>
+                                <span class="meta-icon" aria-hidden="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                        <path d="M4 19V5" stroke="rgba(0,229,255,.9)" stroke-width="1.8" stroke-linecap="round" />
+                                        <path d="M8 19V9" stroke="rgba(0,255,156,.75)" stroke-width="1.8" stroke-linecap="round" />
+                                        <path d="M12 19V12" stroke="rgba(0,229,255,.75)" stroke-width="1.8" stroke-linecap="round" />
+                                        <path d="M16 19V7" stroke="rgba(0,255,156,.65)" stroke-width="1.8" stroke-linecap="round" />
+                                        <path d="M20 19V10" stroke="rgba(0,229,255,.65)" stroke-width="1.8" stroke-linecap="round" />
+                                    </svg>
+                                    <span style="font-family:'DM Mono', monospace; letter-spacing:.16em; text-transform:uppercase; font-size:10.5px; color: rgba(136,146,176,.95);">SIGNAL</span>
+                                </span>
+                            </div>
+                            <div class="hud-title">Atmospheric Drift Review Suite</div>
+                            <p class="hud-sub">
+                                Premium visual context for drift interpretation and model calibration—designed to keep analysts focused on signal.
+                            </p>
+                            <div class="overlay-actions" style="margin-top: 6px;">
+                                <a class="btn btn--primary focus-ring" href="#gallery" aria-label="Open the gallery archive">
+                                    Explore Archive
+                                    <span class="btn__icon" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                            <path d="M5 12h14" stroke="rgba(230,241,255,.95)" stroke-width="1.8" stroke-linecap="round" />
+                                            <path d="M13 6l6 6-6 6" stroke="rgba(230,241,255,.95)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </span>
+                                </a>
+                                <button class="btn focus-ring" type="button" data-open-random aria-label="Open a random preview">
+                                    Random Preview
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer">
+        <div class="toast-box">
+            <div class="toast-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+            </div>
+            <span class="toast-text" id="toastText">Intelligence Module: Coming Soon</span>
+        </div>
+    </div>
+    <div class="modal" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-dialog">
+            <div class="modal-topbar">
+                <div class="modal-title">
+                    <span id="modalCategory">—</span>
+                    <b id="modalTitle">—</b>
+                    <p class="modal-desc" id="modalDesc"></p>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="icon-btn focus-ring" type="button" id="modalClose" aria-label="Close preview">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                            <path d="M6 6l12 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                            <path d="M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-loader" id="modalLoader"></div>
+                <div class="modal-media">
+                    <figure>
+                        <img id="modalImg" alt="Preview image" src="" onload="this.classList.add('loaded'); document.getElementById('modalLoader').style.display='none';" />
+                    </figure>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<script>
+    (function(){
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Reveal animation (premium, calm)
+        const revealEls = document.querySelectorAll('.reveal, [data-reveal]');
+        if (!prefersReduced) {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if(e.isIntersecting){
+                        e.target.classList.add('is-visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.18 });
+            revealEls.forEach(el => io.observe(el));
+        } else {
+            revealEls.forEach(el => el.classList.add('is-visible'));
+        }
+
+        // Mobile hamburger
+        const burger = document.querySelector('.hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        if (burger && mobileMenu) {
+            burger.addEventListener('click', () => {
+                const isOpen = mobileMenu.style.display !== 'none';
+                mobileMenu.style.display = isOpen ? 'none' : 'block';
+                burger.setAttribute('aria-expanded', (!isOpen).toString());
+            });
+        }
+
+        // Filters
+        const chips = Array.from(document.querySelectorAll('.chip[data-filter]'));
+        const cards = Array.from(document.querySelectorAll('.gallery-card'));
+        const filterCount = document.getElementById('filterCount');
+
+        function updateCount(){
+            const visible = cards.filter(c => !c.classList.contains('is-hidden')).length;
+            filterCount.textContent = `Showing ${visible} items`;
+        }
+
+        function setActiveChip(category){
+            chips.forEach(chip => {
+                const active = chip.getAttribute('data-filter') === category;
+                chip.classList.toggle('is-active', active);
+                chip.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+        }
+
+        function applyFilter(category){
+            let visibleCount = 0;
+            cards.forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                const isVisible = category === 'all' || cardCat === category;
+                card.classList.toggle('is-hidden', !isVisible);
+                if(isVisible) visibleCount++;
+            });
+            if(filterCount) filterCount.textContent = `Showing ${visibleCount} items`;
+        }
+
+        const toast = document.getElementById('toastContainer');
+        window.showComingSoon = function(){
+            if(!toast) return;
+            toast.classList.add('is-active');
+            setTimeout(() => {
+                toast.classList.remove('is-active');
+            }, 3000);
+        };
+
+        // Force click for Sustainability if standard listener fails
+        document.querySelectorAll('.chip[data-filter="Sustainability"]').forEach(sChip => {
+            sChip.onclick = (e) => {
+                e.preventDefault();
+                showComingSoon();
+            };
+        });
+
+        const placeholder = document.getElementById('comingSoonPlaceholder');
+        const grid = document.getElementById('masonryGrid');
+
+        chips.forEach(chip => {
+            chip.addEventListener('click', (e) => {
+                const category = chip.getAttribute('data-filter') || 'all';
+
+                if(category === 'Sustainability'){
+                    grid.style.display = 'none';
+                    placeholder.style.display = 'flex';
+                    setActiveChip(category);
+                    if(filterCount) filterCount.textContent = `Coming Soon`;
+                    return;
+                } else {
+                    grid.style.display = 'block'; // Or however it was
+                    placeholder.style.display = 'none';
+                }
+
+                setActiveChip(category);
+                applyFilter(category);
+            });
+        });
+
+        updateCount();
+
+        // Modal system with keyboard navigation
+        const modal = document.getElementById('previewModal');
+        const modalImg = document.getElementById('modalImg');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalCategory = document.getElementById('modalCategory');
+        const modalDesc = document.getElementById('modalDesc');
+
+        if (modal) {
+            document.body.appendChild(modal);
+        }
+
+        const modalClose = document.getElementById('modalClose');
+        const modalPrev = document.getElementById('modalPrev');
+        const modalNext = document.getElementById('modalNext');
+
+        let focusReturnEl = null;
+        let currentList = [];
+        let currentIndex = 0;
+
+        function getVisibleCards(){
+            // Use only currently visible cards for navigation
+            return cards.filter(c => !c.classList.contains('is-hidden'));
+        }
+
+        function closeModal(){
+            modal.classList.remove('is-open');
+            modal.style.display = 'none'; // Hard hide
+            document.body.style.overflow = '';
+            if(focusReturnEl && typeof focusReturnEl.focus === 'function') {
+                focusReturnEl.focus({ preventScroll: true });
+            }
+        }
+
+        // Ensure modal state syncs with display
+        function openModalFromCard(card){
+            if(!card) return;
+            focusReturnEl = document.activeElement;
+            currentList = getVisibleCards();
+            const idx = currentList.indexOf(card);
+            currentIndex = idx >= 0 ? idx : 0;
+            renderModalByIndex(currentIndex);
+
+            modal.style.display = 'flex'; // Force display
+            setTimeout(() => modal.classList.add('is-open'), 10);
+            document.body.style.overflow = 'hidden';
+            if(modalClose) modalClose.focus({ preventScroll: true });
+        }
+
+        function renderModalByIndex(i){
+            const list = currentList.length ? currentList : getVisibleCards();
+            currentList = list;
+            if(!list.length) return;
+
+            const card = list[Math.max(0, Math.min(i, list.length - 1))];
+
+            const loader = document.getElementById('modalLoader');
+            if(loader) loader.style.display = 'block';
+            modalImg.classList.remove('loaded');
+
+            modalImg.src = card.getAttribute('data-full') || '';
+            modalImg.alt = card.getAttribute('data-title') || 'Environmental preview image';
+
+            if (modalTitle) modalTitle.textContent = card.getAttribute('data-title') || '—';
+            if (modalCategory) modalCategory.textContent = card.getAttribute('data-category') || '—';
+            if (modalDesc) modalDesc.textContent = card.getAttribute('data-description') || '';
+        }
+
+        cards.forEach(card => {
+            // Main card click interaction
+            card.addEventListener('click', (e) => {
+                // If they specifically clicked the Preview button
+                if (e.target.closest('.preview-trigger')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openModalFromCard(card);
+                    return;
+                }
+
+                // If they clicked the Analysis link itself, let the link handle it
+                if (e.target.closest('a')) {
+                    return;
+                }
+
+                // If they clicked anywhere else on the card, navigate to its Analysis Details page
+                const analysisLink = card.querySelector('a');
+                if (analysisLink) {
+                    window.location.href = analysisLink.href;
+                }
+            });
+
+            card.addEventListener('keydown', (e) => {
+                if (e.target.closest('a')) return;
+                if(e.key === 'Enter' || e.key === ' '){
+                    e.preventDefault();
+                    const analysisLink = card.querySelector('a');
+                    if (analysisLink) {
+                        window.location.href = analysisLink.href;
+                    }
+                }
+            });
+        });
+
+        if(modalClose){
+            modalClose.addEventListener('click', closeModal);
+        }
+
+        const sideClose = document.getElementById('modalSideClose');
+        if(sideClose){
+            sideClose.addEventListener('click', closeModal);
+        }
+
+        if(modalPrev){
+            modalPrev.addEventListener('click', () => {
+                if(!currentList.length) return;
+                currentIndex = Math.max(0, currentIndex - 1);
+                renderModalByIndex(currentIndex);
+            });
+        }
+
+        if(modalNext){
+            modalNext.addEventListener('click', () => {
+                if(!currentList.length) return;
+                currentIndex = Math.min(currentList.length - 1, currentIndex + 1);
+                renderModalByIndex(currentIndex);
+            });
+        }
+
+        // Close on backdrop click (but not on inner content)
+        modal.addEventListener('click', (e) => {
+            if(e.target === modal) closeModal();
+        });
+
+        // Keyboard navigation inside modal
+        document.addEventListener('keydown', (e) => {
+            if(!modal || !modal.classList.contains('is-open')) return;
+
+            if(e.key === 'Escape'){
+                e.preventDefault();
+                closeModal();
+            } else if(e.key === 'ArrowLeft'){
+                e.preventDefault();
+                currentIndex = Math.max(0, currentIndex - 1);
+                renderModalByIndex(currentIndex);
+            } else if(e.key === 'ArrowRight'){
+                e.preventDefault();
+                currentIndex = Math.min(currentList.length - 1, currentIndex + 1);
+                renderModalByIndex(currentIndex);
+            }
+        });
+
+        // Random preview button
+        const randomBtn = document.querySelector('[data-open-random]');
+        if(randomBtn){
+            randomBtn.addEventListener('click', () => {
+                window.location.href = `/Home/GalleryDetails?imageName=climate_satellite`;
+            });
+        }
+
+        // Live environmental status widget (lightweight demo behavior)
+        const sub = document.getElementById('liveStatusSub');
+        const label = document.getElementById('liveStatusLabel');
+        function pad(n){ return String(n).padStart(2,'0'); }
+        function formatUTC(d){
+            return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+        }
+        const syncNow = () => {
+            const now = new Date();
+            if(sub) sub.textContent = `Last sync: ${formatUTC(now)}`;
+            if(label) label.textContent = 'Monitoring Active';
+        };
+        syncNow();
+        // Update every 60s (calm, minimal)
+        if(!prefersReduced) setInterval(syncNow, 60000);
+
+    })();
+</script>

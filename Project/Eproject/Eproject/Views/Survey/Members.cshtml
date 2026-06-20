@@ -1,0 +1,171 @@
+@model IEnumerable<Eproject.Models.User>
+
+@{
+    ViewData["Title"] = "Survey Members";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    body {
+        background: #030D1A;
+        color: #E6F1FF;
+        font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .members-page {
+        padding: 6rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    /* ── BACKGROUND ── */
+    .bg-elements {
+        position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    }
+    .bg-glow {
+        position: absolute; width: 600px; height: 600px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+        top: -10%; left: -10%;
+    }
+    .bg-glow-bottom {
+        position: absolute; width: 500px; height: 500px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(0,255,156,0.04) 0%, transparent 70%);
+        bottom: -5%; right: -5%;
+    }
+
+    /* ── HEADER ── */
+    .header {
+        text-align: center;
+        margin-bottom: 5rem;
+    }
+    .header-eyebrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px; color: #00E5FF;
+        text-transform: uppercase; letter-spacing: 0.2em;
+        margin-bottom: 1rem;
+    }
+    .header-title {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        font-weight: 700; color: #E6F1FF;
+        line-height: 1.1; margin-bottom: 1.5rem;
+    }
+    .header-title span {
+        background: linear-gradient(135deg, #00E5FF 0%, #00FF9C 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* ── MEMBERS GRID ── */
+    .members-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2.5rem;
+    }
+
+    .member-card {
+        background: rgba(255,255,255,0.02);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0,229,255,0.15);
+        border-radius: 28px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        position: relative;
+        transition: all 0.4s cubic-bezier(.16,1,.3,1);
+    }
+    .member-card:hover {
+        transform: translateY(-12px);
+        border-color: rgba(0,229,255,0.4);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(0,229,255,0.1);
+    }
+
+    .member-rank {
+        position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+        background: linear-gradient(135deg, #00E5FF, #00FF9C);
+        color: #030D1A; font-weight: 700; font-size: 11px;
+        padding: 4px 16px; border-radius: 100px;
+        box-shadow: 0 4px 15px rgba(0,229,255,0.4);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .member-avatar {
+        width: 100px; height: 100px; margin: 0 auto 1.5rem;
+        border-radius: 50%; background: rgba(0,229,255,0.1);
+        border: 2px solid rgba(0,229,255,0.3);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 42px; color: #00E5FF;
+    }
+
+    .member-name {
+        font-size: 1.5rem; font-weight: 600; color: #E6F1FF;
+        margin-bottom: 0.5rem;
+    }
+    .member-role {
+        font-size: 12px; color: #8892B0; text-transform: uppercase;
+        letter-spacing: 0.1em; margin-bottom: 1.5rem;
+    }
+
+    .badge-member {
+        display: inline-block; padding: 6px 14px; border-radius: 10px;
+        background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.15);
+        color: #00E5FF; font-size: 13px; font-weight: 500;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+        text-align: center; padding: 6rem 2rem;
+    }
+    .empty-icon { font-size: 4rem; opacity: 0.2; margin-bottom: 1rem; }
+
+    @@media (max-width: 768px) {
+        .members-page { padding: 4rem 1.5rem; }
+    }
+</style>
+
+<div class="bg-elements">
+    <div class="bg-glow"></div>
+    <div class="bg-glow-bottom"></div>
+</div>
+
+<div class="members-page">
+    <div class="header">
+        <div class="header-eyebrow">// Community Intelligence</div>
+        <h1 class="header-title">Survey <span>Contributors</span></h1>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <p>No survey members have contributed yet. Be the first!</p>
+        </div>
+    }
+    else
+    {
+        <div class="members-grid">
+            @foreach (var user in Model)
+            {
+                <div class="member-card">
+                    <div class="member-rank">Contributor</div>
+                    <div class="member-avatar">
+                        @if (user.Role == "Student") { <span>👨‍🎓</span> }
+                        else if (user.Role == "Staff") { <span>👨‍🏫</span> }
+                        else if (user.Role == "Admin") { <span>🛡️</span> }
+                        else { <span>👤</span> }
+                    </div>
+                    <div class="member-name">
+                        @user.Username
+                    </div>
+                    <div class="member-role">
+                        @user.Role
+                    </div>
+                    <div class="badge-member">
+                        Active Respondent
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

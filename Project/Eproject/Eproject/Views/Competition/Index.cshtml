@@ -1,0 +1,328 @@
+@model IEnumerable<Eproject.Models.Competition>
+
+@{
+    ViewData["Title"] = "Active Competitions";
+}
+
+@section Styles {
+    <style>
+        :root {
+            --comp-cyan: #00f2ff;
+            --comp-green: #10b981;
+            --comp-glass: rgba(255, 255, 255, 0.02);
+            --comp-border: rgba(0, 242, 255, 0.15);
+        }
+
+        .competition-universe {
+            padding: 100px 0;
+            background: #020617;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+
+        /* ─── NEURAL GRID BACKGROUND ─── */
+        .comp-mesh {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 242, 255, 0.05) 0%, transparent 70%),
+                linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 80px 80px, 80px 80px;
+            pointer-events: none;
+        }
+
+        /* ─── HERO SECTION ─── */
+        .comp-hero {
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .comp-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(0, 242, 255, 0.08);
+            border: 1px solid var(--comp-border);
+            border-radius: 100px;
+            color: var(--comp-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+        }
+
+        .comp-hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, #fff 40%, var(--comp-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+        }
+
+        /* ─── COMPETITION GRID ─── */
+        .comp-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .comp-card {
+            background: var(--comp-glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--comp-border);
+            border-radius: 32px;
+            padding: 40px;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .comp-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: rgba(0, 242, 255, 0.4);
+            background: rgba(0, 242, 255, 0.02);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 0 30px rgba(0, 242, 255, 0.1);
+        }
+
+        .card-shimmer {
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-25deg);
+            transition: 0.7s;
+        }
+
+        .comp-card:hover .card-shimmer {
+            left: 150%;
+        }
+
+        /* ─── CARD CONTENT ─── */
+        .comp-tags {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .tag-pill {
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tag-active { background: rgba(0, 242, 255, 0.1); color: var(--comp-cyan); border: 1px solid rgba(0, 242, 255, 0.2); }
+        .tag-deadline { background: rgba(244, 63, 94, 0.1); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.2); }
+
+        .comp-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+
+        .comp-desc {
+            color: #94a3b8;
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 35px;
+            flex-grow: 1;
+        }
+
+        /* ─── PROGRESS UI ─── */
+        .comp-progress {
+            margin-bottom: 35px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            position: absolute;
+            top: 0; left: 0; height: 100%;
+            background: linear-gradient(90deg, var(--comp-cyan), var(--comp-green));
+            box-shadow: 0 0 15px var(--comp-cyan);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+        }
+
+        /* ─── ACTION BUTTON ─── */
+        .comp-btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--comp-cyan), var(--comp-green));
+            color: #020617;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 12px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .comp-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 242, 255, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .comp-btn i { font-size: 18px; }
+
+        .comp-btn-ghost {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--comp-border);
+            color: var(--comp-cyan);
+        }
+
+        /* ─── EMPTY STATE ─── */
+        .empty-zone {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 100px 40px;
+            border: 2px dashed rgba(0, 242, 255, 0.1);
+            border-radius: 40px;
+            background: rgba(255,255,255,0.01);
+        }
+
+        .empty-zone i { font-size: 5rem; color: var(--comp-cyan); opacity: 0.2; }
+
+    </style>
+}
+
+<div class="competition-universe">
+    <div class="comp-mesh"></div>
+
+    <section class="comp-hero">
+        <div class="comp-badge">
+            <i class="bi bi-shield-check"></i> Verified Arenas // 2026
+        </div>
+        <h1>Intellectual <span>Arenas</span></h1>
+        <p style="color: #94a3b8; max-width: 600px; margin: 0 auto; font-size: 1.1rem;">
+            Join the elite circle of environmental researchers and engineers in our high-stakes mission-driven competitions.
+        </p>
+    </section>
+
+    <div class="comp-container">
+        @if (!Model.Any())
+        {
+            <div class="empty-zone">
+                <i class="bi bi-broadcast"></i>
+                <h3 style="margin-top: 20px; color: #fff;">No Missions Detected</h3>
+                <p style="color: #64748b;">Stand by for upcoming mission deployments.</p>
+                <a asp-action="Winners" class="comp-btn" style="width: auto; margin: 30px auto 0; padding: 14px 40px;">
+                    <i class="bi bi-trophy"></i> View Winners Archive
+                </a>
+            </div>
+        }
+        else
+        {
+            @foreach (var comp in Model)
+            {
+                var totalDays = (comp.EndDate - comp.StartDate).TotalDays;
+                var elapsedDays = (DateTime.Now - comp.StartDate).TotalDays;
+                var progress = Math.Clamp((elapsedDays / totalDays) * 100, 0, 100);
+                var daysRemaining = (comp.EndDate - DateTime.Now).Days;
+
+                <div class="comp-card">
+                    <div class="card-shimmer"></div>
+                    
+                    <div class="comp-tags">
+                        <div class="tag-pill tag-active">
+                            <span class="pulse-dot" style="width:6px; height:6px;"></span>
+                            ACTIVE_MISSION
+                        </div>
+                        @if (daysRemaining <= 7 && daysRemaining > 0)
+                        {
+                            <div class="tag-pill tag-deadline">
+                                <i class="bi bi-hourglass-split"></i> 
+                                @daysRemaining DAYS LEFT
+                            </div>
+                        }
+                    </div>
+
+                    <h3>@comp.Title</h3>
+                    <p class="comp-desc">@comp.Description</p>
+
+                    <div class="comp-progress">
+                        <div class="progress-meta">
+                            <span>Mission Progression</span>
+                            <span>@progress.ToString("F0")%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: @progress%;"></div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 35px;">
+                        <div style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase;">Launched</div>
+                            <div style="font-weight: 700; color: #fff;">@comp.StartDate.ToString("MMM dd, yyyy")</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase;">Deadline</div>
+                            <div style="font-weight: 700; color: #fff;">@comp.EndDate.ToString("MMM dd, yyyy")</div>
+                        </div>
+                    </div>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        var targetController = User.IsInRole("Admin") ? "Admin" : (User.IsInRole("Student") ? "Student" : "Staff");
+                        <a asp-controller="@targetController" asp-action="Competitions" class="comp-btn">
+                            <i class="bi bi-rocket-takeoff"></i>
+                            @(User.IsInRole("Admin") ? "System Control" : "Launch Entry")
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="comp-btn comp-btn-ghost">
+                            <i class="bi bi-shield-lock"></i> Authorize to Join
+                        </a>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

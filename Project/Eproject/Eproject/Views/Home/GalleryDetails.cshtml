@@ -1,0 +1,270 @@
+@{
+    string imgName = ViewBag.ImageName ?? "forest";
+    string imageName = imgName.ToString();
+    ViewData["Title"] = "Analysis — " + imageName;
+
+    // Data mapping
+    string title = "Environmental Analysis";
+    string category = "Observation";
+    string desc = "General environmental data snapshot for system evaluation.";
+    string metrics = "Standard Baseline Active";
+    string ext = "jpg";
+
+    if (imageName == "forest") {
+        title = "Deep Woodland Analytics"; category = "Ecosystems";
+        desc = "High-resolution biomass density mapping and biodiversity indexing for the Northern Forest Sector.";
+        metrics = "98.2% Canopy Density | 4.2k Active Bio-nodes";
+    }
+    else if (imageName == "ocean") {
+        title = "Aquatic Health Monitoring"; category = "Hydrology";
+        desc = "Real-time salinity and plastic concentration monitoring across the Atlantic cleaning corridor.";
+        metrics = "0.04% Microplastic | pH 8.1 Stable";
+    }
+    else if (imageName == "mountain") {
+        title = "High Altitude Research"; category = "Topography";
+        desc = "Cryospheric stability analysis and glacier retreat monitoring using LiDAR imaging.";
+        metrics = "-12°C Surface Temp | 0.4mm Yearly Shift";
+    }
+    else if (imageName == "energy") {
+        title = "Sustainable Solar Grid"; category = "Energy";
+        desc = "Photovoltaic efficiency tracking for the Sahara Phase II energy collection field.";
+        metrics = "24.5 GW Output | 92% Transmission Efficiency";
+    }
+    else if (imageName == "climate" || imageName == "climate_satellite") {
+        title = "Atmospheric Drift Patterns"; category = "Climate";
+        desc = "Upper atmosphere thermal mapping and pressure system prediction for the South Pacific.";
+        metrics = "1013 hPa Pressure | 12km Humidity Matrix";
+        if (imageName == "climate_satellite") {
+            ext = "png";
+        }
+    }
+    else if (imageName == "valley") {
+        title = "Sustainable Farm Metrics"; category = "Agriculture";
+        desc = "Soil nutrient optimization and irrigation efficiency analysis for vertical agriculture projects.";
+        metrics = "Nitrogen Stable | 15% Water Reduction";
+    }
+}
+
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    .details-page {
+        padding: 6rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 4rem;
+        align-items: start;
+    }
+
+    /* ── LEFT: IMAGE DISPLAY ── */
+    .image-container {
+        position: sticky;
+        top: 100px;
+        border-radius: 32px;
+        overflow: hidden;
+        border: 1px solid rgba(0,229,255,0.2);
+        box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 40px rgba(0,229,255,0.05);
+        background: #000;
+    }
+    .image-container img {
+        width: 100%;
+        display: block;
+        transition: transform 1.2s cubic-bezier(.16,1,.3,1), filter 0.8s ease;
+        filter: grayscale(40%) brightness(0.8) contrast(1.1);
+        transform: scale(1.02);
+    }
+    .image-container:hover img {
+        transform: scale(1.1);
+        filter: grayscale(0%) brightness(1) contrast(1);
+    }
+
+    /* ── RIGHT: DATA CONTENT ── */
+    .content-area {
+        animation: fadeInUp 0.8s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #8892B0;
+        text-decoration: none;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+    }
+    .back-link:hover { color: #00E5FF; }
+
+    .category-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: #00FF9C;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .detail-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 3rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, #E6F1FF 0%, #8892B0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .detail-desc {
+        font-size: 1.2rem;
+        line-height: 1.8;
+        color: #8892B0;
+        margin-bottom: 3rem;
+        font-weight: 300;
+    }
+
+    /* ── DATA PANEL ── */
+    .data-panel {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(0,229,255,0.15);
+        border-radius: 24px;
+        padding: 2rem;
+        backdrop-filter: blur(20px);
+    }
+
+    .data-row {
+        margin-bottom: 2rem;
+    }
+    .data-row:last-child { margin-bottom: 0; }
+
+    .data-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #00E5FF;
+        margin-bottom: 0.5rem;
+        opacity: 0.8;
+    }
+    .data-value {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #E6F1FF;
+    }
+
+    .scan-line {
+        height: 2px;
+        background: linear-gradient(90deg, #00E5FF, transparent);
+        margin: 1.5rem 0;
+        opacity: 0.3;
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@media (max-width: 968px) {
+        .details-page { grid-template-columns: 1fr; gap: 3rem; }
+        .image-container { position: static; }
+        .detail-title { font-size: 2.2rem; }
+    }
+    /* ─── AMBIENT BACKGROUND ─── */
+    .details-wrapper {
+        position: relative;
+        min-height: 100vh;
+        overflow: hidden;
+        isolation: isolate;
+    }
+    .blur-accents {
+        position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    }
+    .blur-accents span {
+        position: absolute;
+        width: 600px; height: 600px;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.1;
+    }
+    .blur-1 { background: #00E5FF; top: -200px; left: -100px; }
+    .blur-2 { background: #00FF9C; bottom: -100px; right: -50px; }
+
+    .scanline {
+        position: absolute; inset: 0;
+        background: linear-gradient(to bottom, transparent 50%, rgba(0, 229, 255, 0.01) 50%);
+        background-size: 100% 4px;
+        pointer-events: none;
+        z-index: 2;
+    }
+</style>
+
+<div class="details-wrapper">
+    <div class="blur-accents">
+        <span class="blur-1"></span>
+        <span class="blur-2"></span>
+    </div>
+    <div class="scanline"></div>
+
+    <div class="details-page">
+    <div class="image-container">
+        <img src="/images/gallery/@(imageName).@ext" alt="@title">
+    </div>
+
+    <div class="content-area">
+        <a asp-action="Gallery" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Return to Home
+        </a>
+
+        <span class="category-tag">// Sector: @category</span>
+        <h1 class="detail-title">@title</h1>
+        
+        @if (imageName.Contains("climate")) {
+            <div class="detail-desc" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 3rem;">
+                <p>
+                    <strong>Global Atmospheric Drift Monitoring</strong>: This next-generation visualization leverages advanced satellite telemetry to analyze thermal systems, jet stream velocity, and atmospheric gas concentrations. The model maps multi-layered convective current patterns across the Southern Hemisphere, enabling precise meteorological projections and long-term carbon footprint mitigation modeling.
+                </p>
+                <p>
+                    <strong>High-Signal Scientific Telemetry</strong>: Leveraging multispectral satellite imagery, the system tracks real-time thermal stratification, humidity matrices, and aerosol optical depth. By capturing high-altitude infrared reflections, research teams can calibrate regional climate models with an unprecedented 99.4% observational accuracy rate.
+                </p>
+                <p>
+                    <strong>Sustainability Integration</strong>: The telemetry data feeds directly into the Global EcoSentinel grid, triggering automated alerts for localized heat dome formations and predicting changes in polar vortex corridors. This open-source telemetry provides national climate institutes with solid, real-time datasets to optimize carbon-neutral transition protocols.
+                </p>
+            </div>
+        } else {
+            <p class="detail-desc">
+                @desc
+            </p>
+        }
+
+        <div class="data-panel">
+            <div class="data-row">
+                <div class="data-label">Technical Metrics</div>
+                <div class="data-value">@metrics</div>
+            </div>
+            
+            <div class="scan-line"></div>
+
+            <div class="data-row">
+                <div class="data-label">Analysis Timestamp</div>
+                <div class="data-value">@DateTime.Now.ToString("MMMM dd, yyyy | HH:mm:ss") UTC</div>
+            </div>
+
+            <div class="data-row">
+                <div class="data-label">Status</div>
+                <div class="data-value" style="color: #00FF9C; display: flex; align-items: center; gap: 8px;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #00FF9C; box-shadow: 0 0 10px #00FF9C;"></span>
+                    Live Synchronization Active
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+

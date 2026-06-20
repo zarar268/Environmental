@@ -1,0 +1,728 @@
+@model IEnumerable<Eproject.Models.Question>
+
+@{
+    ViewData["Title"] = "Manage Questions";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Questions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #070F1D;
+            color: #E6F1FF;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-canvas {
+            position: fixed; inset: 0; z-index: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(0,229,255,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0,255,156,0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(10,25,60,0.8) 0%, #070F1D 100%);
+        }
+
+        .grid-lines {
+            position: fixed; inset: 0; z-index: 0;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridPulse 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @@keyframes gridPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .particle {
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+            background: rgba(0,229,255,0.15);
+            animation: floatParticle linear infinite;
+        }
+
+        @@keyframes floatParticle {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 0.5; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        .beam {
+            position: fixed; width: 1px; height: 40vh;
+            background: linear-gradient(transparent, rgba(0,229,255,0.3), transparent);
+            pointer-events: none; z-index: 0;
+            animation: beamFloat 12s ease-in-out infinite;
+        }
+
+        @@keyframes beamFloat {
+            0%, 100% { transform: translateX(0) scaleY(0.5); opacity: 0.3; }
+            50%       { transform: translateX(20px) scaleY(1); opacity: 0.8; }
+        }
+
+        .page-wrap {
+            position: relative; z-index: 1;
+            max-width: 900px; margin: 0 auto;
+            padding: 2.5rem 2rem 5rem;
+            animation: pageIn 0.6s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @@keyframes pageIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── HEADER ───────────────────────────────── */
+        .header {
+            display: flex; align-items: flex-start; justify-content: space-between;
+            margin-bottom: 2.5rem;
+            animation: pageIn 0.6s 0.05s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .header-left { flex: 1; }
+
+        .header-title {
+            font-size: 2.2rem; font-weight: 700; letter-spacing: -0.03em;
+            color: #E6F1FF;
+            text-shadow: 0 0 40px rgba(0,229,255,0.4), 0 0 80px rgba(0,229,255,0.15);
+            margin-bottom: 0.4rem;
+        }
+
+        .header-title span {
+            color: #00E5FF;
+            text-shadow: 0 0 20px rgba(0,229,255,0.8);
+        }
+
+        .survey-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem; color: #8892B0; letter-spacing: 0.05em;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .survey-badge {
+            display: inline-flex; align-items: center;
+            background: rgba(0,229,255,0.08);
+            border: 1px solid rgba(0,229,255,0.2);
+            color: #00E5FF; font-size: 0.75rem; font-weight: 500;
+            padding: 2px 10px; border-radius: 20px; letter-spacing: 0.03em;
+        }
+
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 20px; border-radius: 50px;
+            background: transparent;
+            border: 1px solid rgba(0,229,255,0.3);
+            color: rgba(0,229,255,0.85); font-size: 0.82rem; font-weight: 500;
+            font-family: 'Space Grotesk', sans-serif;
+            cursor: pointer; letter-spacing: 0.02em;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .btn-back:hover {
+            background: rgba(0,229,255,0.08);
+            border-color: rgba(0,229,255,0.6);
+            color: #00E5FF;
+            box-shadow: 0 0 20px rgba(0,229,255,0.15);
+        }
+
+        /* ── ALERTS ───────────────────────────────── */
+        .alert-success, .alert-error {
+            padding: 12px 18px; border-radius: 12px;
+            font-size: 0.85rem; margin-bottom: 1.2rem;
+            display: flex; align-items: center; gap: 10px;
+            backdrop-filter: blur(12px);
+            animation: pageIn 0.4s ease both;
+        }
+
+        .alert-success {
+            background: rgba(0,255,156,0.08);
+            border: 1px solid rgba(0,255,156,0.25);
+            color: #00FF9C;
+        }
+
+        .alert-error {
+            background: rgba(255,77,77,0.08);
+            border: 1px solid rgba(255,77,77,0.25);
+            color: #FF4D4D;
+        }
+
+        /* ── GLASS CARD ───────────────────────────── */
+        .glass-card {
+            background: rgba(15,23,42,0.75);
+            backdrop-filter: blur(20px) saturate(1.5);
+            border: 1px solid rgba(0,229,255,0.15);
+            border-radius: 22px;
+            padding: 2rem;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 60px rgba(0,229,255,0.04), inset 0 1px 0 rgba(0,229,255,0.08);
+            margin-bottom: 1.5rem;
+            animation: pageIn 0.6s 0.1s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute; top: -1px; left: 20px; right: 20px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,229,255,0.4), transparent);
+        }
+
+        .card-header-row {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 1.6rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid rgba(0,229,255,0.08);
+        }
+
+        .card-icon {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: rgba(0,229,255,0.1);
+            border: 1px solid rgba(0,229,255,0.2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: #00E5FF;
+        }
+
+        .card-title {
+            font-size: 1.05rem; font-weight: 600; color: #E6F1FF;
+            letter-spacing: -0.01em;
+        }
+
+        .card-subtitle {
+            font-size: 0.74rem; color: #8892B0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ── FORM ─────────────────────────────────── */
+        .form-row {
+            display: grid; grid-template-columns: 1fr 220px; gap: 16px;
+            margin-bottom: 1.1rem;
+        }
+
+        .field-group { display: flex; flex-direction: column; gap: 6px; }
+
+        .field-label {
+            font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em;
+            color: #8892B0; text-transform: uppercase;
+        }
+
+        .glass-input, .glass-select {
+            width: 100%; padding: 11px 14px;
+            background: rgba(7,15,29,0.8);
+            border: 1px solid rgba(0,229,255,0.15);
+            border-radius: 12px;
+            color: #E6F1FF; font-size: 0.88rem;
+            font-family: 'Space Grotesk', sans-serif;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+            -webkit-appearance: none; appearance: none;
+        }
+
+        .glass-input::placeholder { color: rgba(136,146,176,0.5); }
+
+        .glass-input:focus, .glass-select:focus {
+            border-color: rgba(0,229,255,0.5);
+            box-shadow: 0 0 0 3px rgba(0,229,255,0.08), 0 0 20px rgba(0,229,255,0.1);
+            background: rgba(0,229,255,0.03);
+        }
+
+        .glass-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300E5FF' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 38px; cursor: pointer;
+        }
+
+        .glass-select option { background: #0F1729; color: #E6F1FF; }
+
+        /* ── OPTIONS PANEL ────────────────────────── */
+        .options-panel {
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease, margin-bottom 0.3s ease;
+            opacity: 0;
+            margin-bottom: 0;
+        }
+
+        .options-panel.visible {
+            max-height: 420px;
+            opacity: 1;
+            margin-bottom: 1.1rem;
+        }
+
+        /* ── OPTION ROWS ──────────────────────────── */
+        #optionsList { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+
+        .option-row {
+            display: flex; align-items: center; gap: 10px;
+            animation: pageIn 0.3s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .opt-letter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem; font-weight: 600;
+            color: #00E5FF; background: rgba(0,229,255,0.08);
+            border: 1px solid rgba(0,229,255,0.2);
+            border-radius: 6px; width: 26px; height: 26px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-row .glass-input { flex: 1; padding: 9px 12px; }
+
+        .btn-remove-opt {
+            background: rgba(255,77,77,0.06);
+            border: 1px solid rgba(255,77,77,0.2);
+            color: rgba(255,77,77,0.7);
+            border-radius: 8px; width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 0.75rem; flex-shrink: 0;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-remove-opt:hover { background: rgba(255,77,77,0.15); color: #FF4D4D; }
+
+        .btn-add-opt {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 16px; border-radius: 50px;
+            background: rgba(0,229,255,0.07);
+            border: 1px solid rgba(0,229,255,0.25);
+            color: #00E5FF; font-size: 0.78rem; font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            cursor: pointer; margin-bottom: 6px;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .btn-add-opt:hover { background: rgba(0,229,255,0.13); box-shadow: 0 0 15px rgba(0,229,255,0.1); }
+
+        .options-inner {
+            padding: 16px;
+            background: rgba(0,229,255,0.03);
+            border: 1px solid rgba(0,229,255,0.12);
+            border-radius: 14px;
+        }
+
+        .options-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; color: rgba(136,146,176,0.7);
+            margin-top: 7px;
+        }
+
+        .options-hint span { color: rgba(0,229,255,0.6); }
+
+        /* ── SUBMIT BUTTON ────────────────────────── */
+        .btn-submit {
+            display: inline-flex; align-items: center; gap: 9px;
+            padding: 12px 30px; border-radius: 50px;
+            background: linear-gradient(135deg, #00FF9C, #00D97E);
+            border: none; color: #031a0e;
+            font-size: 0.9rem; font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: 0.02em; cursor: pointer;
+            position: relative; overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 30px rgba(0,255,156,0.25), 0 4px 20px rgba(0,0,0,0.3);
+            margin-top: 0.5rem;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.4s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 50px rgba(0,255,156,0.4), 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        .btn-submit:hover::before { transform: translateX(100%); }
+        .btn-submit:active { transform: scale(0.98); }
+
+        /* ── SECTION HEADER ───────────────────────── */
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem;
+            animation: pageIn 0.6s 0.2s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .section-title {
+            font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            color: #8892B0;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .section-title::before {
+            content: ''; display: block;
+            width: 24px; height: 1px;
+            background: rgba(0,229,255,0.4);
+        }
+
+        .q-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; color: #00E5FF;
+            background: rgba(0,229,255,0.08);
+            border: 1px solid rgba(0,229,255,0.2);
+            padding: 2px 10px; border-radius: 20px;
+        }
+
+        /* ── QUESTION ITEM ────────────────────────── */
+        .q-item {
+            background: rgba(15,23,42,0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0,229,255,0.1);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 10px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, background 0.25s ease;
+            animation: pageIn 0.5s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .q-item:hover {
+            border-color: rgba(0,229,255,0.25);
+            box-shadow: 0 0 30px rgba(0,229,255,0.06);
+            transform: translateY(-2px);
+            background: rgba(15,23,42,0.8);
+        }
+
+        .q-item-top {
+            display: flex; align-items: center;
+            justify-content: space-between; gap: 12px;
+        }
+
+        .q-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem; color: rgba(0,229,255,0.4);
+            min-width: 22px;
+        }
+
+        .q-text {
+            flex: 1; font-size: 0.92rem; font-weight: 500;
+            color: #C8D8F0; line-height: 1.4;
+        }
+
+        .type-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem; letter-spacing: 0.06em;
+            padding: 3px 10px; border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .badge-text {
+            background: rgba(136,146,176,0.1);
+            border: 1px solid rgba(136,146,176,0.2);
+            color: #8892B0;
+        }
+
+        .badge-mc {
+            background: rgba(0,229,255,0.08);
+            border: 1px solid rgba(0,229,255,0.2);
+            color: #00E5FF;
+        }
+
+        .q-options {
+            margin-top: 10px; padding-top: 10px;
+            border-top: 1px solid rgba(0,229,255,0.06);
+            display: flex; flex-wrap: wrap; gap: 6px;
+            padding-left: 22px;
+        }
+
+        .opt-pill {
+            font-size: 0.72rem;
+            padding: 3px 12px; border-radius: 20px;
+            background: rgba(0,229,255,0.04);
+            border: 1px solid rgba(0,229,255,0.12);
+            color: rgba(136,146,176,0.8);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ── EMPTY STATE ──────────────────────────── */
+        .empty-state {
+            text-align: center; padding: 3rem 2rem;
+            background: rgba(15,23,42,0.5);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0,229,255,0.08);
+            border-radius: 22px;
+            animation: pageIn 0.5s 0.3s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .empty-icon {
+            width: 72px; height: 72px; margin: 0 auto 1.2rem;
+            border-radius: 50%;
+            background: rgba(0,229,255,0.06);
+            border: 1px solid rgba(0,229,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; color: rgba(0,229,255,0.4);
+            animation: emptyPulse 3s ease-in-out infinite;
+        }
+
+        @@keyframes emptyPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(0,229,255,0.05); }
+            50%       { box-shadow: 0 0 40px rgba(0,229,255,0.15), 0 0 80px rgba(0,229,255,0.05); }
+        }
+
+        .empty-text {
+            color: #8892B0; font-size: 0.88rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .empty-sub {
+            margin-top: 6px; font-size: 0.75rem;
+            color: rgba(136,146,176,0.5);
+        }
+
+        /* ── RESPONSIVE ───────────────────────────── */
+        @@media (max-width: 640px) {
+            .form-row { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 1rem; }
+            .header-title { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid-lines"></div>
+
+<div class="page-wrap">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <h1 class="header-title">Manage <span>Questions</span></h1>
+            <div class="survey-label">
+                Survey context:
+                <span class="survey-badge">@ViewBag.SurveyTitle</span>
+            </div>
+        </div>
+        <a asp-action="Surveys" asp-controller="Admin" class="btn-back">
+            ← Back to Surveys
+        </a>
+    </div>
+
+    <!-- ALERTS -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-success">
+            <span>✓</span> @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert-error">
+            <span>✕</span> @TempData["Error"]
+        </div>
+    }
+
+    <!-- ADD QUESTION BUILDER CARD -->
+    <div class="glass-card">
+        <div class="card-header-row">
+            <div class="card-icon">⊕</div>
+            <div>
+                <div class="card-title">Add New Question</div>
+            </div>
+        </div>
+
+        <form asp-action="AddQuestion" method="post">
+            <input type="hidden" name="SurveyId" value="@ViewBag.SurveyId" />
+
+            <div class="form-row">
+                <div class="field-group">
+                    <label class="field-label">Question Text</label>
+                    <input type="text" name="Text" class="glass-input"
+                           placeholder="Enter your survey question..." required />
+                </div>
+                <div class="field-group">
+                    <label class="field-label">Type</label>
+                    <select name="Type" class="glass-select" id="qTypeSelect">
+                        <option value="Text">Text Answer</option>
+                        <option value="MultipleChoice">Multiple Choice (MCQ)</option>
+                        <option value="Both">Both (MCQ + Text Answer)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="options-panel" id="optionsPanel">
+                <div class="options-inner">
+                    <div class="field-group">
+                        <label class="field-label">MCQ Options</label>
+                        <div id="optionsList">
+                            <div class="option-row" id="opt-row-1">
+                                <span class="opt-letter">A</span>
+                                <input type="text" class="glass-input option-input" placeholder="Option A" />
+                                <button type="button" class="btn-remove-opt" onclick="removeOption(this)" title="Remove">✕</button>
+                            </div>
+                            <div class="option-row" id="opt-row-2">
+                                <span class="opt-letter">B</span>
+                                <input type="text" class="glass-input option-input" placeholder="Option B" />
+                                <button type="button" class="btn-remove-opt" onclick="removeOption(this)" title="Remove">✕</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add-opt" id="btnAddOption" onclick="addOption()">＋ Add Option</button>
+                        <input type="hidden" name="OptionsString" id="optionsStringHidden" />
+                        <div class="options-hint"><span>⟶</span> Add at least 2 options for MCQ</div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">＋ Add Question</button>
+        </form>
+    </div>
+
+    <!-- EXISTING QUESTIONS -->
+    <div class="section-header">
+        <div class="section-title">Existing Questions</div>
+        <span class="q-count">@Model.Count() question@(Model.Count() == 1 ? "" : "s")</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">?</div>
+            <div class="empty-text">No questions added yet.</div>
+            <div class="empty-sub">Use the builder above to construct your survey</div>
+        </div>
+    }
+    else
+    {
+        int idx = 1;
+        @foreach (var q in Model)
+        {
+            <div class="q-item" style="animation-delay: @((idx - 1) * 0.05)s">
+                <div class="q-item-top">
+                    <span class="q-num">@idx.ToString("D2")</span>
+                    <span class="q-text">@q.Text</span>
+                    @if (q.Type == "Both")
+                    {
+                        <span class="type-badge badge-mc">MCQ + TEXT</span>
+                    }
+                    else
+                    {
+                        <span class="type-badge @(q.Type == "MultipleChoice" ? "badge-mc" : "badge-text")">
+                            @(q.Type == "MultipleChoice" ? "MULTIPLE CHOICE" : "TEXT")
+                        </span>
+                    }
+                </div>
+                @if ((q.Type == "MultipleChoice" || q.Type == "Both") && q.Options.Any())
+                {
+                    <div class="q-options">
+                        @foreach (var opt in q.Options)
+                        {
+                            <span class="opt-pill">@opt.Text</span>
+                        }
+                    </div>
+                }
+                @if (q.Type == "Both")
+                {
+                    <div class="q-options"><span class="opt-pill" style="border-color:rgba(0,255,156,0.3);color:#00FF9C;">+ Text Answer</span></div>
+                }
+            </div>
+            idx++;
+        }
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        // Animate background particles
+        const particleDefs = [
+            { size: 3, left: 10, dur: 18, delay: 0 },
+            { size: 2, left: 25, dur: 22, delay: 4 },
+            { size: 4, left: 45, dur: 16, delay: 8 },
+            { size: 2, left: 65, dur: 24, delay: 2 },
+            { size: 3, left: 80, dur: 20, delay: 12 },
+            { size: 2, left: 90, dur: 18, delay: 6 }
+        ];
+
+        particleDefs.forEach(p => {
+            const el = document.createElement('div');
+            el.className = 'particle';
+            el.style.cssText = `width:${p.size}px;height:${p.size}px;left:${p.left}%;animation-duration:${p.dur}s;animation-delay:${p.delay}s;bottom:-10px`;
+            document.body.appendChild(el);
+        });
+
+        // Light beams
+        [{ left: '15%', delay: 0 }, { left: '60%', delay: 5 }, { left: '85%', delay: 9 }].forEach(b => {
+            const el = document.createElement('div');
+            el.className = 'beam';
+            el.style.cssText = `left:${b.left};top:20%;animation-delay:${b.delay}s`;
+            document.body.appendChild(el);
+        });
+
+        // Toggle multiple choice options panel
+        const qTypeSelect = document.getElementById('qTypeSelect');
+        const optionsPanel = document.getElementById('optionsPanel');
+        const theForm = optionsPanel.closest('form');
+
+        qTypeSelect.addEventListener('change', function () {
+            if (this.value === 'MultipleChoice' || this.value === 'Both') {
+                optionsPanel.classList.add('visible');
+            } else {
+                optionsPanel.classList.remove('visible');
+            }
+        });
+
+        // Option letters A-Z
+        const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        let optCount = 2;
+
+        function refreshLetters() {
+            document.querySelectorAll('#optionsList .option-row').forEach((row, i) => {
+                row.querySelector('.opt-letter').textContent = LETTERS[i];
+                row.querySelector('.option-input').placeholder = 'Option ' + LETTERS[i];
+            });
+        }
+
+        function addOption() {
+            if (optCount >= 26) return;
+            optCount++;
+            const letter = LETTERS[document.querySelectorAll('#optionsList .option-row').length];
+            const row = document.createElement('div');
+            row.className = 'option-row';
+            row.innerHTML = `
+                <span class="opt-letter">${letter}</span>
+                <input type="text" class="glass-input option-input" placeholder="Option ${letter}" />
+                <button type="button" class="btn-remove-opt" onclick="removeOption(this)" title="Remove">✕</button>`;
+            document.getElementById('optionsList').appendChild(row);
+            row.querySelector('input').focus();
+        }
+
+        function removeOption(btn) {
+            const rows = document.querySelectorAll('#optionsList .option-row');
+            if (rows.length <= 2) return; // keep minimum 2
+            btn.closest('.option-row').remove();
+            optCount--;
+            refreshLetters();
+        }
+
+        // Build OptionsString on submit
+        theForm.addEventListener('submit', function (e) {
+            if (qTypeSelect.value === 'MultipleChoice' || qTypeSelect.value === 'Both') {
+                const vals = [...document.querySelectorAll('#optionsList .option-input')]
+                    .map(i => i.value.trim()).filter(v => v !== '');
+                if (vals.length < 2) {
+                    e.preventDefault();
+                    alert('Please add at least 2 options for a Multiple Choice question.');
+                    return;
+                }
+                document.getElementById('optionsStringHidden').value = vals.join(',');
+            }
+        });
+    </script>
+}
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+@model IEnumerable<Eproject.Models.FAQ>
+
+@{
+    ViewData["Title"] = "Frequently Asked Questions";
+}
+
+<style>
+    :root {
+        --cyan:   #00E5FF;
+        --green:  #00FF9C;
+        --text-p: #E6F1FF;
+        --text-s: #8892B0;
+        --glass:  rgba(255,255,255,0.032);
+        --border: rgba(0,229,255,0.10);
+    }
+
+    .fq-scope { font-family: 'DM Mono', monospace; }
+
+    /* ─── Hero ─── */
+    .fq-hero {
+        text-align: center;
+        padding: 60px 20px 52px;
+        animation: fq-up 0.7s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .fq-hero__eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        opacity: 0.75;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    .fq-hero__eyebrow::before,
+    .fq-hero__eyebrow::after {
+        content: '';
+        display: inline-block;
+        width: 32px; height: 1px;
+        background: var(--cyan);
+        opacity: 0.4;
+    }
+    .fq-hero__title {
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(34px, 6vw, 58px);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.05;
+        margin-bottom: 18px;
+        background: linear-gradient(135deg, #E6F1FF 0%, var(--cyan) 55%, var(--green) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 0 24px rgba(0,229,255,0.18));
+    }
+    .fq-hero__sub {
+        font-size: 13px;
+        color: var(--text-s);
+        max-width: 480px;
+        margin: 0 auto;
+        line-height: 1.8;
+        font-weight: 300;
+        letter-spacing: 0.02em;
+    }
+    .fq-hero__rule {
+        margin: 44px auto 0;
+        width: 80px; height: 1px;
+        background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+        box-shadow: 0 0 12px rgba(0,229,255,0.5);
+    }
+
+    /* ─── Glass wrap ─── */
+    .fq-wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        animation: fq-up 0.75s cubic-bezier(0.22,1,0.36,1) 0.12s both;
+    }
+    .fq-glass {
+        background: var(--glass);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        backdrop-filter: blur(20px) saturate(1.3);
+        -webkit-backdrop-filter: blur(20px) saturate(1.3);
+        box-shadow: 0 8px 60px rgba(0,229,255,0.05), 0 2px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+        overflow: hidden;
+        position: relative;
+    }
+    .fq-glass::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 200px; height: 200px;
+        background: radial-gradient(circle at 0% 0%, rgba(0,229,255,0.05), transparent 60%);
+        pointer-events: none;
+    }
+
+    /* ─── Items ─── */
+    .fq-item {
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        transition: background 0.22s ease;
+        animation: fq-row 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .fq-item:last-child { border-bottom: none; }
+    .fq-item--open { background: rgba(0,229,255,0.03); }
+    .fq-item:nth-child(1)  { animation-delay: 0.05s; }
+    .fq-item:nth-child(2)  { animation-delay: 0.10s; }
+    .fq-item:nth-child(3)  { animation-delay: 0.15s; }
+    .fq-item:nth-child(4)  { animation-delay: 0.20s; }
+    .fq-item:nth-child(5)  { animation-delay: 0.25s; }
+    .fq-item:nth-child(6)  { animation-delay: 0.30s; }
+    .fq-item:nth-child(n+7){ animation-delay: 0.35s; }
+    @@keyframes fq-row {
+        from { opacity:0; transform: translateY(10px); }
+        to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* ─── Button ─── */
+    .fq-btn {
+        width: 100%; background: none; border: none; cursor: pointer;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 16px; padding: 22px 28px; text-align: left;
+        position: relative; transition: background 0.22s ease;
+    }
+    .fq-btn:hover { background: rgba(0,229,255,0.04); }
+    .fq-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+    .fq-btn::before {
+        content: ''; position: absolute;
+        left: 0; top: 20%; bottom: 20%; width: 2px;
+        background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+        border-radius: 2px; transform: scaleY(0); transform-origin: center;
+        transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    }
+    .fq-item--open .fq-btn::before { transform: scaleY(1); }
+
+    .fq-btn__text {
+        font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600;
+        color: var(--text-p); line-height: 1.4; letter-spacing: -0.01em;
+        flex: 1; transition: color 0.22s ease;
+    }
+    .fq-item--open .fq-btn__text { color: var(--cyan); }
+
+    .fq-btn__icon {
+        width: 28px; height: 28px; border-radius: 8px;
+        background: rgba(0,229,255,0.07); border: 1px solid rgba(0,229,255,0.15);
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0; font-size: 16px; line-height: 1; color: var(--text-s);
+        transition: all 0.28s cubic-bezier(0.22,1,0.36,1); user-select: none;
+    }
+    .fq-item--open .fq-btn__icon {
+        background: rgba(0,229,255,0.14); border-color: rgba(0,229,255,0.4);
+        color: var(--cyan); box-shadow: 0 0 14px rgba(0,229,255,0.2);
+        transform: rotate(45deg);
+    }
+
+    /* ─── Panel ─── */
+    .fq-panel {
+        max-height: 0; overflow: hidden; opacity: 0;
+        transition: max-height 0.42s cubic-bezier(0.22,1,0.36,1), opacity 0.30s ease;
+    }
+    .fq-item--open .fq-panel { max-height: 600px; opacity: 1; }
+    .fq-panel__inner { padding: 0 28px 24px; border-top: 1px solid rgba(255,255,255,0.04); }
+    .fq-panel__body {
+        background: rgba(0,0,0,0.12); border-radius: 10px; padding: 18px 20px;
+        font-size: 13px; color: var(--text-s); line-height: 1.85; font-weight: 300;
+        letter-spacing: 0.02em; border-left: 2px solid rgba(0,229,255,0.2); margin-top: 16px;
+    }
+
+    /* ─── Support ─── */
+    .fq-support {
+        text-align: center; padding: 44px 20px 20px;
+        animation: fq-up 0.7s cubic-bezier(0.22,1,0.36,1) 0.3s both;
+    }
+    .fq-support__text { font-size: 12px; color: var(--text-s); letter-spacing: 0.04em; margin-bottom: 14px; }
+    .fq-support__link {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+        letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan);
+        text-decoration: none; padding: 8px 20px;
+        border: 1px solid rgba(0,229,255,0.25); border-radius: 8px;
+        background: rgba(0,229,255,0.06); transition: all 0.22s ease;
+    }
+    .fq-support__link:hover {
+        background: rgba(0,229,255,0.13); border-color: rgba(0,229,255,0.5);
+        box-shadow: 0 0 20px rgba(0,229,255,0.2); transform: scale(1.03); color: var(--cyan);
+    }
+
+    /* ─── Empty ─── */
+    .fq-empty { text-align: center; padding: 52px 20px; color: var(--text-s); font-size: 12px; letter-spacing: 0.05em; }
+    .fq-empty__icon { font-size: 32px; opacity: 0.25; margin-bottom: 10px; }
+
+    @@keyframes fq-up {
+        from { opacity:0; transform: translateY(22px); }
+        to   { opacity:1; transform: translateY(0); }
+    }
+</style>
+
+<div class="fq-scope">
+
+    <div class="fq-hero">
+        <div class="fq-hero__eyebrow">Knowledge Base</div>
+        <h1 class="fq-hero__title">Frequently Asked<br>Questions</h1>
+        <p class="fq-hero__sub">Find answers about registration, survey participation, and technical support for the Environmental Survey Portal.</p>
+        <div class="fq-hero__rule"></div>
+    </div>
+
+    <div class="fq-wrap">
+        <div class="fq-glass">
+            @if (!Model.Any())
+            {
+                <div class="fq-empty">
+                    <div class="fq-empty__icon">◎</div>
+                    No FAQ entries available yet.
+                </div>
+            }
+            else
+            {
+                 int i = 0; 
+
+                @foreach (var faq in Model)
+                {
+                    var openClass = i == 0 ? "fq-item--open" : "";
+                    <div class="fq-item @openClass" data-fq-item>
+                        <button class="fq-btn" type="button" data-fq-trigger
+                                aria-expanded="@(i == 0 ? "true" : "false")">
+                            <span class="fq-btn__text">@faq.Question</span>
+                            <span class="fq-btn__icon" aria-hidden="true">+</span>
+                        </button>
+                        <div class="fq-panel" role="region">
+                            <div class="fq-panel__inner">
+                                <div class="fq-panel__body">@faq.Answer</div>
+                            </div>
+                        </div>
+                    </div>
+                    i++;
+                }
+            }
+        </div>
+    </div>
+
+    <div class="fq-support">
+        <p class="fq-support__text">Still have questions?</p>
+        <a class="fq-support__link" asp-controller="Home" asp-action="Support">
+            <i class="bi bi-headset"></i>
+            Open a Support Ticket
+        </a>
+    </div>
+
+</div>
+
+@section Scripts {
+<script>
+    document.querySelectorAll('[data-fq-trigger]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item   = btn.closest('[data-fq-item]');
+            const isOpen = item.classList.contains('fq-item--open');
+            document.querySelectorAll('[data-fq-item]').forEach(el => {
+                el.classList.remove('fq-item--open');
+                el.querySelector('[data-fq-trigger]').setAttribute('aria-expanded', 'false');
+            });
+            if (!isOpen) {
+                item.classList.add('fq-item--open');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+</script>
+}

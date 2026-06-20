@@ -1,0 +1,550 @@
+@model Eproject.Models.EffectiveParticipation
+
+@{
+    ViewData["Title"] = "Log Seminar";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+    .ls-root {
+        font-family: 'DM Sans', sans-serif;
+        min-height: 100vh;
+        background: #030D1A;
+        color: #E6F1FF;
+        position: relative;
+        overflow-x: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.5rem 5rem;
+    }
+
+    /* ── BACKGROUND ── */
+    .ls-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+    }
+    .ls-bg-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(0,229,255,0.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,229,255,0.02) 1px, transparent 1px);
+        background-size: 72px 72px;
+    }
+    .ls-blob {
+        position: absolute;
+        border-radius: 50%;
+    }
+    .ls-blob-1 {
+        width: 800px; height: 800px;
+        top: -250px; left: -220px;
+        background: radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 65%);
+        animation: lsBlob1 22s ease-in-out infinite alternate;
+    }
+    .ls-blob-2 {
+        width: 650px; height: 650px;
+        bottom: -200px; right: -160px;
+        background: radial-gradient(circle, rgba(0,255,156,0.06) 0%, transparent 65%);
+        animation: lsBlob2 26s ease-in-out infinite alternate;
+    }
+    .ls-blob-3 {
+        width: 440px; height: 440px;
+        top: 35%; left: 58%;
+        background: radial-gradient(circle, rgba(0,100,220,0.04) 0%, transparent 70%);
+        animation: lsBlob3 20s ease-in-out infinite alternate;
+    }
+    @@keyframes lsBlob1 { from { transform: translate(0,0) scale(1); }    to { transform: translate(65px,50px) scale(1.12); } }
+    @@keyframes lsBlob2 { from { transform: translate(0,0) scale(1); }    to { transform: translate(-55px,65px) scale(1.1); } }
+    @@keyframes lsBlob3 { from { transform: translate(0,0); }             to { transform: translate(-42px,32px) scale(1.16); } }
+
+    .ls-particle {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0;
+        animation: lsParticle linear infinite;
+    }
+    @@keyframes lsParticle {
+        0%   { opacity: 0;    transform: translateY(0) scale(0.5); }
+        20%  { opacity: 0.5; }
+        80%  { opacity: 0.18; }
+        100% { opacity: 0;    transform: translateY(-110px) scale(1); }
+    }
+
+    /* ── CARD ── */
+    .ls-inner {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 640px;
+    }
+
+    .ls-card {
+        background: rgba(255,255,255,0.025);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid rgba(0,229,255,0.13);
+        border-radius: 26px;
+        padding: 3rem 2.75rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow:
+            0 0 55px rgba(0,229,255,0.055),
+            0 24px 80px rgba(0,0,0,0.44),
+            inset 0 1px 0 rgba(255,255,255,0.055);
+        animation: lsCardIn 0.85s cubic-bezier(.16,1,.3,1) both;
+        transition: border-color 0.5s, box-shadow 0.5s;
+    }
+    .ls-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 8%; right: 8%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(0,229,255,0.5), rgba(0,255,156,0.28), transparent);
+    }
+    @@keyframes lsCardIn {
+        from { opacity: 0; transform: translateY(38px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HEADER ── */
+    .ls-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .ls-icon-ring {
+        width: 74px; height: 74px;
+        border-radius: 22px;
+        background: rgba(0,229,255,0.08);
+        border: 1px solid rgba(0,229,255,0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #00E5FF;
+        margin-bottom: 1.3rem;
+        animation: lsIconPulse 3.5s ease-in-out infinite;
+    }
+    @@keyframes lsIconPulse {
+        0%,100% { box-shadow: 0 0 0 0 rgba(0,229,255,0.22), 0 0 16px rgba(0,229,255,0.12); }
+        50%      { box-shadow: 0 0 0 11px rgba(0,229,255,0), 0 0 30px rgba(0,229,255,0.22); }
+    }
+
+    .ls-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 1.75rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, #E6F1FF 40%, #00E5FF 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 0 18px rgba(0,229,255,0.2));
+    }
+
+    .ls-subtitle {
+        font-size: 14px;
+        font-weight: 300;
+        color: #8892B0;
+        line-height: 1.65;
+    }
+
+    /* ── DIVIDER ── */
+    .ls-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.065), rgba(0,229,255,0.1), rgba(255,255,255,0.065), transparent);
+        margin-bottom: 2rem;
+    }
+
+    /* ── VALIDATION ── */
+    .ls-validation {
+        background: rgba(255,77,77,0.07);
+        border: 1px solid rgba(255,77,77,0.22);
+        border-radius: 13px;
+        padding: 0.9rem 1.1rem;
+        margin-bottom: 1.6rem;
+        color: #FF7A7A;
+        font-size: 13.5px;
+        line-height: 1.6;
+        animation: lsValidIn 0.35s cubic-bezier(.16,1,.3,1) both;
+        display: none;
+    }
+    .ls-validation:not(:empty) { display: block; }
+    @@keyframes lsValidIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    .ls-validation ul { margin: 0; padding-left: 1.2rem; }
+    .ls-validation li { margin-bottom: 2px; }
+
+    /* ── FORM GROUPS ── */
+    .ls-group { margin-bottom: 1.45rem; }
+
+    .ls-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8892B0;
+        margin-bottom: 0.45rem;
+    }
+
+    /* ── INPUTS ── */
+    .ls-input,
+    .ls-textarea,
+    .ls-select {
+        width: 100%;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        color: #E6F1FF;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 300;
+        padding: 0.82rem 1.05rem;
+        outline: none;
+        transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        appearance: none;
+        -webkit-appearance: none;
+    }
+    .ls-input::placeholder,
+    .ls-textarea::placeholder {
+        color: rgba(136,146,176,0.48);
+        font-weight: 300;
+    }
+    .ls-input:focus,
+    .ls-textarea:focus,
+    .ls-select:focus {
+        border-color: rgba(0,229,255,0.45);
+        box-shadow: 0 0 0 3px rgba(0,229,255,0.07), 0 0 20px rgba(0,229,255,0.07);
+        background: rgba(0,229,255,0.03);
+    }
+    .ls-input.input-validation-error,
+    .ls-textarea.input-validation-error {
+        border-color: rgba(255,77,77,0.38);
+        box-shadow: 0 0 0 3px rgba(255,77,77,0.06);
+    }
+
+    .ls-textarea {
+        resize: vertical;
+        min-height: 110px;
+        line-height: 1.65;
+        background: rgba(255,255,255,0.022);
+    }
+
+    /* Number input — hide browser spinners, use custom */
+    .ls-input[type="number"]::-webkit-inner-spin-button,
+    .ls-input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .ls-input[type="number"] { -moz-appearance: textfield; }
+
+    /* Date input */
+    .ls-input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.7) sepia(1) saturate(3) hue-rotate(165deg);
+        cursor: pointer;
+        opacity: 0.6;
+        transition: opacity 0.2s;
+    }
+    .ls-input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+    /* ── GRID ROW ── */
+    .ls-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.1rem;
+    }
+
+    /* ── INPUT ICON WRAPPER ── */
+    .ls-input-wrap {
+        position: relative;
+    }
+    .ls-input-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: rgba(136,146,176,0.45);
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        transition: color 0.3s;
+    }
+    .ls-input-wrap:focus-within .ls-input-icon { color: #00E5FF; }
+    .ls-input-wrap .ls-input,
+    .ls-input-wrap .ls-textarea {
+        padding-left: 2.4rem;
+    }
+
+    /* ── FIELD ERROR ── */
+    .ls-field-error {
+        display: block;
+        font-size: 12px;
+        color: #FF7A7A;
+        margin-top: 5px;
+        padding-left: 2px;
+    }
+
+    /* ── ACTIONS ── */
+    .ls-actions {
+        display: flex;
+        gap: 0.85rem;
+        margin-top: 2.1rem;
+    }
+
+    .ls-btn-primary {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 24px;
+        border: none;
+        border-radius: 12px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 500;
+        color: #030D1A;
+        background: linear-gradient(135deg, #00E5FF 0%, #00C8E0 100%);
+        box-shadow: 0 0 24px rgba(0,229,255,0.35), 0 4px 16px rgba(0,0,0,0.25);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(.16,1,.3,1);
+        position: relative;
+        overflow: hidden;
+    }
+    .ls-btn-primary::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .ls-btn-primary:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 0 44px rgba(0,229,255,0.55), 0 8px 28px rgba(0,0,0,0.35);
+    }
+    .ls-btn-primary:hover::before { opacity: 1; }
+    .ls-btn-primary:active { transform: scale(0.98); }
+    .ls-btn-primary svg { transition: transform 0.3s cubic-bezier(.16,1,.3,1); }
+    .ls-btn-primary:hover svg { transform: translateY(-2px) scale(1.1); }
+
+    .ls-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 12px 22px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.1);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        color: #8892B0;
+        background: rgba(255,255,255,0.03);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(.16,1,.3,1);
+        backdrop-filter: blur(8px);
+    }
+    .ls-btn-ghost:hover {
+        border-color: rgba(0,229,255,0.3);
+        color: #E6F1FF;
+        background: rgba(0,229,255,0.06);
+        transform: translateY(-2px);
+        box-shadow: 0 0 18px rgba(0,229,255,0.1);
+        text-decoration: none;
+    }
+    .ls-btn-ghost:active { transform: scale(0.98); }
+
+    /* ── STATUS TAG ── */
+    .ls-status-tag {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 1.75rem;
+        font-size: 12px;
+        color: rgba(136,146,176,0.4);
+        letter-spacing: 0.05em;
+    }
+    .ls-status-dot {
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: rgba(0,255,156,0.55);
+        box-shadow: 0 0 6px rgba(0,255,156,0.4);
+    }
+
+    @@media (max-width: 600px) {
+        .ls-card  { padding: 2rem 1.5rem; }
+        .ls-row   { grid-template-columns: 1fr; }
+        .ls-actions { flex-direction: column; }
+    }
+</style>
+
+<div class="ls-root">
+
+    <!-- Background -->
+    <div class="ls-bg">
+        <div class="ls-bg-grid"></div>
+        <div class="ls-blob ls-blob-1"></div>
+        <div class="ls-blob ls-blob-2"></div>
+        <div class="ls-blob ls-blob-3"></div>
+    </div>
+
+    <div class="ls-inner">
+        <div class="ls-card">
+
+            <!-- Header -->
+            <div class="ls-header">
+                <div class="ls-icon-ring">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/>
+                        <line x1="12" y1="17" x2="12" y2="21"/>
+                        <line x1="7" y1="8" x2="17" y2="8"/>
+                        <line x1="7" y1="12" x2="13" y2="12"/>
+                    </svg>
+                </div>
+                <h1 class="ls-title">Log Effective Participation</h1>
+                <p class="ls-subtitle">Record seminar participation and attendance details.</p>
+            </div>
+
+            <div class="ls-divider"></div>
+
+            <!-- Form -->
+            <form asp-action="Create" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="ls-validation"></div>
+
+                <!-- Seminar Details -->
+                <div class="ls-group">
+                    <label asp-for="SeminarDetails" class="ls-label">Seminar Details</label>
+                    <div class="ls-input-wrap">
+                        <span class="ls-input-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                                <polyline points="10 9 9 9 8 9"/>
+                            </svg>
+                        </span>
+                        <textarea asp-for="SeminarDetails" class="ls-textarea" rows="3" placeholder="Describe the seminar or event…" style="padding-left:2.4rem;"></textarea>
+                    </div>
+                    <span asp-validation-for="SeminarDetails" class="ls-field-error"></span>
+                </div>
+
+                <!-- Location -->
+                <div class="ls-group">
+                    <label asp-for="Location" class="ls-label">Location</label>
+                    <div class="ls-input-wrap">
+                        <span class="ls-input-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                        </span>
+                        <input asp-for="Location" class="ls-input" placeholder="e.g. Auditorium A" />
+                    </div>
+                    <span asp-validation-for="Location" class="ls-field-error"></span>
+                </div>
+
+                <!-- Participants Count + Date -->
+                <div class="ls-row">
+                    <div class="ls-group" style="margin-bottom:0;">
+                        <label asp-for="ParticipantsCount" class="ls-label">Participants</label>
+                        <div class="ls-input-wrap">
+                            <span class="ls-input-icon">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 00-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 010 7.75"/>
+                                </svg>
+                            </span>
+                            <input asp-for="ParticipantsCount" class="ls-input" type="number" min="1" placeholder="0" />
+                        </div>
+                        <span asp-validation-for="ParticipantsCount" class="ls-field-error"></span>
+                    </div>
+
+                    <div class="ls-group" style="margin-bottom:0;">
+                        <label asp-for="Date" class="ls-label">Date</label>
+                        <div class="ls-input-wrap">
+                            <span class="ls-input-icon">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                    <line x1="16" y1="2" x2="16" y2="6"/>
+                                    <line x1="8"  y1="2" x2="8"  y2="6"/>
+                                    <line x1="3"  y1="10" x2="21" y2="10"/>
+                                </svg>
+                            </span>
+                            <input asp-for="Date" class="ls-input" type="date" />
+                        </div>
+                        <span asp-validation-for="Date" class="ls-field-error"></span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="ls-actions">
+                    <button type="submit" class="ls-btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v14a2 2 0 01-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Save Participation
+                    </button>
+                    <a asp-action="Index" class="ls-btn-ghost">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6"  y1="6" x2="18" y2="18"/>
+                        </svg>
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+            <!-- Footer status -->
+            <div class="ls-status-tag">
+                <span class="ls-status-dot"></span>
+                Institutional Environmental Survey · Participation Records
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    /* Particles */
+    var bg = document.querySelector('.ls-bg');
+    var cols = ['rgba(0,229,255,0.55)', 'rgba(0,255,156,0.45)', 'rgba(0,160,255,0.38)'];
+    for (var i = 0; i < 16; i++) {
+        var p = document.createElement('div');
+        p.className = 'ls-particle';
+        var s = Math.random() * 2.5 + 1.2;
+        p.style.cssText =
+            'width:'+s+'px;height:'+s+'px;' +
+            'left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;' +
+            'background:'+cols[Math.floor(Math.random()*cols.length)]+';' +
+            'animation-duration:'+(Math.random()*11+8)+'s;' +
+            'animation-delay:'+(Math.random()*14)+'s;';
+        bg.appendChild(p);
+    }
+
+    /* Show validation summary if populated */
+    var vs = document.querySelector('.ls-validation');
+    if (vs && vs.textContent.trim()) vs.style.display = 'block';
+})();
+</script>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

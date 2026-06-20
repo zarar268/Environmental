@@ -1,0 +1,1109 @@
+@model IEnumerable<Eproject.Models.Competition>
+
+@{
+    ViewData["Title"] = "Manage Competitions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+    :root {
+        --navy:        #0A192F;
+        --navy-light:  #112240;
+        --navy-mid:    #0d2040;
+        --cyan:        #00E5FF;
+        --cyan-dim:    rgba(0,229,255,0.15);
+        --cyan-glow:   rgba(0,229,255,0.35);
+        --green:       #00FF9C;
+        --green-dim:   rgba(0,255,156,0.15);
+        --red:         #FF4D4D;
+        --red-dim:     rgba(255,77,77,0.15);
+        --red-glow:    rgba(255,77,77,0.35);
+        --text:        #E6F1FF;
+        --muted:       #8892B0;
+        --border:      rgba(0,229,255,0.12);
+        --glass-bg:    rgba(255,255,255,0.03);
+        --glass-bg-2:  rgba(255,255,255,0.055);
+        --sidebar-w:   260px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: #020c1b;
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* ── BLOBS ── */
+    .blob-wrap {
+        position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: .18;
+        animation: drift 18s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 500px; height: 500px; background: #0066cc; top: -160px; left: -100px; animation-delay: 0s; }
+    .blob-2 { width: 400px; height: 400px; background: #00E5FF; bottom: -120px; right: -80px; animation-delay: -6s; }
+    .blob-3 { width: 300px; height: 300px; background: #00FF9C; top: 40%; left: 35%; animation-delay: -11s; opacity: .08; }
+
+    @@keyframes drift {
+        0%   { transform: translate(0,0) scale(1); }
+        100% { transform: translate(40px, 30px) scale(1.08); }
+    }
+
+    /* ── LAYOUT ── */
+    .admin-shell {
+        display: flex;
+        min-height: 100vh;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+        width: var(--sidebar-w);
+        flex-shrink: 0;
+        background: rgba(10,25,47,0.85);
+        backdrop-filter: blur(20px);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        z-index: 100;
+        padding: 0 0 24px;
+        transition: transform .3s;
+    }
+
+    .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 28px 24px 20px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 16px;
+        text-decoration: none;
+    }
+    .sidebar-logo-icon {
+        width: 38px; height: 38px;
+        background: linear-gradient(135deg, var(--cyan), #0099cc);
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px;
+        box-shadow: 0 0 16px var(--cyan-glow);
+    }
+    .sidebar-logo-text {
+        font-family: 'Syne', sans-serif;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: .5px;
+    }
+    .sidebar-logo-text span { color: var(--cyan); }
+
+    .nav-section {
+        padding: 0 14px;
+        flex: 1;
+    }
+    .nav-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 6px 10px 10px;
+    }
+    .nav-link-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 2px;
+        transition: all .2s;
+        position: relative;
+    }
+    .nav-link-item:hover {
+        background: var(--glass-bg-2);
+        color: var(--text);
+    }
+    .nav-link-item.active {
+        background: linear-gradient(90deg, rgba(0,229,255,0.12), rgba(0,229,255,0.04));
+        color: var(--cyan);
+        border: 1px solid rgba(0,229,255,0.18);
+    }
+    .nav-link-item.active::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 20%; bottom: 20%;
+        width: 3px;
+        background: var(--cyan);
+        border-radius: 0 3px 3px 0;
+        box-shadow: 0 0 8px var(--cyan);
+    }
+    .nav-icon { font-size: 17px; width: 22px; text-align: center; }
+
+    .sidebar-footer {
+        padding: 16px 24px 0;
+        border-top: 1px solid var(--border);
+        margin-top: auto;
+    }
+    .sidebar-version {
+        font-size: 11px;
+        color: var(--muted);
+        opacity: .6;
+    }
+
+    /* ── MAIN ── */
+    .main-area {
+        margin-left: var(--sidebar-w);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 90;
+        background: rgba(10,25,47,0.75);
+        backdrop-filter: blur(18px);
+        border-bottom: 1px solid var(--border);
+        padding: 0 32px;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .topbar-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+    }
+    .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .topbar-avatar {
+        width: 38px; height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--cyan), #0099cc);
+        border: 2px solid var(--border);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 15px;
+        color: #000;
+        cursor: pointer;
+        box-shadow: 0 0 12px var(--cyan-dim);
+    }
+    .btn-logout {
+        padding: 7px 16px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: var(--glass-bg);
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all .2s;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-logout:hover {
+        border-color: var(--red);
+        color: var(--red);
+        box-shadow: 0 0 12px var(--red-dim);
+    }
+
+    /* ── CONTENT ── */
+    .content-wrap {
+        padding: 32px;
+        flex: 1;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+        margin-bottom: 28px;
+        animation: fadeUp .5s ease both;
+    }
+    .page-header h1 {
+        font-family: 'Syne', sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.2;
+    }
+    .page-header p {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+    /* ── ACTION BAR ── */
+    .action-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        animation: fadeUp .5s .08s ease both;
+    }
+    .action-left {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    /* Search */
+    .search-wrap {
+        position: relative;
+    }
+    .search-wrap input {
+        background: var(--glass-bg-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13px;
+        padding: 9px 14px 9px 36px;
+        outline: none;
+        width: 220px;
+        transition: all .2s;
+    }
+    .search-wrap input:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+    }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-icon {
+        position: absolute;
+        left: 11px; top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+    /* Filter */
+    .filter-select {
+        background: var(--glass-bg-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13px;
+        padding: 9px 32px 9px 14px;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892B0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        transition: all .2s;
+    }
+    .filter-select:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+    }
+    .filter-select option { background: var(--navy); }
+
+    /* Neon CTA */
+    .btn-neon {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: linear-gradient(135deg, var(--cyan), #00b8d9);
+        border: none;
+        color: #000;
+        font-family: 'DM Sans', sans-serif;
+        font-weight: 700;
+        font-size: 14px;
+        border-radius: 12px;
+        padding: 9px 20px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all .25s;
+        white-space: nowrap;
+        box-shadow: 0 4px 18px rgba(0,229,255,0.25);
+    }
+    .btn-neon:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 28px rgba(0,229,255,0.5);
+        color: #000;
+    }
+    .btn-neon:active { transform: translateY(0); }
+
+    /* ── ALERT ── */
+    .alert-glass {
+        background: linear-gradient(90deg, rgba(0,255,156,0.08), rgba(0,229,255,0.05));
+        border: 1px solid rgba(0,255,156,0.25);
+        border-radius: 12px;
+        padding: 13px 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--green);
+        margin-bottom: 20px;
+        box-shadow: 0 0 20px rgba(0,255,156,0.08);
+        animation: fadeUp .4s ease both, fadeOut 1s 3.5s ease forwards;
+    }
+    @@keyframes fadeOut {
+        to { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+    }
+
+    /* ── GLASS TABLE CARD ── */
+    .table-card {
+        background: rgba(10,25,47,0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+        animation: fadeUp .5s .12s ease both;
+    }
+
+    /* Stats Row */
+    .stats-row {
+        display: flex;
+        gap: 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .stat-cell {
+        flex: 1;
+        padding: 18px 24px;
+        border-right: 1px solid var(--border);
+        transition: background .2s;
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-cell:hover { background: var(--glass-bg); }
+    .stat-num {
+        font-family: 'Syne', sans-serif;
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .stat-dot-active { color: var(--green); }
+    .stat-dot-closed { color: var(--muted); }
+
+    /* Table */
+    .comp-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .comp-table thead tr {
+        background: rgba(255,255,255,0.02);
+        border-bottom: 1px solid var(--border);
+    }
+    .comp-table th {
+        padding: 14px 20px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: left;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+        transition: color .2s;
+    }
+    .comp-table th:hover { color: var(--cyan); }
+    .comp-table th .sort-icon { font-size: 10px; margin-left: 4px; opacity: .5; }
+
+    .comp-table tbody tr {
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        transition: all .2s;
+        opacity: 0;
+        animation: rowIn .4s ease forwards;
+    }
+    .comp-table tbody tr:last-child { border-bottom: none; }
+    .comp-table tbody tr:hover {
+        background: rgba(0,229,255,0.04);
+        box-shadow: inset 0 0 0 1px rgba(0,229,255,0.1);
+        transform: translateX(2px);
+    }
+
+    .comp-table td {
+        padding: 16px 20px;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .td-title {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 15px;
+    }
+    .td-title small {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 400;
+        margin-top: 2px;
+    }
+
+    .td-date {
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    .td-date-icon { opacity: .5; margin-right: 5px; font-size: 12px; }
+
+    /* Badges */
+    .badge-active {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--green-dim);
+        border: 1px solid rgba(0,255,156,0.3);
+        color: var(--green);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 0 10px rgba(0,255,156,0.1);
+    }
+    .badge-pulse {
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        animation: pulse 1.8s infinite;
+        box-shadow: 0 0 6px var(--green);
+    }
+    @@keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: .5; transform: scale(.8); }
+    }
+    .badge-closed {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(136,146,176,0.1);
+        border: 1px solid rgba(136,146,176,0.2);
+        color: var(--muted);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .badge-dot {
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--muted);
+        opacity: .5;
+    }
+
+    /* Action Buttons */
+    .action-btns { display: flex; gap: 8px; align-items: center; }
+
+    .btn-participants {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--cyan-dim);
+        border: 1px solid rgba(0,229,255,0.25);
+        color: var(--cyan);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 8px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s;
+        white-space: nowrap;
+    }
+    .btn-participants:hover {
+        background: rgba(0,229,255,0.2);
+        box-shadow: 0 0 14px rgba(0,229,255,0.2);
+        color: var(--cyan);
+        transform: translateY(-1px);
+    }
+
+    .btn-delete {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--red-dim);
+        border: 1px solid rgba(255,77,77,0.25);
+        color: var(--red);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all .2s;
+    }
+    .btn-delete:hover {
+        background: rgba(255,77,77,0.2);
+        box-shadow: 0 0 14px rgba(255,77,77,0.25);
+        transform: translateY(-1px);
+    }
+
+    /* Empty State */
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 72px 32px;
+        text-align: center;
+        animation: fadeUp .5s ease both;
+    }
+    .empty-icon {
+        font-size: 52px;
+        margin-bottom: 16px;
+        opacity: .4;
+        filter: grayscale(1);
+    }
+    .empty-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+    .empty-sub {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 24px;
+        max-width: 300px;
+    }
+
+    /* Pagination */
+    .pagination-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 24px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--muted);
+    }
+    .pagination-btns {
+        display: flex;
+        gap: 4px;
+    }
+    .page-btn {
+        width: 32px; height: 32px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--glass-bg);
+        color: var(--muted);
+        font-size: 13px;
+        cursor: pointer;
+        transition: all .2s;
+        font-family: 'DM Sans', sans-serif;
+        text-decoration: none;
+    }
+    .page-btn:hover {
+        border-color: var(--cyan);
+        color: var(--cyan);
+    }
+    .page-btn.active {
+        background: var(--cyan);
+        border-color: var(--cyan);
+        color: #000;
+        font-weight: 700;
+        box-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    /* ── DELETE MODAL ── */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(2,12,27,0.8);
+        backdrop-filter: blur(6px);
+        z-index: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s;
+    }
+    .modal-overlay.open {
+        opacity: 1;
+        pointer-events: all;
+    }
+    .modal-box {
+        background: linear-gradient(135deg, #0d2040, #0A192F);
+        border: 1px solid rgba(255,77,77,0.25);
+        border-radius: 20px;
+        padding: 32px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+        transform: scale(.94) translateY(12px);
+        transition: transform .25s;
+    }
+    .modal-overlay.open .modal-box {
+        transform: scale(1) translateY(0);
+    }
+    .modal-icon-ring {
+        width: 60px; height: 60px;
+        border-radius: 50%;
+        background: var(--red-dim);
+        border: 1px solid rgba(255,77,77,0.3);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 26px;
+        margin: 0 auto 20px;
+        box-shadow: 0 0 24px rgba(255,77,77,0.15);
+    }
+    .modal-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--text);
+        text-align: center;
+        margin-bottom: 10px;
+    }
+    .modal-sub {
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 28px;
+        line-height: 1.6;
+    }
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+    }
+    .btn-cancel {
+        flex: 1;
+        padding: 10px 0;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--glass-bg);
+        color: var(--muted);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+    }
+    .btn-cancel:hover {
+        background: var(--glass-bg-2);
+        color: var(--text);
+        border-color: rgba(255,255,255,0.15);
+    }
+    .btn-confirm-delete {
+        flex: 1;
+        padding: 10px 0;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg, #ff4d4d, #cc2200);
+        color: #fff;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .2s;
+        box-shadow: 0 4px 18px rgba(255,77,77,0.3);
+    }
+    .btn-confirm-delete:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 24px rgba(255,77,77,0.5);
+    }
+
+    /* ── ANIMATIONS ── */
+    @@keyframes fadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @@keyframes rowIn {
+        from { opacity: 0; transform: translateX(-8px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Stagger rows */
+    .comp-table tbody tr:nth-child(1)  { animation-delay: .05s; }
+    .comp-table tbody tr:nth-child(2)  { animation-delay: .10s; }
+    .comp-table tbody tr:nth-child(3)  { animation-delay: .15s; }
+    .comp-table tbody tr:nth-child(4)  { animation-delay: .20s; }
+    .comp-table tbody tr:nth-child(5)  { animation-delay: .25s; }
+    .comp-table tbody tr:nth-child(6)  { animation-delay: .30s; }
+    .comp-table tbody tr:nth-child(7)  { animation-delay: .35s; }
+    .comp-table tbody tr:nth-child(8)  { animation-delay: .40s; }
+    .comp-table tbody tr:nth-child(9)  { animation-delay: .45s; }
+    .comp-table tbody tr:nth-child(10) { animation-delay: .50s; }
+
+    /* No competition row hidden class */
+    tr.hidden-row { display: none !important; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.2); border-radius: 10px; }
+
+    @@media (max-width: 900px) {
+        .sidebar { transform: translateX(-100%); }
+        .main-area { margin-left: 0; }
+        .stats-row { flex-wrap: wrap; }
+        .action-bar { flex-direction: column; align-items: flex-start; }
+        .action-left { width: 100%; }
+        .search-wrap input { width: 100%; }
+    }
+</style>
+
+<!-- BLOBS -->
+<div class="blob-wrap">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<div class="admin-shell">
+
+    <!-- ════ SIDEBAR ════ -->
+    <aside class="sidebar">
+        <a class="sidebar-logo" asp-controller="Admin" asp-action="Index">
+            <div class="sidebar-logo-icon">⚡</div>
+            <span class="sidebar-logo-text">Admin<span>Panel</span></span>
+        </a>
+
+        <nav class="nav-section">
+            <div class="nav-label">Menu</div>
+
+            <a class="nav-link-item" asp-controller="Admin" asp-action="Index">
+                <span class="nav-icon">🏠</span> Dashboard
+            </a>
+            <a class="nav-link-item" asp-controller="Admin" asp-action="Surveys">
+                <span class="nav-icon">📋</span> Surveys
+            </a>
+            <a class="nav-link-item active" asp-controller="Admin" asp-action="Competitions">
+                <span class="nav-icon">🏆</span> Competitions
+            </a>
+            <a class="nav-link-item" asp-controller="Admin" asp-action="Users">
+                <span class="nav-icon">👥</span> Users
+            </a>
+            <a class="nav-link-item" asp-controller="Admin" asp-action="FAQs">
+                <span class="nav-icon">💬</span> FAQ
+            </a>
+            <a class="nav-link-item" asp-controller="Admin" asp-action="SupportTickets">
+                <span class="nav-icon">🎫</span> Support Tickets
+            </a>
+            <a class="nav-link-item" asp-controller="Admin" asp-action="ManageSupportInfo">
+                <span class="nav-icon">ℹ️</span> Support Info
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-version">v2.0.0 · Admin Portal</div>
+        </div>
+    </aside>
+
+    <!-- ════ MAIN AREA ════ -->
+    <div class="main-area">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-title">🏆 Manage Competitions</div>
+            <div class="topbar-right">
+                <div class="topbar-avatar" title="Admin">A</div>
+                <a asp-controller="Account" asp-action="Logout" class="btn-logout">
+                    <span>⬡</span> Logout
+                </a>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <div class="content-wrap">
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>Manage Competitions</h1>
+                <p>Create, monitor and control all competitions from one place.</p>
+            </div>
+
+            <!-- Success Alert -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert-glass">
+                    <span>✅</span>
+                    <span>@TempData["Success"]</span>
+                </div>
+            }
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <div class="action-left">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Search competitions…" autocomplete="off" />
+                    </div>
+                    <select class="filter-select" id="filterSelect">
+                        <option value="all">All Competitions</option>
+                        <option value="active">Active Only</option>
+                        <option value="closed">Closed Only</option>
+                    </select>
+                </div>
+                <a asp-action="CreateCompetition" class="btn-neon">
+                    <span>＋</span> Create Competition
+                </a>
+            </div>
+
+            <!-- Table Card -->
+            <div class="table-card">
+
+                @{
+                    var total  = Model.Count();
+                    var active = Model.Count(x => x.EndDate.Date >= DateTime.Today && x.IsActive);
+                    var closed = total - active;
+                }
+
+                @if (!Model.Any())
+                {
+                    <!-- EMPTY STATE -->
+                    <div class="empty-state">
+                        <div class="empty-icon">🏆</div>
+                        <div class="empty-title">No Competitions Yet</div>
+                        <p class="empty-sub">You haven't created any competitions. Start by adding your first one.</p>
+                        <a asp-action="CreateCompetition" class="btn-neon">＋ Create Competition</a>
+                    </div>
+                }
+                else
+                {
+                    <!-- STATS -->
+                    <div class="stats-row">
+                        <div class="stat-cell">
+                            <div class="stat-num">@total</div>
+                            <div class="stat-label">Total Competitions</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-num stat-dot-active">@active</div>
+                            <div class="stat-label">Active</div>
+                        </div>
+                        <div class="stat-cell">
+                            <div class="stat-num stat-dot-closed">@closed</div>
+                            <div class="stat-label">Closed</div>
+                        </div>
+                    </div>
+
+                    <!-- TABLE -->
+                    <table class="comp-table" id="compTable">
+                        <thead>
+                            <tr>
+                                <th onclick="sortTable(0)">Title <span class="sort-icon">⇅</span></th>
+                                <th onclick="sortTable(1)">Start Date <span class="sort-icon">⇅</span></th>
+                                <th onclick="sortTable(2)">End Date <span class="sort-icon">⇅</span></th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="compBody">
+                            @foreach (var item in Model)
+                            {
+                                var isActive = item.EndDate.Date >= DateTime.Today && item.IsActive;
+                                <tr data-title="@item.Title.ToLower()"
+                                    data-status="@(isActive ? "active" : "closed")">
+                                    <td class="td-title">
+                                        @item.Title
+                                        <small>#@item.Id</small>
+                                    </td>
+                                    <td class="td-date">
+                                        <span class="td-date-icon">📅</span>@item.StartDate.ToShortDateString()
+                                    </td>
+                                    <td class="td-date">
+                                        <span class="td-date-icon">🏁</span>@item.EndDate.ToShortDateString()
+                                    </td>
+                                    <td>
+                                        @if (isActive)
+                                        {
+                                            <span class="badge-active">
+                                                <span class="badge-pulse"></span> Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-closed">
+                                                <span class="badge-dot"></span> Closed
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <a asp-action="ManageParticipants"
+                                               asp-route-id="@item.Id"
+                                               class="btn-participants">
+                                                👥 Participants
+                                            </a>
+                                            <button class="btn-delete"
+                                                    onclick="openDeleteModal(@item.Id, '@Html.Raw(item.Title.Replace("'","\\\'"))')">
+                                                🗑 Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <!-- PAGINATION -->
+                    <div class="pagination-bar">
+                        <span id="pageInfo">Showing @total competitions</span>
+                        <div class="pagination-btns" id="paginationBtns">
+                            <!-- rendered by JS -->
+                        </div>
+                    </div>
+                }
+            </div>
+        </div><!-- /content-wrap -->
+    </div><!-- /main-area -->
+</div><!-- /admin-shell -->
+
+
+<!-- ════ DELETE MODAL ════ -->
+<div class="modal-overlay" id="deleteOverlay">
+    <div class="modal-box">
+        <div class="modal-icon-ring">🗑</div>
+        <div class="modal-title">Delete Competition?</div>
+        <p class="modal-sub">
+            You are about to delete <strong id="deleteCompName" style="color:var(--text)"></strong>.<br>
+            This action is permanent and cannot be undone.
+        </p>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+            <form id="deleteForm" method="post" style="flex:1; display:flex;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-confirm-delete" style="width:100%">Yes, Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+<script>
+    /* ── DELETE MODAL ── */
+    function openDeleteModal(id, name) {
+        document.getElementById('deleteForm').action = '/Admin/DeleteCompetition/' + id;
+        document.getElementById('deleteCompName').textContent = '"' + name + '"';
+        document.getElementById('deleteOverlay').classList.add('open');
+    }
+    function closeDeleteModal() {
+        document.getElementById('deleteOverlay').classList.remove('open');
+    }
+    document.getElementById('deleteOverlay').addEventListener('click', function (e) {
+        if (e.target === this) closeDeleteModal();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDeleteModal();
+    });
+
+    /* ── SEARCH & FILTER ── */
+    var searchInput  = document.getElementById('searchInput');
+    var filterSelect = document.getElementById('filterSelect');
+
+    function applyFilters() {
+        var q      = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        var status = filterSelect ? filterSelect.value : 'all';
+        var rows   = document.querySelectorAll('#compBody tr');
+        var visible = 0;
+        rows.forEach(function (row) {
+            var title  = (row.dataset.title  || '').toLowerCase();
+            var rowSt  = (row.dataset.status || '').toLowerCase();
+            var matchQ = !q || title.includes(q);
+            var matchS = status === 'all' || rowSt === status;
+            if (matchQ && matchS) {
+                row.classList.remove('hidden-row');
+                visible++;
+            } else {
+                row.classList.add('hidden-row');
+            }
+        });
+        var info = document.getElementById('pageInfo');
+        if (info) info.textContent = 'Showing ' + visible + ' competition' + (visible !== 1 ? 's' : '');
+    }
+
+    if (searchInput)  searchInput.addEventListener('input', applyFilters);
+    if (filterSelect) filterSelect.addEventListener('change', applyFilters);
+
+    /* ── SORT ── */
+    var sortDir = {};
+    function sortTable(colIdx) {
+        var tbody = document.getElementById('compBody');
+        if (!tbody) return;
+        var rows  = Array.from(tbody.querySelectorAll('tr'));
+        var asc   = !sortDir[colIdx];
+        sortDir   = {};
+        sortDir[colIdx] = asc;
+
+        rows.sort(function (a, b) {
+            var aText = a.querySelectorAll('td')[colIdx].textContent.trim().toLowerCase();
+            var bText = b.querySelectorAll('td')[colIdx].textContent.trim().toLowerCase();
+            return asc ? aText.localeCompare(bText) : bText.localeCompare(aText);
+        });
+        rows.forEach(function (r) { tbody.appendChild(r); });
+    }
+
+    /* ── PAGINATION (client-side demo) ── */
+    (function () {
+        var tbody = document.getElementById('compBody');
+        var btns  = document.getElementById('paginationBtns');
+        if (!tbody || !btns) return;
+        var rows  = Array.from(tbody.querySelectorAll('tr'));
+        var perPage = 8;
+        var pages = Math.ceil(rows.length / perPage);
+        var cur   = 1;
+
+        function render() {
+            rows.forEach(function (r, i) {
+                r.style.display = (i >= (cur-1)*perPage && i < cur*perPage) ? '' : 'none';
+            });
+            btns.innerHTML = '';
+            if (pages <= 1) return;
+            // prev
+            var prev = makeBtn('‹', cur > 1, function () { cur--; render(); });
+            btns.appendChild(prev);
+            for (var p = 1; p <= pages; p++) {
+                (function(pp) {
+                    var b = makeBtn(pp, true, function () { cur = pp; render(); });
+                    if (pp === cur) b.classList.add('active');
+                    btns.appendChild(b);
+                })(p);
+            }
+            // next
+            var next = makeBtn('›', cur < pages, function () { cur++; render(); });
+            btns.appendChild(next);
+        }
+
+        function makeBtn(label, enabled, cb) {
+            var b = document.createElement('button');
+            b.className = 'page-btn';
+            b.textContent = label;
+            b.disabled = !enabled;
+            if (enabled) b.addEventListener('click', cb);
+            return b;
+        }
+
+        render();
+    })();
+</script>
+}

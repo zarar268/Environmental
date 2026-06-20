@@ -1,0 +1,187 @@
+@model IEnumerable<Eproject.Models.Participation>
+
+@{
+    ViewData["Title"] = "Competition Winners";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    body {
+        background: #030D1A;
+        color: #E6F1FF;
+        font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .winners-page {
+        padding: 6rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    /* ── BACKGROUND ── */
+    .bg-elements {
+        position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    }
+    .bg-glow {
+        position: absolute; width: 600px; height: 600px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(212,175,55,0.06) 0%, transparent 70%);
+        top: -10%; left: -10%;
+    }
+    .bg-glow-bottom {
+        position: absolute; width: 500px; height: 500px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(0,229,255,0.04) 0%, transparent 70%);
+        bottom: -5%; right: -5%;
+    }
+
+    /* ── HEADER ── */
+    .header {
+        text-align: center;
+        margin-bottom: 5rem;
+    }
+    .header-eyebrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px; color: #D4AF37;
+        text-transform: uppercase; letter-spacing: 0.2em;
+        margin-bottom: 1rem;
+    }
+    .header-title {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        font-weight: 700; color: #E6F1FF;
+        line-height: 1.1; margin-bottom: 1.5rem;
+    }
+    .header-title span {
+        background: linear-gradient(135deg, #D4AF37 0%, #F9E29C 50%, #B8860B 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* ── WINNERS GRID ── */
+    .winners-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2.5rem;
+    }
+
+    @@media (max-width: 992px) {
+        .winners-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .winners-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .winner-card {
+        background: rgba(255,255,255,0.02);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(212,175,55,0.15);
+        border-radius: 28px;
+        padding: 2rem 2rem;
+        text-align: center;
+        position: relative;
+        transition: all 0.4s cubic-bezier(.16,1,.3,1);
+    }
+    .winner-card:hover {
+        transform: translateY(-12px);
+        border-color: rgba(212,175,55,0.4);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(212,175,55,0.1);
+    }
+
+    .winner-rank {
+        position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+        background: linear-gradient(135deg, #D4AF37, #B8860B);
+        color: #030D1A; font-weight: 700; font-size: 12px;
+        padding: 4px 16px; border-radius: 100px;
+        box-shadow: 0 4px 15px rgba(212,175,55,0.4);
+    }
+
+    .winner-avatar {
+        width: 80px; height: 80px; margin: 0 auto 1.2rem;
+        border-radius: 50%; background: rgba(212,175,55,0.1);
+        border: 2px solid rgba(212,175,55,0.3);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 36px; color: #D4AF37;
+    }
+
+    .winner-name {
+        font-size: 1.5rem; font-weight: 600; color: #E6F1FF;
+        margin-bottom: 0.5rem;
+    }
+    .winner-role {
+        font-size: 12px; color: #8892B0; text-transform: uppercase;
+        letter-spacing: 0.1em; margin-bottom: 1.2rem;
+    }
+
+    .competition-badge {
+        display: inline-block; padding: 6px 14px; border-radius: 10px;
+        background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.15);
+        color: #00E5FF; font-size: 13px; font-weight: 500;
+    }
+
+    .winner-date {
+        margin-top: 1.2rem; font-size: 12px; color: #5a6380;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+        text-align: center; padding: 6rem 2rem;
+    }
+    .empty-icon { font-size: 4rem; opacity: 0.2; margin-bottom: 1rem; }
+
+    @@media (max-width: 768px) {
+        .winners-page { padding: 4rem 1.5rem; }
+    }
+</style>
+
+<div class="bg-elements">
+    <div class="bg-glow"></div>
+    <div class="bg-glow-bottom"></div>
+</div>
+
+<div class="winners-page">
+    <div class="header">
+        <div class="header-eyebrow">// Hall of Fame</div>
+        <h1 class="header-title">Competition <span>Champions</span></h1>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">🏆</div>
+            <p>No winners have been announced yet. Stay tuned!</p>
+        </div>
+    }
+    else
+    {
+        <div class="winners-grid">
+            @foreach (var winner in Model)
+            {
+                <div class="winner-card">
+                    <div class="winner-rank">CHAMPION</div>
+                    <div class="winner-avatar">
+                        @if (winner.Student != null) { <span>👨‍🎓</span> }
+                        else if (winner.Staff != null) { <span>👨‍🏫</span> }
+                        else { <span>🏆</span> }
+                    </div>
+                    <div class="winner-name">
+                        @(winner.Student?.FullName ?? winner.Staff?.FullName ?? "Unknown Participant")
+                    </div>
+                    <div class="winner-role">
+                        @(winner.Student != null ? "Student" : "Staff Member")
+                    </div>
+                    <div class="competition-badge">
+                        @winner.Competition.Title
+                    </div>
+                    <div class="winner-date">
+                        Winner since @winner.RegistrationDate.ToString("MMMM dd, yyyy")
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

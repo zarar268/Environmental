@@ -1,0 +1,245 @@
+@{
+    ViewData["Title"] = "Privacy Policy";
+}
+
+@section Styles {
+    <style>
+        /* ─── DESIGN TOKENS ─────────────────────────────────────────── */
+        :root {
+            --vault-bg: #04080f;
+            --vault-cyan: #00f2ff;
+            --vault-blue: #0066ff;
+            --vault-glass: rgba(255, 255, 255, 0.03);
+            --vault-border: rgba(0, 242, 255, 0.15);
+            --vault-glow: rgba(0, 242, 255, 0.2);
+        }
+
+        .privacy-body {
+            background: var(--vault-bg);
+            color: #e0e6ed;
+            font-family: 'Space Grotesk', sans-serif;
+            padding-bottom: 100px;
+        }
+
+        /* ─── HERO SECTION ─────────────────────────────────────────── */
+        .vault-hero {
+            padding: 80px 0 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vault-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 242, 255, 0.08) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        .shield-icon {
+            font-size: 4rem;
+            color: var(--vault-cyan);
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px var(--vault-glow));
+            animation: shieldFloat 4s ease-in-out infinite;
+        }
+
+        @@keyframes shieldFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .vault-hero h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 30%, var(--vault-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .vault-hero p {
+            color: #8b9db1;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ─── POLICY GRID ─────────────────────────────────────────── */
+        .policy-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .policy-card {
+            background: var(--vault-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--vault-border);
+            border-radius: 24px;
+            padding: 40px;
+            transition: all 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .policy-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--vault-cyan);
+            background: rgba(0, 242, 255, 0.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0, 242, 255, 0.1);
+        }
+
+        .policy-card i {
+            font-size: 2rem;
+            color: var(--vault-cyan);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .policy-card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .policy-card p {
+            color: #8b9db1;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .policy-tag {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 242, 255, 0.1);
+            color: var(--vault-cyan);
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ─── DATA PROTECTION BANNER ────────────────────────────────── */
+        .security-strip {
+            margin: 80px auto;
+            max-width: 1100px;
+            padding: 40px;
+            background: linear-gradient(90deg, rgba(0, 242, 255, 0.05), rgba(0, 102, 255, 0.05));
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(0, 242, 255, 0.1);
+        }
+
+        .security-text h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .security-badges {
+            display: flex;
+            gap: 20px;
+        }
+
+        .badge-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+            color: var(--vault-cyan);
+        }
+
+        .badge-item i {
+            font-size: 1.8rem;
+        }
+
+        @@media (max-width: 768px) {
+            .security-strip {
+                flex-direction: column;
+                text-align: center;
+                gap: 30px;
+            }
+        }
+    </style>
+}
+
+<div class="privacy-body">
+    <section class="vault-hero">
+        <i class="bi bi-shield-lock-fill shield-icon"></i>
+        <h1>Privacy Protocol</h1>
+        <p>At EcoSentinel, your data is treated with military-grade respect. We ensure total transparency in how we collect, store, and protect your environmental insights.</p>
+    </section>
+
+    <div class="policy-container">
+        <!-- Card 1 -->
+        <div class="policy-card">
+            <span class="policy-tag">Core</span>
+            <i class="bi bi-eye-slash-fill"></i>
+            <h3>Data Collection</h3>
+            <p>We only collect data that helps improve environmental tracking. This includes location coordinates for survey mapping and professional profiles for staff members.</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="policy-card">
+            <span class="policy-tag">Secure</span>
+            <i class="bi bi-safe2-fill"></i>
+            <h3>Information Storage</h3>
+            <p>All sensitive data is encrypted using AES-256 standards. We utilize decentralized cloud storage to prevent any single point of failure or data breach.</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="policy-card">
+            <span class="policy-tag">Legal</span>
+            <i class="bi bi-file-earmark-lock2-fill"></i>
+            <h3>Third Party Policy</h3>
+            <p>EcoSentinel never sells your data. We only share aggregated, anonymous environmental metrics with certified global ecology organizations.</p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="policy-card">
+            <span class="policy-tag">Rights</span>
+            <i class="bi bi-person-check-fill"></i>
+            <h3>User Control</h3>
+            <p>You have the absolute right to download, modify, or permanently delete your data from our servers at any time through your dashboard settings.</p>
+        </div>
+    </div>
+
+    <section class="security-strip">
+        <div class="security-text">
+            <h2>Your Security is our Priority</h2>
+            <p>EcoSentinel is fully compliant with international data protection standards.</p>
+        </div>
+        <div class="security-badges">
+            <div class="badge-item">
+                <i class="bi bi-patch-check-fill"></i>
+                <span>GDPR READY</span>
+            </div>
+            <div class="badge-item">
+                <i class="bi bi-fingerprint"></i>
+                <span>BIOMETRIC SECURE</span>
+            </div>
+            <div class="badge-item">
+                <i class="bi bi-cloud-check-fill"></i>
+                <span>SSL ENCRYPTED</span>
+            </div>
+        </div>
+    </section>
+</div>

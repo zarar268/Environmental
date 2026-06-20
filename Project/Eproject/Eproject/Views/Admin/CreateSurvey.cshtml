@@ -1,0 +1,628 @@
+@model Eproject.ViewModels.CreateSurveyViewModel
+
+@{
+    ViewData["Title"] = "Create Survey";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+<style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+    :root {
+        --bg-primary:    #0A192F;
+        --bg-secondary:  #0d2137;
+        --cyan:          #00E5FF;
+        --green:         #00FF9C;
+        --text:          #E6F1FF;
+        --muted:         #8892B0;
+        --error:         #FF4D4D;
+        --glass-bg:      rgba(255,255,255,0.04);
+        --glass-border:  rgba(0,229,255,0.12);
+        --glass-shadow:  0 8px 64px rgba(0,0,0,0.55);
+        --radius:        16px;
+        --input-bg:      rgba(10,25,47,0.65);
+        --input-border:  rgba(136,146,176,0.25);
+        --transition:    0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── Page Shell ── */
+    .survey-page {
+        font-family: 'DM Sans', sans-serif;
+        min-height: 100vh;
+        background: radial-gradient(ellipse 120% 80% at 20% -10%, rgba(0,229,255,0.08) 0%, transparent 55%),
+                    radial-gradient(ellipse 100% 70% at 85% 105%, rgba(0,255,156,0.07) 0%, transparent 50%),
+                    linear-gradient(160deg, #0A192F 0%, #060e1c 55%, #050b17 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* ── Ambient Blobs ── */
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+        pointer-events: none;
+        animation: blobPulse 8s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+        width: 420px; height: 420px;
+        background: rgba(0,229,255,0.07);
+        top: -100px; left: -120px;
+        animation-delay: 0s;
+    }
+    .blob-2 {
+        width: 360px; height: 360px;
+        background: rgba(0,255,156,0.06);
+        bottom: -80px; right: -80px;
+        animation-delay: 3s;
+    }
+    .blob-3 {
+        width: 200px; height: 200px;
+        background: rgba(0,229,255,0.05);
+        top: 50%; right: 10%;
+        animation-delay: 5.5s;
+    }
+    @@keyframes blobPulse {
+        from { transform: scale(1) translateY(0); opacity: 0.7; }
+        to   { transform: scale(1.15) translateY(-20px); opacity: 1; }
+    }
+
+    /* ── Grid noise overlay ── */
+    .survey-page::before {
+        content: '';
+        position: absolute; inset: 0;
+        background-image:
+            linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+    }
+
+    /* ── Glass Card ── */
+    .survey-card {
+        position: relative;
+        width: 100%;
+        max-width: 760px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(28px) saturate(160%);
+        -webkit-backdrop-filter: blur(28px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.06);
+        padding: 56px 56px 48px;
+        animation: cardReveal 0.65s cubic-bezier(0.16,1,0.3,1) both;
+        z-index: 1;
+    }
+    @@keyframes cardReveal {
+        from { opacity: 0; transform: translateY(28px) scale(0.98); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Thin top accent line */
+    .survey-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 48px; right: 48px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+        border-radius: 0 0 4px 4px;
+        opacity: 0.6;
+    }
+
+    /* ── Header ── */
+    .card-header-section {
+        margin-bottom: 40px;
+        animation: fadeSlide 0.5s 0.15s both;
+    }
+    .card-eyebrow {
+        font-family: 'Syne', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .card-eyebrow::before {
+        content: '';
+        display: inline-block;
+        width: 28px; height: 1px;
+        background: var(--cyan);
+        opacity: 0.7;
+    }
+    .card-title {
+        font-family: 'Syne', sans-serif;
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.15;
+        letter-spacing: -0.5px;
+        margin-bottom: 10px;
+    }
+    .card-title span {
+        background: linear-gradient(95deg, var(--cyan) 20%, var(--green) 90%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .card-subtitle {
+        font-size: 14.5px;
+        color: var(--muted);
+        font-weight: 300;
+        letter-spacing: 0.01em;
+    }
+
+    /* ── Divider ── */
+    .header-divider {
+        height: 1px;
+        background: linear-gradient(90deg, var(--glass-border), transparent);
+        margin-bottom: 40px;
+        opacity: 0.7;
+        animation: fadeSlide 0.5s 0.2s both;
+    }
+
+    /* ── Validation Summary ── */
+    .validation-glass {
+        background: rgba(255,77,77,0.07);
+        border: 1px solid rgba(255,77,77,0.3);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 28px;
+        box-shadow: 0 0 20px rgba(255,77,77,0.08);
+        animation: fadeSlide 0.4s ease both;
+    }
+    .validation-glass ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .validation-glass ul li,
+    .validation-glass li {
+        font-size: 13px;
+        color: #ff7a7a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 0;
+    }
+    .validation-glass ul li::before,
+    .validation-glass li::before {
+        content: '⚠';
+        font-size: 11px;
+        opacity: 0.8;
+    }
+
+    /* ── Form Layout ── */
+    .form-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+    }
+    .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        animation: fadeSlide 0.5s both;
+    }
+    .field-group:nth-child(1) { animation-delay: 0.25s; }
+    .field-group:nth-child(2) { animation-delay: 0.32s; }
+    .field-group:nth-child(3) { animation-delay: 0.39s; }
+    .field-group:nth-child(4) { animation-delay: 0.46s; }
+
+    @@keyframes fadeSlide {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Labels ── */
+    .field-label {
+        font-family: 'Syne', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: color var(--transition);
+    }
+    .field-group:focus-within .field-label { color: var(--cyan); }
+
+    /* ── Inputs & Textarea ── */
+    .glass-input,
+    .glass-textarea {
+        background: var(--input-bg);
+        border: 1px solid var(--input-border);
+        border-radius: 12px;
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        padding: 14px 18px;
+        width: 100%;
+        outline: none;
+        transition: border-color var(--transition),
+                    box-shadow var(--transition),
+                    background var(--transition);
+        -webkit-appearance: none;
+    }
+    .glass-input::placeholder,
+    .glass-textarea::placeholder { color: rgba(136,146,176,0.45); }
+    .glass-input:hover,
+    .glass-textarea:hover {
+        border-color: rgba(0,229,255,0.28);
+        background: rgba(10,25,47,0.75);
+    }
+    .glass-input:focus,
+    .glass-textarea:focus {
+        border-color: rgba(0,229,255,0.55);
+        background: rgba(0,229,255,0.04);
+        box-shadow: 0 0 0 3px rgba(0,229,255,0.1),
+                    0 0 22px rgba(0,229,255,0.07);
+    }
+    .glass-input.input-error,
+    .glass-textarea.input-error {
+        border-color: rgba(255,77,77,0.55) !important;
+        box-shadow: 0 0 0 3px rgba(255,77,77,0.08) !important;
+    }
+    .glass-textarea { resize: vertical; min-height: 112px; line-height: 1.6; }
+
+    /* ── Character Counter ── */
+    .char-counter {
+        font-size: 11.5px;
+        color: var(--muted);
+        text-align: right;
+        letter-spacing: 0.02em;
+        transition: color var(--transition);
+    }
+    .char-counter.near-limit { color: #f0a500; }
+    .char-counter.at-limit   { color: var(--error); }
+
+    /* ── Custom Dropdown ── */
+    .select-wrapper {
+        position: relative;
+    }
+    .glass-select {
+        background: var(--input-bg);
+        border: 1px solid var(--input-border);
+        border-radius: 12px;
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 400;
+        padding: 14px 46px 14px 18px;
+        width: 100%;
+        outline: none;
+        cursor: pointer;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        transition: border-color var(--transition),
+                    box-shadow var(--transition),
+                    background var(--transition);
+    }
+    .glass-select:hover {
+        border-color: rgba(0,229,255,0.28);
+        background: rgba(10,25,47,0.75);
+    }
+    .glass-select:focus {
+        border-color: rgba(0,229,255,0.55);
+        background: rgba(0,229,255,0.04);
+        box-shadow: 0 0 0 3px rgba(0,229,255,0.1),
+                    0 0 22px rgba(0,229,255,0.07);
+    }
+    .glass-select option {
+        background: #0d1e35;
+        color: var(--text);
+        padding: 10px;
+    }
+    /* Custom arrow */
+    .select-arrow {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        width: 18px; height: 18px;
+        display: flex; align-items: center; justify-content: center;
+        transition: transform var(--transition);
+    }
+    .select-arrow svg { color: var(--muted); transition: color var(--transition); }
+    .field-group:focus-within .select-arrow svg { color: var(--cyan); }
+    .field-group:focus-within .select-arrow { transform: translateY(-50%) rotate(0deg); }
+
+    /* ── Helper Text ── */
+    .field-helper {
+        font-size: 12px;
+        color: rgba(136,146,176,0.6);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.01em;
+    }
+    .field-helper svg { flex-shrink: 0; }
+
+    /* ── Validation Errors (field) ── */
+    .field-error {
+        font-size: 12.5px;
+        color: #ff7a7a;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .field-error::before { content: '•'; color: var(--error); font-size: 16px; line-height: 1; }
+
+    /* ── Form Actions ── */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding-top: 8px;
+        animation: fadeSlide 0.5s 0.5s both;
+    }
+
+    /* Primary Button */
+    .btn-create {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 34px;
+        background: linear-gradient(130deg, var(--cyan) 0%, #00c9e0 50%, var(--green) 100%);
+        background-size: 200% 100%;
+        background-position: 0% 50%;
+        border: none;
+        border-radius: 999px;
+        color: #050f1c;
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        outline: none;
+        overflow: hidden;
+        transition: background-position 0.45s ease,
+                    box-shadow 0.3s ease,
+                    transform 0.2s ease;
+        box-shadow: 0 4px 22px rgba(0,229,255,0.3);
+    }
+    .btn-create::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: linear-gradient(rgba(255,255,255,0.18), transparent);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+    .btn-create:hover {
+        background-position: 100% 50%;
+        box-shadow: 0 6px 32px rgba(0,229,255,0.45), 0 0 0 1px rgba(0,229,255,0.3);
+        transform: translateY(-2px);
+    }
+    .btn-create:active {
+        transform: translateY(0px) scale(0.98);
+        box-shadow: 0 2px 14px rgba(0,229,255,0.25);
+    }
+    .btn-create:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    .btn-create .btn-spinner {
+        display: none;
+        width: 16px; height: 16px;
+        border: 2px solid rgba(5,15,28,0.35);
+        border-top-color: #050f1c;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+    }
+    .btn-create.loading .btn-spinner { display: block; }
+    .btn-create.loading .btn-text   { opacity: 0.7; }
+    @@keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Secondary Button */
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 28px;
+        background: transparent;
+        border: 1px solid rgba(136,146,176,0.3);
+        border-radius: 999px;
+        color: var(--muted);
+        font-family: 'Syne', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
+        transition: border-color var(--transition),
+                    color var(--transition),
+                    box-shadow var(--transition),
+                    transform 0.2s ease;
+    }
+    .btn-cancel:hover {
+        border-color: rgba(0,229,255,0.4);
+        color: var(--cyan);
+        box-shadow: 0 0 18px rgba(0,229,255,0.08);
+        transform: translateY(-1px);
+    }
+    .btn-cancel:active { transform: translateY(0); }
+
+    /* ── Responsive ── */
+    @@media (max-width: 640px) {
+        .survey-card { padding: 36px 28px 36px; }
+        .card-title  { font-size: 26px; }
+        .form-actions { flex-direction: column; align-items: stretch; }
+        .btn-create, .btn-cancel { justify-content: center; }
+    }
+</style>
+}
+
+<div class="survey-page">
+    <!-- Ambient blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="survey-card">
+
+        <!-- Header -->
+        <div class="card-header-section">
+            <div class="card-eyebrow">Admin Panel</div>
+            <h1 class="card-title">Create <span>New Survey</span></h1>
+            <p class="card-subtitle">Design a targeted survey and deploy it to your users.</p>
+        </div>
+
+        <div class="header-divider"></div>
+
+        <!-- Form -->
+        <form asp-action="CreateSurvey" asp-controller="Admin" method="post" id="surveyForm" novalidate>
+            @Html.AntiForgeryToken()
+
+            <!-- Validation Summary -->
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="validation-glass">
+                    <div asp-validation-summary="ModelOnly"></div>
+                </div>
+            }
+
+            <div class="form-fields">
+
+                <!-- ① Title -->
+                <div class="field-group">
+                    <label asp-for="Title" class="field-label">Survey Title</label>
+                    <input asp-for="Title"
+                           class="glass-input @(ViewData.ModelState["Title"]?.Errors.Count > 0 ? "input-error" : "")"
+                           placeholder="e.g. End of Semester Feedback" />
+                    <span asp-validation-for="Title" class="field-error"></span>
+                </div>
+
+                <!-- ② Description -->
+                <div class="field-group">
+                    <label asp-for="Description" class="field-label">Description</label>
+                    <textarea asp-for="Description"
+                              class="glass-textarea @(ViewData.ModelState["Description"]?.Errors.Count > 0 ? "input-error" : "")"
+                              id="descriptionField"
+                              rows="4"
+                              maxlength="500"
+                              placeholder="Brief overview of what this survey covers..."></textarea>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span asp-validation-for="Description" class="field-error"></span>
+                        <span class="char-counter" id="charCounter">0 / 500</span>
+                    </div>
+                </div>
+
+                <!-- ③ Target Role -->
+                <div class="field-group">
+                    <label asp-for="TargetRole" class="field-label">Target Audience</label>
+                    <div class="select-wrapper">
+                        <select asp-for="TargetRole"
+                                class="glass-select @(ViewData.ModelState["TargetRole"]?.Errors.Count > 0 ? "input-error" : "")">
+                            <option value="All">All Users</option>
+                            <option value="Student">Students Only</option>
+                            <option value="Staff">Staff Only</option>
+                        </select>
+                        <span class="select-arrow">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2.2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </span>
+                    </div>
+                    <span asp-validation-for="TargetRole" class="field-error"></span>
+                    <span class="field-helper">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" style="color:#8892B0">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        Only users matching this role will see the survey in their dashboard.
+                    </span>
+                </div>
+
+                <!-- ④ Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-create" id="submitBtn">
+                        <span class="btn-spinner"></span>
+                        <span class="btn-text">Create Survey</span>
+                    </button>
+                    <a asp-action="Surveys" asp-controller="Admin" class="btn-cancel">
+                        Cancel
+                    </a>
+                </div>
+
+            </div><!-- /form-fields -->
+        </form>
+
+    </div><!-- /survey-card -->
+</div><!-- /survey-page -->
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+
+    <script>
+    (function () {
+        'use strict';
+
+        /* ── Character Counter ── */
+        const textarea = document.getElementById('descriptionField');
+        const counter  = document.getElementById('charCounter');
+        const maxLen   = parseInt(textarea.getAttribute('maxlength') || 500, 10);
+
+        function updateCounter() {
+            const len = textarea.value.length;
+            counter.textContent = len + ' / ' + maxLen;
+            counter.classList.toggle('near-limit', len >= maxLen * 0.80 && len < maxLen);
+            counter.classList.toggle('at-limit',   len >= maxLen);
+        }
+
+        textarea.addEventListener('input', updateCounter);
+        updateCounter(); // seed on page load (e.g. validation roundtrip)
+
+        /* ── Prevent double-submit ── */
+        const form      = document.getElementById('surveyForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', function (e) {
+            // Let jQuery Unobtrusive Validation run first
+            if ($(form).valid && !$(form).valid()) return;
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+
+            // Safety re-enable after 8s (network timeout guard)
+            setTimeout(function () {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+            }, 8000);
+        });
+
+        /* ── Input error class sync with live validation ── */
+        const inputs = form.querySelectorAll('.glass-input, .glass-textarea, .glass-select');
+        inputs.forEach(function (el) {
+            el.addEventListener('blur', function () {
+                const name   = el.getAttribute('name') || el.id;
+                const span   = form.querySelector('[data-valmsg-for="' + name + '"]');
+                const hasErr = span && span.textContent.trim().length > 0;
+                el.classList.toggle('input-error', hasErr);
+            });
+        });
+    })();
+    </script>
+}

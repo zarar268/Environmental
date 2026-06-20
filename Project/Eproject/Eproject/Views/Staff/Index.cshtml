@@ -1,0 +1,516 @@
+@model Eproject.Models.Staff
+
+@{
+    ViewData["Title"] = "Staff Dashboard";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Syne:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:         #07111F;
+            --surface:    rgba(10,25,47,0.65);
+            --cyan:       #00E5FF;
+            --eco:        #00FF9C;
+            --survey:     #7B8CFF;
+            --seminar:    #4ECDC4;
+            --comp:       #FF6B6B;
+            --danger:     #FF4D4D;
+            --text:       #E6F1FF;
+            --muted:      #8892B0;
+            --glass:      rgba(255,255,255,0.035);
+            --gb:         rgba(0,229,255,0.13);
+            --radius:     24px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ══ BACKGROUND ══════════════════════════════════ */
+        .sc-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+        .sc-bg::before {
+            content: '';
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 70% 55% at 10%  8%,  rgba(0,229,255,0.09)  0%, transparent 60%),
+                radial-gradient(ellipse 55% 45% at 90% 85%,  rgba(0,255,156,0.07)  0%, transparent 55%),
+                radial-gradient(ellipse 50% 40% at 50% 50%,  rgba(0,50,110,0.13)   0%, transparent 70%);
+        }
+
+        .sc-blob {
+            position: absolute; border-radius: 50%;
+            filter: blur(90px); opacity: 0.15;
+            animation: blobDrift ease-in-out infinite alternate;
+        }
+        .sc-blob-1 { width:700px;height:700px;background:var(--cyan);   top:-240px;left:-200px; animation-duration:15s;animation-delay:0s; }
+        .sc-blob-2 { width:600px;height:600px;background:var(--eco);    bottom:-180px;right:-160px; animation-duration:18s;animation-delay:5s; }
+        .sc-blob-3 { width:420px;height:420px;background:#0044bb;       top:35%;left:38%; animation-duration:12s;animation-delay:8s; }
+
+        @@keyframes blobDrift {
+            from { transform: translate(0,0) scale(1); }
+            to   { transform: translate(55px,40px) scale(1.11); }
+        }
+
+        .sc-grid {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.022) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.022) 1px, transparent 1px);
+            background-size: 64px 64px;
+            animation: gridScroll 26s linear infinite;
+        }
+        @@keyframes gridScroll {
+            from { background-position: 0 0; }
+            to   { background-position: 64px 64px; }
+        }
+
+        .sc-particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .sc-particle {
+            position: absolute; border-radius: 50%; opacity: 0;
+            animation: ptRise linear infinite;
+        }
+        @@keyframes ptRise {
+            0%   { opacity:0; transform:translateY(0) scale(0); }
+            15%  { opacity:0.65; }
+            85%  { opacity:0.25; }
+            100% { opacity:0; transform:translateY(-150px) scale(2); }
+        }
+
+        /* ══ WRAPPER ══════════════════════════════════════ */
+        .sc-wrap {
+            position: relative; z-index: 1;
+            max-width: 1380px; margin: 0 auto;
+            padding: 56px 36px 100px;
+            animation: wrapIn 0.9s cubic-bezier(.22,1,.36,1) both;
+        }
+        @@keyframes wrapIn {
+            from { opacity:0; transform:translateY(38px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* ══ HERO BANNER ══════════════════════════════════ */
+        .sc-hero {
+            background: rgba(10,25,47,0.60);
+            backdrop-filter: blur(26px);
+            border: 1px solid var(--gb);
+            border-radius: var(--radius);
+            padding: 56px 52px;
+            margin-bottom: 52px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 12px 50px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.04) inset;
+            animation: wrapIn 1s 0.05s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        /* Hero ambient light beam */
+        .sc-hero::before {
+            content: '';
+            position: absolute; top: -80px; right: -80px;
+            width: 420px; height: 420px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, transparent 65%);
+            animation: heroPulse 5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .sc-hero::after {
+            content: '';
+            position: absolute; bottom: -60px; left: 30%;
+            width: 300px; height: 300px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,255,156,0.06) 0%, transparent 65%);
+            animation: heroPulse 7s ease-in-out infinite reverse;
+            pointer-events: none;
+        }
+        @@keyframes heroPulse {
+            0%,100% { transform: scale(1); opacity: 1; }
+            50%     { transform: scale(1.2); opacity: 0.6; }
+        }
+
+        .sc-hero-inner {
+            position: relative; z-index: 1;
+            display: flex; align-items: center; gap: 36px;
+            flex-wrap: wrap;
+        }
+
+        .sc-hero-icons {
+            display: flex; gap: 6px; flex-shrink: 0;
+        }
+        .sc-hero-icon {
+            font-size: 58px;
+            filter: drop-shadow(0 0 20px var(--cyan));
+            animation: iconFloat 3.5s ease-in-out infinite;
+            display: inline-block;
+        }
+        .sc-hero-icon:nth-child(2) {
+            font-size: 48px; animation-delay: 0.6s;
+            filter: drop-shadow(0 0 16px var(--eco));
+        }
+        @@keyframes iconFloat {
+            0%,100% { transform:translateY(0);    filter:drop-shadow(0 0 20px var(--cyan)); }
+            50%     { transform:translateY(-10px); filter:drop-shadow(0 0 40px var(--cyan)) drop-shadow(0 0 70px rgba(0,229,255,0.4)); }
+        }
+
+        .sc-hero-text { flex: 1; min-width: 260px; }
+        .sc-hero-text h1 {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900; font-size: clamp(28px, 4.5vw, 52px);
+            letter-spacing: 1.5px; margin-bottom: 14px; line-height: 1.1;
+            background: linear-gradient(135deg, #ffffff 20%, var(--cyan) 55%, var(--eco) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .sc-hero-text p {
+            color: var(--muted); font-size: 15.5px; font-weight: 400;
+            line-height: 1.7; max-width: 560px; letter-spacing: 0.2px;
+        }
+
+        /* ══ SECTION LABEL ════════════════════════════════ */
+        .sc-section-label {
+            font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+            letter-spacing: 3px; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 24px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .sc-section-label::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, rgba(0,229,255,0.20), transparent);
+        }
+
+        /* ══ ANALYTICS GRID ═══════════════════════════════ */
+        .sc-analytics {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 28px;
+            margin-bottom: 56px;
+            animation: wrapIn 1s 0.15s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        /* ══ ANALYTICS CARD ═══════════════════════════════ */
+        .sc-card {
+            background: rgba(7,17,31,0.72);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--gb);
+            border-radius: 22px; overflow: hidden;
+            display: flex; flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 42px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.03) inset;
+            transition: transform 0.38s cubic-bezier(.22,1,.36,1),
+                        box-shadow 0.38s ease, border-color 0.38s ease;
+        }
+        .sc-card::before {
+            content: '';
+            position: absolute; inset: 0; border-radius: 22px;
+            opacity: 0; transition: opacity 0.38s;
+            pointer-events: none;
+        }
+        .sc-card:hover { transform: translateY(-10px) scale(1.015); }
+        .sc-card:hover::before { opacity: 1; }
+
+        /* Card accent tops */
+        .sc-card-top {
+            height: 4px; width: 100%;
+            background: var(--accent-grad);
+        }
+
+        /* Survey card */
+        .sc-card-survey {
+            --accent-grad: linear-gradient(90deg, #5563ff, #a78bfa);
+            --glow: rgba(123,140,255,0.18);
+            --icon-color: #a78bfa;
+        }
+        .sc-card-survey:hover {
+            border-color: rgba(123,140,255,0.45);
+            box-shadow: 0 26px 70px rgba(0,0,0,0.50), 0 0 50px rgba(123,140,255,0.15);
+        }
+        .sc-card-survey::before {
+            background: radial-gradient(circle at 80% 20%, rgba(123,140,255,0.07) 0%, transparent 65%);
+        }
+
+        /* Seminar card */
+        .sc-card-seminar {
+            --accent-grad: linear-gradient(90deg, #0ea5a0, #4ECDC4);
+            --glow: rgba(78,205,196,0.18);
+            --icon-color: #4ECDC4;
+        }
+        .sc-card-seminar:hover {
+            border-color: rgba(78,205,196,0.45);
+            box-shadow: 0 26px 70px rgba(0,0,0,0.50), 0 0 50px rgba(78,205,196,0.15);
+        }
+        .sc-card-seminar::before {
+            background: radial-gradient(circle at 80% 20%, rgba(78,205,196,0.07) 0%, transparent 65%);
+        }
+
+        /* Competition card */
+        .sc-card-comp {
+            --accent-grad: linear-gradient(90deg, #c62828, #FF6B6B, #ffb199);
+            --glow: rgba(255,107,107,0.18);
+            --icon-color: #FF6B6B;
+        }
+        .sc-card-comp:hover {
+            border-color: rgba(255,107,107,0.45);
+            box-shadow: 0 26px 70px rgba(0,0,0,0.50), 0 0 50px rgba(255,107,107,0.15);
+        }
+        .sc-card-comp::before {
+            background: radial-gradient(circle at 80% 20%, rgba(255,107,107,0.07) 0%, transparent 65%);
+        }
+
+        .sc-card-body {
+            padding: 30px 30px 20px;
+            flex: 1;
+            display: flex; flex-direction: column; align-items: center;
+            text-align: center; gap: 12px; position: relative; z-index: 1;
+        }
+
+        .sc-card-icon {
+            font-size: 52px;
+            filter: drop-shadow(0 0 18px var(--icon-color));
+            animation: iconFloat 4s ease-in-out infinite;
+            margin-bottom: 4px;
+        }
+        .sc-card-survey  .sc-card-icon { animation-delay: 0.2s; }
+        .sc-card-seminar .sc-card-icon { animation-delay: 0.8s; }
+        .sc-card-comp    .sc-card-icon { animation-delay: 1.4s; }
+
+        .sc-card-count {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900; font-size: 58px; line-height: 1;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #ffffff, var(--icon-color));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: none;
+        }
+
+        .sc-card-label {
+            font-size: 14px; font-weight: 600; color: var(--muted);
+            letter-spacing: 0.5px; text-transform: uppercase; font-size: 12px;
+        }
+
+        .sc-card-foot {
+            padding: 16px 30px 28px;
+            position: relative; z-index: 1;
+        }
+
+        /* Card CTA buttons */
+        .sc-cta {
+            width: 100%; padding: 13px 22px; border-radius: 50px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: var(--text); font-family: 'Syne', sans-serif;
+            font-size: 13.5px; font-weight: 600; letter-spacing: 0.3px;
+            cursor: pointer; text-decoration: none;
+            display: flex; align-items: center; justify-content: center; gap: 9px;
+            transition: all 0.34s cubic-bezier(.22,1,.36,1);
+            position: relative; overflow: hidden;
+        }
+        .sc-cta::before {
+            content: '';
+            position: absolute; inset: 0; border-radius: 50px;
+            background: radial-gradient(circle at 50% 50%, var(--glow), transparent 68%);
+            opacity: 0; transition: opacity 0.34s;
+        }
+        .sc-cta:hover {
+            background: rgba(255,255,255,0.10);
+            border-color: rgba(255,255,255,0.30);
+            box-shadow: 0 0 28px var(--glow);
+            transform: translateY(-2px);
+            color: #ffffff;
+            text-decoration: none;
+        }
+        .sc-cta:hover::before { opacity: 1; }
+        .sc-cta svg { transition: transform 0.3s; }
+        .sc-cta:hover svg { transform: translateX(3px); }
+
+        /* ══ SUPPORT SECTION ══════════════════════════════ */
+        .sc-support {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 20px; margin-top: 8px;
+            animation: wrapIn 1s 0.25s cubic-bezier(.22,1,.36,1) both;
+        }
+
+        .sc-support-label {
+            font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+            letter-spacing: 3px; text-transform: uppercase; color: var(--muted);
+            display: flex; align-items: center; gap: 12px; width: 100%; max-width: 700px;
+        }
+        .sc-support-label::before,
+        .sc-support-label::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,77,77,0.20), transparent);
+        }
+
+        .sc-support-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 36px; border-radius: 50px;
+            background: rgba(255,77,77,0.06);
+            border: 1px solid rgba(255,77,77,0.35);
+            color: #ff8080; font-family: 'Syne', sans-serif;
+            font-size: 14px; font-weight: 600; letter-spacing: 0.3px;
+            text-decoration: none; cursor: pointer;
+            transition: all 0.34s cubic-bezier(.22,1,.36,1);
+            position: relative; overflow: hidden;
+        }
+        .sc-support-btn::before {
+            content: '';
+            position: absolute; inset: 0; border-radius: 50px;
+            background: radial-gradient(circle at 50% 50%, rgba(255,77,77,0.18), transparent 68%);
+            opacity: 0; transition: opacity 0.34s;
+        }
+        .sc-support-btn:hover {
+            background: rgba(255,77,77,0.12);
+            border-color: rgba(255,77,77,0.70);
+            box-shadow: 0 0 32px rgba(255,77,77,0.30), 0 0 70px rgba(255,77,77,0.10);
+            transform: translateY(-3px) scale(1.02);
+            color: #ffaaaa;
+            text-decoration: none;
+        }
+        .sc-support-btn:hover::before { opacity: 1; }
+        .sc-support-btn svg { transition: transform 0.3s; }
+        .sc-support-btn:hover svg { transform: rotate(-10deg) scale(1.15); }
+
+        /* ══ RESPONSIVE ═══════════════════════════════════ */
+        @@media (max-width: 720px) {
+            .sc-wrap { padding: 36px 18px 64px; }
+            .sc-analytics { grid-template-columns: 1fr; }
+            .sc-hero { padding: 36px 28px; }
+            .sc-hero-inner { gap: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient background -->
+    <div class="sc-bg">
+        <div class="sc-blob sc-blob-1"></div>
+        <div class="sc-blob sc-blob-2"></div>
+        <div class="sc-blob sc-blob-3"></div>
+    </div>
+    <div class="sc-grid"></div>
+    <div class="sc-particles" id="scParticles"></div>
+
+    <div class="sc-wrap">
+
+        <!-- ── Hero Banner ── -->
+        <div class="sc-hero">
+            <div class="sc-hero-inner">
+                <div class="sc-hero-icons">
+                    <span class="sc-hero-icon">🌿</span>
+                    <span class="sc-hero-icon">⚡</span>
+                </div>
+                <div class="sc-hero-text">
+                    <h1>Welcome to EcoSentinel Hub!</h1>
+                    <p>Your Staff Dashboard for surveys, competitions, and seminars.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Analytics Cards ── -->
+        <div class="sc-section-label">Analytics Overview</div>
+
+        <div class="sc-analytics">
+
+            <!-- Survey Card -->
+            <div class="sc-card sc-card-survey">
+                <div class="sc-card-top"></div>
+                <div class="sc-card-body">
+                    <span class="sc-card-icon">📋</span>
+                    <div class="sc-card-count">@ViewBag.ActiveSurveys</div>
+                    <div class="sc-card-label">Available Surveys</div>
+                </div>
+                <div class="sc-card-foot">
+                    <a asp-action="Index" asp-controller="Survey" class="sc-cta">
+                        Take Surveys
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Seminar Card -->
+            <div class="sc-card sc-card-seminar">
+                <div class="sc-card-top"></div>
+                <div class="sc-card-body">
+                    <span class="sc-card-icon">🎤</span>
+                    <div class="sc-card-count">@ViewBag.MySeminars</div>
+                    <div class="sc-card-label">Seminars Logged</div>
+                </div>
+                <div class="sc-card-foot">
+                    <a asp-action="Index" asp-controller="Participation" class="sc-cta">
+                        Manage Seminars
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Competition Card -->
+            <div class="sc-card sc-card-comp">
+                <div class="sc-card-top"></div>
+                <div class="sc-card-body">
+                    <span class="sc-card-icon">🏆</span>
+                    <div class="sc-card-count">
+                        <span style="font-size:48px;">★</span>
+                    </div>
+                    <div class="sc-card-label">Competitions</div>
+                </div>
+                <div class="sc-card-foot">
+                    <a asp-action="Competitions" asp-controller="Staff" class="sc-cta">
+                        View &amp; Apply
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+        </div><!-- /sc-analytics -->
+
+        <!-- ── Support Section ── -->
+        <div class="sc-support">
+            <div class="sc-support-label">Support</div>
+            <a asp-action="Support" asp-controller="Home" class="sc-support-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                Submit Support Ticket
+            </a>
+        </div>
+
+    </div><!-- /sc-wrap -->
+
+    <script>
+        (function () {
+            var el = document.getElementById('scParticles');
+            var colors = ['#00FF9C', '#00E5FF', '#7B8CFF'];
+            for (var i = 0; i < 40; i++) {
+                var p = document.createElement('div');
+                p.className = 'sc-particle';
+                var size = 2 + Math.random() * 3;
+                p.style.cssText =
+                    'left:'    + (Math.random() * 100) + '%;' +
+                    'top:'     + (35 + Math.random() * 65) + '%;' +
+                    'width:'   + size + 'px;' +
+                    'height:'  + size + 'px;' +
+                    'background:' + colors[Math.floor(Math.random() * colors.length)] + ';' +
+                    'animation-duration:' + (8 + Math.random() * 10) + 's;' +
+                    'animation-delay:'    + (Math.random() * 12) + 's;';
+                el.appendChild(p);
+            }
+        })();
+    </script>
+
+</body>
+</html>

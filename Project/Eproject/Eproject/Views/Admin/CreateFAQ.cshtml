@@ -1,0 +1,482 @@
+@model Eproject.Models.FAQ
+@{
+    ViewData["Title"] = "Create FAQ";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --navy:     #050d1a;
+    --cyan:     #00e5ff;
+    --cyan-dim: rgba(0,229,255,0.12);
+    --green:    #00ff9c;
+    --red:      #ff4d4d;
+    --text:     #e6f1ff;
+    --muted:    #8892b0;
+    --border:   rgba(0,229,255,0.13);
+}
+
+.faq-page {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 48px 16px;
+    position: relative;
+    color: var(--text);
+}
+
+/* Ambient blobs */
+.faq-page::before, .faq-page::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(130px);
+    pointer-events: none;
+    z-index: 0;
+}
+.faq-page::before {
+    width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(0,229,255,0.07), transparent 70%);
+    top: -120px; left: -120px;
+}
+.faq-page::after {
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(0,255,156,0.05), transparent 70%);
+    bottom: -100px; right: -100px;
+}
+
+/* Wrapper */
+.faq-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+/* Breadcrumb */
+.breadcrumb-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding-left: 2px;
+}
+.breadcrumb-bar .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+}
+.dot-c { background: var(--cyan);  box-shadow: 0 0 8px var(--cyan); }
+.dot-g { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.dot-r { background: var(--red);   box-shadow: 0 0 8px var(--red); }
+.breadcrumb-bar span {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* Card */
+.glass-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 42px 46px;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.55s cubic-bezier(.22,.68,0,1.2) both;
+}
+@@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+/* Top glow line */
+.glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0.55;
+}
+
+/* Card header */
+.card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 30px;
+}
+.badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 20px;
+    padding: 3px 13px;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 10px;
+}
+.badge-tag .pulse-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--cyan);
+    animation: pulseAnim 1.8s ease-in-out infinite;
+}
+@@keyframes pulseAnim {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.35; transform: scale(0.65); }
+}
+.card-head h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 25px;
+    color: var(--text);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+.card-head .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-style: italic;
+    font-weight: 300;
+}
+.head-icon {
+    width: 48px; height: 48px;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 13px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+}
+.head-icon svg { width: 22px; height: 22px; stroke: var(--cyan); }
+
+/* Divider */
+.hdivider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+    margin-bottom: 30px;
+}
+
+/* Validation summary */
+.val-summary {
+    background: rgba(255,77,77,0.08);
+    border: 1px solid rgba(255,77,77,0.25);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    color: var(--red);
+}
+.val-summary ul { padding-left: 18px; margin: 0; }
+
+/* Field */
+.field { margin-bottom: 22px; }
+.field label {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+.field .req { color: var(--cyan); margin-left: 2px; }
+
+.form-ctrl {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(136,146,176,0.2);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    -webkit-appearance: none;
+    color-scheme: dark;
+}
+.form-ctrl:focus {
+    border-color: var(--cyan);
+    background: rgba(0,229,255,0.05);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.1), 0 0 18px rgba(0,229,255,0.08);
+}
+.form-ctrl::placeholder { color: rgba(136,146,176,0.38); font-weight: 300; }
+textarea.form-ctrl { resize: vertical; min-height: 110px; }
+
+.val-msg { font-size: 11px; color: var(--red); margin-top: 5px; display: block; }
+
+/* Two-col row */
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* Toggle switch */
+.toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(136,146,176,0.15);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: border-color 0.25s;
+}
+.toggle-wrap:hover { border-color: rgba(0,229,255,0.2); }
+
+.toggle-switch {
+    position: relative;
+    width: 48px; height: 26px;
+    flex-shrink: 0;
+}
+.toggle-switch input {
+    opacity: 0;
+    width: 0; height: 0;
+    position: absolute;
+}
+.toggle-track {
+    position: absolute;
+    inset: 0;
+    background: rgba(136,146,176,0.2);
+    border-radius: 50px;
+    border: 1px solid rgba(136,146,176,0.2);
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+}
+.toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--muted);
+    top: 3px; left: 3px;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), background 0.3s;
+}
+.toggle-switch input:checked + .toggle-track {
+    background: rgba(0,229,255,0.2);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,229,255,0.3);
+}
+.toggle-switch input:checked + .toggle-track::after {
+    background: var(--cyan);
+    transform: translateX(22px);
+    box-shadow: 0 0 8px rgba(0,229,255,0.6);
+}
+.toggle-info { flex: 1; }
+.toggle-info strong {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.04em;
+}
+.toggle-info small {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+}
+.toggle-state {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.3s;
+    min-width: 36px;
+    text-align: right;
+}
+.toggle-state.on { color: var(--cyan); }
+
+/* Actions */
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 34px;
+}
+.btn-save {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--cyan), #00c8e0);
+    border: none;
+    border-radius: 50px;
+    padding: 13px 24px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #020c1b;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+}
+.btn-save::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent);
+    opacity: 0; transition: opacity 0.2s;
+}
+.btn-save:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,229,255,0.4); }
+.btn-save:hover::after { opacity: 1; }
+.btn-save:active { transform: translateY(0); }
+.btn-save svg { width: 15px; height: 15px; }
+
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid rgba(136,146,176,0.25);
+    border-radius: 50px;
+    padding: 13px 24px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+}
+.btn-cancel:hover { border-color: var(--cyan); color: var(--cyan); }
+</style>
+
+<div class="faq-page">
+    <div class="faq-wrapper">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb-bar">
+            <div class="dot dot-c"></div>
+            <div class="dot dot-g"></div>
+            <div class="dot dot-r"></div>
+            <span>Admin / FAQs / New</span>
+        </div>
+
+        <!-- Card -->
+        <div class="glass-card">
+
+            <!-- Header -->
+            <div class="card-head">
+                <div>
+                    <div class="badge-tag">
+                        <div class="pulse-dot"></div>
+                        New Entry
+                    </div>
+                    <h2>Add New FAQ</h2>
+                    <p class="sub">Provide helpful answers for users</p>
+                </div>
+                <div class="head-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="hdivider"></div>
+
+            <!-- Form -->
+            <form asp-action="CreateFAQ" method="post" id="faqForm">
+                @Html.AntiForgeryToken()
+
+                <!-- Validation Summary -->
+                <div asp-validation-summary="ModelOnly" class="val-summary"></div>
+
+                <!-- Question -->
+                <div class="field">
+                    <label asp-for="Question">Question <span class="req">*</span></label>
+                    <input asp-for="Question" class="form-ctrl"
+                           placeholder="e.g. How do I reset my password?" />
+                    <span asp-validation-for="Question" class="val-msg"></span>
+                </div>
+
+                <!-- Answer -->
+                <div class="field">
+                    <label asp-for="Answer">Answer <span class="req">*</span></label>
+                    <textarea asp-for="Answer" class="form-ctrl" rows="4"
+                              placeholder="Write a clear, helpful answer…"></textarea>
+                    <span asp-validation-for="Answer" class="val-msg"></span>
+                </div>
+
+                <!-- Category -->
+                <div class="field">
+                    <label asp-for="Category">Category</label>
+                    <input asp-for="Category" class="form-ctrl"
+                           placeholder="e.g. Account, Billing, General…" />
+                    <span asp-validation-for="Category" class="val-msg"></span>
+                </div>
+
+                <!-- IsActive Toggle -->
+                <div class="field">
+                    <label>Visibility</label>
+                    <label class="toggle-wrap" for="IsActive">
+                        <div class="toggle-switch">
+                            <input asp-for="IsActive" type="checkbox" id="IsActive"
+                                   checked onchange="syncToggle(this)" />
+                            <span class="toggle-track"></span>
+                        </div>
+                        <div class="toggle-info">
+                            <strong>Active</strong>
+                            <small>Visible to users on the FAQ page</small>
+                        </div>
+                        <span class="toggle-state on" id="toggleLabel">ON</span>
+                    </label>
+                </div>
+
+                <!-- Actions -->
+                <div class="actions">
+                    <button type="submit" class="btn-save">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Save FAQ
+                    </button>
+                    <a asp-action="FAQs" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        function syncToggle(cb) {
+            const label = document.getElementById('toggleLabel');
+            if (cb.checked) {
+                label.textContent = 'ON';
+                label.classList.add('on');
+            } else {
+                label.textContent = 'OFF';
+                label.classList.remove('on');
+            }
+        }
+    </script>
+}

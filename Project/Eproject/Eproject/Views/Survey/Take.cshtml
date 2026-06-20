@@ -1,0 +1,465 @@
+@model Eproject.ViewModels.TakeSurveyViewModel
+
+@{
+    ViewData["Title"] = Model.Survey.Title;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Model.Survey.Title</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #070F1D;
+            color: #E6F1FF;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── BACKGROUND ──────────────────────────── */
+        .bg-canvas {
+            position: fixed; inset: 0; z-index: 0;
+            background:
+                radial-gradient(ellipse at 15% 30%, rgba(0,229,255,0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 70%, rgba(0,255,156,0.05) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(10,25,60,0.85) 0%, #070F1D 100%);
+        }
+
+        .grid-lines {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,229,255,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,229,255,0.035) 1px, transparent 1px);
+            background-size: 52px 52px;
+            animation: gridPulse 10s ease-in-out infinite;
+        }
+
+        @@keyframes gridPulse {
+            0%, 100% { opacity: 0.5; }
+            50%       { opacity: 1; }
+        }
+
+        .particle {
+            position: fixed; border-radius: 50%;
+            pointer-events: none; z-index: 0;
+            animation: floatUp linear infinite;
+        }
+
+        @@keyframes floatUp {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        .beam {
+            position: fixed; width: 1px; height: 35vh;
+            background: linear-gradient(transparent, rgba(0,229,255,0.25), transparent);
+            pointer-events: none; z-index: 0;
+            animation: beamDrift 14s ease-in-out infinite;
+        }
+
+        @@keyframes beamDrift {
+            0%, 100% { opacity: 0.2; transform: scaleY(0.6); }
+            50%       { opacity: 0.7; transform: scaleY(1); }
+        }
+
+        /* ── LAYOUT ──────────────────────────────── */
+        .page-wrap {
+            position: relative; z-index: 1;
+            max-width: 760px; margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+            animation: pageIn 0.65s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @@keyframes pageIn {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── SURVEY HEADER ───────────────────────── */
+        .survey-header {
+            background: rgba(15,23,42,0.78);
+            backdrop-filter: blur(24px) saturate(1.6);
+            border: 1px solid rgba(0,229,255,0.18);
+            border-radius: 24px;
+            padding: 2rem 2.25rem;
+            margin-bottom: 1.4rem;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 60px rgba(0,229,255,0.05), inset 0 1px 0 rgba(0,229,255,0.1);
+            animation: pageIn 0.65s 0.05s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .survey-header::before {
+            content: '';
+            position: absolute; top: -1px; left: 24px; right: 24px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,229,255,0.5), transparent);
+        }
+
+        .survey-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; color: rgba(0,229,255,0.5);
+            letter-spacing: 0.12em; text-transform: uppercase;
+            margin-bottom: 0.6rem;
+        }
+
+        .survey-title {
+            font-size: 1.85rem; font-weight: 700; letter-spacing: -0.03em;
+            color: #E6F1FF;
+            text-shadow: 0 0 40px rgba(0,229,255,0.35);
+            line-height: 1.2;
+        }
+
+        .survey-title span { color: #00E5FF; text-shadow: 0 0 20px rgba(0,229,255,0.7); }
+
+        /* ── DESCRIPTION ─────────────────────────── */
+        .survey-description {
+            background: rgba(15,23,42,0.45);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0,229,255,0.07);
+            border-radius: 16px;
+            padding: 1.25rem 1.6rem;
+            margin-bottom: 2rem;
+            color: #8892B0; font-size: 0.92rem; line-height: 1.7;
+            animation: pageIn 0.65s 0.1s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        /* ── QUESTION CARD ───────────────────────── */
+        .q-card {
+            background: rgba(15,23,42,0.68);
+            backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid rgba(0,229,255,0.11);
+            border-radius: 20px;
+            padding: 1.6rem 1.8rem;
+            margin-bottom: 1.1rem;
+            position: relative; overflow: hidden;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+            animation: pageIn 0.55s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .q-card::before {
+            content: '';
+            position: absolute; top: -1px; left: 16px; right: 16px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,229,255,0.25), transparent);
+        }
+
+        .q-card:hover {
+            border-color: rgba(0,229,255,0.22);
+            box-shadow: 0 0 35px rgba(0,229,255,0.07);
+            transform: translateY(-2px);
+        }
+
+        .q-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem; color: rgba(0,229,255,0.45);
+            letter-spacing: 0.08em; margin-bottom: 0.5rem;
+        }
+
+        .q-text {
+            font-size: 1rem; font-weight: 600; color: #C8E0FF;
+            line-height: 1.45; margin-bottom: 1.2rem;
+        }
+
+        /* ── RADIO OPTIONS ───────────────────────── */
+        .radio-group { display: flex; flex-direction: column; gap: 10px; }
+
+        .radio-option {
+            display: flex; align-items: center; gap: 14px;
+            padding: 11px 16px; border-radius: 12px;
+            background: rgba(7,15,29,0.6);
+            border: 1px solid rgba(0,229,255,0.1);
+            cursor: pointer;
+            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            position: relative;
+        }
+
+        .radio-option:hover {
+            background: rgba(0,229,255,0.05);
+            border-color: rgba(0,229,255,0.25);
+            box-shadow: 0 0 18px rgba(0,229,255,0.06);
+        }
+
+        .radio-option input[type="radio"] { display: none; }
+
+        .radio-dot {
+            width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+            border: 1.5px solid rgba(0,229,255,0.35);
+            background: transparent;
+            position: relative;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .radio-dot::after {
+            content: '';
+            position: absolute; top: 50%; left: 50%;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #00E5FF;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+            box-shadow: 0 0 10px rgba(0,229,255,0.6);
+        }
+
+        .radio-option input[type="radio"]:checked ~ .radio-dot {
+            border-color: #00E5FF;
+            box-shadow: 0 0 12px rgba(0,229,255,0.3);
+        }
+
+        .radio-option input[type="radio"]:checked ~ .radio-dot::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .radio-option:has(input:checked) {
+            background: rgba(0,229,255,0.07);
+            border-color: rgba(0,229,255,0.3);
+            box-shadow: 0 0 24px rgba(0,229,255,0.08);
+        }
+
+        .radio-label {
+            font-size: 0.88rem; color: #B8C8E0; cursor: pointer;
+            transition: color 0.2s ease; line-height: 1.4;
+        }
+
+        .radio-option:has(input:checked) .radio-label { color: #E6F1FF; }
+
+        /* ── TEXTAREA ────────────────────────────── */
+        .glass-textarea {
+            width: 100%; padding: 13px 16px;
+            background: rgba(7,15,29,0.75);
+            border: 1px solid rgba(0,229,255,0.14);
+            border-radius: 14px;
+            color: #E6F1FF; font-size: 0.88rem;
+            font-family: 'Space Grotesk', sans-serif;
+            line-height: 1.6; resize: vertical; min-height: 110px;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .glass-textarea::placeholder { color: rgba(136,146,176,0.45); }
+
+        .glass-textarea:focus {
+            border-color: rgba(0,229,255,0.45);
+            box-shadow: 0 0 0 3px rgba(0,229,255,0.07), 0 0 22px rgba(0,229,255,0.1);
+            background: rgba(0,229,255,0.025);
+        }
+
+        /* ── SUBMIT SECTION ──────────────────────── */
+        .submit-section {
+            margin-top: 2rem; text-align: center;
+            animation: pageIn 0.6s 0.3s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .btn-submit {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 44px; border-radius: 50px;
+            background: linear-gradient(135deg, #00FF9C, #00D97E);
+            border: none; color: #021a0d;
+            font-size: 0.95rem; font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: 0.02em; cursor: pointer;
+            position: relative; overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 35px rgba(0,255,156,0.28), 0 6px 24px rgba(0,0,0,0.35);
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.45s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 60px rgba(0,255,156,0.42), 0 10px 35px rgba(0,0,0,0.4);
+        }
+
+        .btn-submit:hover::before { transform: translateX(100%); }
+        .btn-submit:active { transform: scale(0.97); }
+
+        /* ── EMPTY STATE ─────────────────────────── */
+        .empty-state {
+            text-align: center; padding: 3.5rem 2rem;
+            background: rgba(15,23,42,0.55);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,180,50,0.1);
+            border-radius: 24px;
+            animation: pageIn 0.6s 0.15s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .empty-icon {
+            width: 76px; height: 76px; margin: 0 auto 1.3rem;
+            border-radius: 50%;
+            background: rgba(255,180,50,0.06);
+            border: 1px solid rgba(255,180,50,0.18);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px;
+            animation: warnPulse 3.5s ease-in-out infinite;
+        }
+
+        @@keyframes warnPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,180,50,0.05); }
+            50%       { box-shadow: 0 0 45px rgba(255,180,50,0.18); }
+        }
+        
+
+        .empty-text {
+            font-size: 0.9rem; color: #8892B0;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 22px; border-radius: 50px;
+            background: transparent;
+            border: 1px solid rgba(0,229,255,0.28);
+            color: rgba(0,229,255,0.8); font-size: 0.83rem; font-weight: 500;
+            font-family: 'Space Grotesk', sans-serif;
+            text-decoration: none; cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-back:hover {
+            background: rgba(0,229,255,0.08);
+            border-color: rgba(0,229,255,0.55);
+            color: #00E5FF;
+            box-shadow: 0 0 20px rgba(0,229,255,0.12);
+        }
+
+        /* ── RESPONSIVE ──────────────────────────── */
+        @@media (max-width: 600px) {
+            .survey-title { font-size: 1.4rem; }
+            .q-card { padding: 1.2rem 1.3rem; }
+            .btn-submit { padding: 13px 32px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid-lines"></div>
+
+<div class="page-wrap">
+
+    <!-- SURVEY HEADER -->
+    <div class="survey-header">
+        <div class="survey-meta">// environmental.survey.portal &nbsp;·&nbsp; data collection system</div>
+        <h1 class="survey-title"><span>@Model.Survey.Title</span></h1>
+    </div>
+
+    <!-- DESCRIPTION -->
+    @if (!string.IsNullOrWhiteSpace(Model.Survey.Description))
+    {
+        <div class="survey-description">
+            @Model.Survey.Description
+        </div>
+    }
+
+    <!-- QUESTIONS OR EMPTY STATE -->
+    @if (!Model.Questions.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">⚠</div>
+            <div class="empty-text">This survey currently has no questions.</div>
+            <a asp-action="Index" class="btn-back">← Go Back</a>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Submit" asp-route-id="@Model.Survey.Id" method="post">
+
+            @{ int qIndex = 1; }
+            @foreach (var q in Model.Questions)
+            {
+                <div class="q-card" style="animation-delay: @((qIndex - 1) * 0.06)s">
+                    <div class="q-number">QUESTION @qIndex.ToString("D2")</div>
+                    <div class="q-text">@q.Text</div>
+
+                    @if (q.Type == "MultipleChoice" || q.Type == "Both")
+                    {
+                        <div class="radio-group">
+                            @foreach (var opt in q.Options)
+                            {
+                                <label class="radio-option">
+                                    <input type="radio" name="question_@q.Id" value="@opt.Id" required />
+                                    <span class="radio-dot"></span>
+                                    <span class="radio-label">@opt.Text</span>
+                                </label>
+                            }
+                        </div>
+                    }
+
+                    @if (q.Type == "Both")
+                    {
+                        <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(0,229,255,0.1);">
+                            <div class="q-number" style="margin-bottom: 8px;">ADDITIONAL COMMENTS (OPTIONAL)</div>
+                            <textarea class="glass-textarea"
+                                      name="question_@(q.Id)_text"
+                                      rows="2"
+                                      placeholder="Type any additional comments here..."></textarea>
+                        </div>
+                    }
+
+                    @if (q.Type == "Text")
+                    {
+                        <textarea class="glass-textarea"
+                                  name="question_@q.Id"
+                                  rows="3"
+                                  required
+                                  placeholder="Type your answer here..."></textarea>
+                    }
+                </div>
+                qIndex++;
+            }
+
+            <div class="submit-section">
+                <button type="submit" class="btn-submit">
+                    ✦ Submit Answers
+                </button>
+            </div>
+
+        </form>
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        // Particles
+        const pdefs = [
+            { size: 3, left: 8,  color: 'rgba(0,229,255,0.18)', dur: 20, delay: 0  },
+            { size: 2, left: 22, color: 'rgba(0,255,156,0.14)', dur: 26, delay: 5  },
+            { size: 4, left: 40, color: 'rgba(0,229,255,0.12)', dur: 18, delay: 10 },
+            { size: 2, left: 58, color: 'rgba(0,255,156,0.16)', dur: 23, delay: 3  },
+            { size: 3, left: 74, color: 'rgba(0,229,255,0.14)', dur: 21, delay: 8  },
+            { size: 2, left: 88, color: 'rgba(0,255,156,0.12)', dur: 19, delay: 14 },
+        ];
+
+        pdefs.forEach(p => {
+            const el = document.createElement('div');
+            el.className = 'particle';
+            el.style.cssText = `width:${p.size}px;height:${p.size}px;left:${p.left}%;bottom:-10px;background:${p.color};animation-duration:${p.dur}s;animation-delay:${p.delay}s`;
+            document.body.appendChild(el);
+        });
+
+        // Light beams
+        [{ left: '12%', delay: 0 }, { left: '55%', delay: 6 }, { left: '82%', delay: 11 }].forEach(b => {
+            const el = document.createElement('div');
+            el.className = 'beam';
+            el.style.cssText = `left:${b.left};top:15%;animation-delay:${b.delay}s`;
+            document.body.appendChild(el);
+        });
+    </script>
+}
+
+</body>
+</html>

@@ -1,0 +1,327 @@
+@model Eproject.ViewModels.CreateCompetitionViewModel
+@{
+    ViewData["Title"] = "Create Competition";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --navy: #050d1a;
+    --cyan: #00e5ff;
+    --cyan-dim: rgba(0,229,255,0.12);
+    --green: #00ff9c;
+    --red: #ff4d4d;
+    --text: #e6f1ff;
+    --muted: #8892b0;
+    --border: rgba(0,229,255,0.13);
+}
+
+body {
+    background: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    color: var(--text);
+}
+
+body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+}
+body::before {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,229,255,0.07), transparent 70%);
+    top: -100px; left: -100px;
+}
+body::after {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,255,156,0.05), transparent 70%);
+    bottom: -80px; right: -80px;
+}
+
+.wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 640px;
+    margin: 48px auto;
+    padding: 0 16px;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-left: 4px;
+}
+.top-bar .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+}
+.top-bar .dot.c { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.top-bar .dot.g { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.top-bar .dot.r { background: var(--red);   box-shadow: 0 0 8px var(--red); }
+.top-bar span {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 44px;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s cubic-bezier(.22,.68,0,1.2) both;
+}
+@@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0.5;
+}
+
+.card-header {
+    margin-bottom: 32px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 10px;
+}
+.tag .pulse {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse 1.8s ease-in-out infinite;
+}
+@@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.7); }
+}
+h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--text);
+    line-height: 1.2;
+}
+.subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 300;
+    font-style: italic;
+}
+.icon-box {
+    width: 46px; height: 46px;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.icon-box svg { width: 20px; height: 20px; stroke: var(--cyan); }
+
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+    margin-bottom: 28px;
+}
+
+.field { margin-bottom: 22px; }
+
+label.form-label {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.form-control {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(136,146,176,0.2);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    -webkit-appearance: none;
+    color-scheme: dark;
+}
+.form-control:focus {
+    border-color: var(--cyan);
+    background: rgba(0,229,255,0.05);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.1), 0 0 20px rgba(0,229,255,0.08);
+}
+.form-control::placeholder { color: rgba(136,146,176,0.4); font-weight: 300; }
+textarea.form-control { resize: vertical; min-height: 90px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.text-danger { font-size: 11px; color: var(--red); margin-top: 4px; display: block; }
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.btn-neon {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--cyan) 0%, #00c8e0 100%);
+    border: none;
+    border-radius: 50px;
+    padding: 13px 24px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #020c1b;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+}
+.btn-neon:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0,229,255,0.4);
+    color: #020c1b;
+}
+
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    border: 1px solid rgba(136,146,176,0.25);
+    border-radius: 50px;
+    padding: 13px 22px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+}
+.btn-cancel:hover { border-color: var(--cyan); color: var(--cyan); }
+</style>
+
+<div class="wrapper">
+    <div class="top-bar">
+        <div class="dot c"></div>
+        <div class="dot g"></div>
+        <div class="dot r"></div>
+        <span>Admin / Competitions / New</span>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="tag">
+                    <div class="pulse"></div>
+                    New Entry
+                </div>
+                <h2>Create Competition</h2>
+                <p class="subtitle">Add a new competition to the system</p>
+            </div>
+            <div class="icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <form asp-action="CreateCompetition" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="field">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Spring Hackathon 2026" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"
+                          placeholder="Describe the competition goals, rules, and prizes…"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label asp-for="StartDate" class="form-label"></label>
+                    <input asp-for="StartDate" type="date" class="form-control" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="EndDate" class="form-label"></label>
+                    <input asp-for="EndDate" type="date" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-neon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12l7-7 7 7"/>
+                    </svg>
+                    Create Competition
+                </button>
+                <a asp-action="Competitions" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
